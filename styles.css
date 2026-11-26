@@ -1,0 +1,151 @@
+/* ===== Стили концепций: одна основа, три набора токенов ===== */
+:root, [data-style="clean"] {
+  --bg: #fafaf8; --ink: #141414; --muted: #6b6b68; --line: #e6e6e2;
+  --accent: #fff3a3;            /* бледно-жёлтый, ref-19 */
+  --btn-bg: #141414; --btn-ink: #fff; --ghost-line: #141414;
+  --font-display: "Inter Tight", Inter, system-ui, sans-serif;
+  --font-accent: "PT Serif", Georgia, serif;   /* антиква — эксперимент, только в A */
+}
+[data-style="canvas"] {
+  --bg: #f5f6f7; --ink: #2b2b2b; --muted: #7a7c80; --line: #e8e9ec;
+  --accent: #ecebfb;
+  --btn-bg: #2b2b2b; --btn-ink: #fff; --ghost-line: #d9dbe0;
+  --font-accent: var(--font-display);
+}
+[data-style="color"] {
+  --bg: #b9bdb1; --ink: #151515; --muted: #3f423b; --line: #a6aa9e;   /* шалфей, ref-23 */
+  --accent: #f1f6a0;            /* лимонный, ref-23 */
+  --btn-bg: #f1f6a0; --btn-ink: #151515; --ghost-line: #151515;
+  --font-accent: var(--font-display);
+}
+
+* { box-sizing: border-box; }
+[tabindex="-1"]:focus { outline: none; }
+html { background: var(--bg); }
+/* фон держит html: у body своего фона нет, иначе он перекроет сетку и пятно стиля B */
+body { margin: 0; color: var(--ink); font: 16px/1.45 Inter, system-ui, sans-serif; overflow-x: clip; transition: color .4s; }
+html { transition: background-color .4s; }
+a { color: inherit; text-decoration: none; }
+
+/* фон стиля B: точечная сетка и тёплое пятно в одном углу — дозированно */
+[data-style="canvas"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(#e2e4e9 1px, transparent 1.2px); background-size: 16px 16px;   /* точки едва заметны (Лиза, 28.10) */
+  -webkit-mask-image: linear-gradient(120deg, transparent 40%, rgba(0,0,0,.5) 100%); mask-image: linear-gradient(120deg, transparent 40%, rgba(0,0,0,.5) 100%); }
+[data-style="canvas"] body::after { content: ""; position: fixed; right: -18vw; bottom: -30vh; width: 52vw; height: 60vh; z-index: -1;
+  border-radius: 50%; pointer-events: none; filter: blur(12px); opacity: .7;
+  background: radial-gradient(closest-side, #ff6a2b, #ff9e6b 45%, #f7c6e6 75%, transparent); }
+
+/* пятно горит только на первом экране и у контактов: над текстом, плюсами и линиями его нет (Лиза, 26.11). Включает sections.js */
+[data-glow][data-style="canvas"] body::after { transition: opacity .6s; }
+[data-glow="off"][data-style="canvas"] body::after { opacity: 0; }
+
+/* до старта анимаций заголовки и блоки не мелькают (Лиза, 26.11) */
+.js:not(.is-ready) [data-reveal], .js:not(.is-ready) [data-reveal-group] > * { visibility: hidden; }
+
+/* ===== Меню ===== */
+.nav { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 32px;
+  padding: 20px 32px; font-size: 15px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); }
+.nav__logo { font: 600 20px/1 var(--font-display); letter-spacing: -0.03em; }
+.nav__links { display: flex; gap: 32px; margin-left: auto; }
+[data-style="canvas"] .nav { margin: 16px 24px 0; padding: 12px 12px 12px 22px; border: 1px solid var(--line);
+  border-radius: 16px; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px;
+  border-radius: 999px; background: var(--btn-bg); color: var(--btn-ink); font-size: 15px; font-weight: 500;
+  transition: transform .3s cubic-bezier(0.625, 0.05, 0, 1); }
+.btn:hover { transform: translateY(-2px); }
+.btn--ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ghost-line); }
+.btn--small { height: 40px; padding: 0 16px; font-size: 14px; }
+.btn.is-disabled { background: color-mix(in srgb, var(--btn-bg) 12%, transparent); color: var(--muted); pointer-events: auto; cursor: default; transform: none; }
+[data-style="canvas"] .btn { border-radius: 10px; }
+
+/* ===== Первый экран ===== */
+.hero { position: relative; display: flex; flex-direction: column; justify-content: space-between;
+  height: 100svh; min-height: 560px; padding: 0 32px 96px; opacity: 0; }
+[data-air] .hero { padding-bottom: 48px; }
+[data-air] .hero + .sec { padding-top: 88px; }
+.hero__center { flex: 1; display: flex; align-items: center; justify-content: center; }
+.hero__title { margin: 0; white-space: nowrap; font: 600 8.1vw/0.8 var(--font-display); letter-spacing: -0.05em; }
+.hero__word { display: inline-block; }
+/* окошко с фото: 0.75 размера букв, пропорции 1.5 : 1 (reference/kalkbrenner-hero/MECHANIC.md, «Сцена») */
+.hero__img-w { position: relative; z-index: 1; display: inline-flex; width: .8235em; aspect-ratio: 1.5; margin-left: .05em; margin-right: .03em; }   /* высота .549em — ровно строчные буквы, на всех экранах (Лиза, 26.11); у оригинала .75em */
+.hero__img-hold { position: absolute; inset: 0; display: inline-block; width: 100%; height: 100%; will-change: width, height, transform; }
+.hero__img-el { position: absolute; inset: 0; }
+.hero__img-el img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* смена фото: новое проявляется за 0,3 с, прошлое гаснет с задержкой 0,4 с (MECHANIC.md, «Смена состояний фото») */
+[data-cycle-item="active"]     { z-index: 3; opacity: 1; visibility: visible; transition: opacity .3s ease 0s, visibility 0s ease 0s; }
+[data-cycle-item="previous"]   { z-index: 2; opacity: 0; visibility: visible; transition: opacity .3s ease .4s, visibility 0s ease .4s; }
+[data-cycle-item="not-active"] { z-index: 1; opacity: 0; visibility: hidden; }
+
+.hero__btm { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: end; gap: 32px; }
+.hero__role, .hero__lead { margin: 0; }
+.hero__role { color: var(--muted); }
+.hero__accent { color: var(--ink); }
+[data-style="clean"] .hero__accent { font: italic 22px/1.2 var(--font-accent); }
+[data-style="clean"] .hero__cta .btn:first-child { box-shadow: inset 0 -6px 0 var(--accent); }
+.hero__links { display: flex; gap: 8px; margin-top: 16px; }
+.hero__lead { max-width: 30ch; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
+.hero__btm:has(.hero__left) { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }   /* сетка сайта: 12 колонок, промежуток 24 */
+.hero__left { grid-column: 1 / 7; }
+.hero__left + .hero__lead { grid-column: 7 / 13; max-width: 50ch; text-wrap: balance; }   /* с 7-й колонки — там же начинаются пункты меню, третья колонка навыков и третья точка опыта */
+.hero__links .btn { white-space: nowrap; }
+@media (max-width: 900px) { .hero__left, .hero__left + .hero__lead { grid-column: 1 / -1; } .hero__btm:has(.hero__left) { gap: 24px; } }
+.hero__cta { display: flex; gap: 10px; justify-content: flex-end; }
+
+
+/* ===== Низ первого экрана — вариант B (выбран Лизой 26.11): описание крупно; под ним тонкая линия, ниже роль слева и кнопки справа ===== */
+.hero__btm:has(.hero__left) { row-gap: 28px; }
+.hero__left + .hero__lead { grid-column: 1 / 10; grid-row: 1; max-width: none; font: 500 32px/1.2 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.hero__left { grid-column: 1 / 13; grid-row: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 24px; padding-top: 20px; border-top: 1px solid #d6d8dd; }
+.hero__role br { display: none; }
+.hero__accent::after { content: " · "; color: var(--muted); }
+.hero__links { margin-top: 0; }
+.hero__links .btn--ghost { background: rgba(255,255,255,.8); }   /* справа градиент — светлым кнопкам белая подложка */
+@media (max-width: 1100px) { .hero__left + .hero__lead { grid-column: 1 / -1; font-size: 26px; } }
+@media (max-width: 767px) {
+  .hero__left + .hero__lead { font: 400 16px/1.45 Inter, system-ui, sans-serif; letter-spacing: 0; }   /* на телефоне описание мельче (Лиза, 26.11) */
+  .hero__left { padding-top: 16px; }
+  .hero__left .hero__links { flex-basis: 100%; }
+  .hero__role { color: var(--ink); }   /* строка доходит до градиента справа — не серая */
+}
+
+/* планшет: имя в две строки, как на телефоне, — иначе экран пустой (Лиза, 26.11) */
+@media (max-width: 1100px) {
+  .hero__center { justify-content: flex-start; }
+  .hero__title { width: 100%; white-space: normal; font-size: min(16vw, 23svh); line-height: .98; }
+  .hero__title .hero__word:last-child { display: block; width: max-content; }
+  .hero__title .hero__img-w { margin-left: .09em; }
+}
+
+/* ===== Переключатель стилей (служебный) ===== */
+.switch { position: fixed; z-index: 20; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px;
+  border-radius: 12px; background: rgba(20,20,20,.88); box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); }
+.switch button { border: 0; border-radius: 8px; padding: 7px 12px; background: transparent; color: #fff; font: 500 13px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.switch button[aria-pressed="true"] { background: #fff; color: #141414; }
+
+/* ===== Узкий экран ===== */
+@media (max-width: 767px) {
+  /* на телефоне белое на почти белом не видно (Лиза, 26.11): фон темнее, линия и тень плашек заметнее */
+  [data-style="canvas"] { --bg: #ebedf1; --line: #dfe2e8; --muted: #6a6d74; }
+  [data-air], .case-page { --plate-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 18px 34px -18px rgba(40,40,80,.3) !important; }
+  .nav { padding: 16px; gap: 12px; }
+  .nav__links { display: none; }
+  .nav .btn--small { margin-left: auto; }
+  [data-style="canvas"] .nav { margin: 10px 10px 0; }
+  .hero { padding: 0 16px 24px; }
+  [data-air] .hero { padding-bottom: 20px; }
+  [data-air] .hero + .sec { padding-top: 36px; }
+  /* имя в две строки и крупно; окошко с фото — в конце первой строки */
+  .hero__title { font-size: 16.8vw; }
+  .hero__btm { grid-template-columns: 1fr; gap: 16px; }
+  .hero__lead { font-size: 18px; }
+  .hero__btm:has(.hero__left) { gap: 20px; }
+  .hero__links { flex-wrap: wrap; }
+  .hero__links .btn { flex: 1; }
+  .hero__links .btn:first-child { flex-basis: 100%; }
+  .hero__cta { justify-content: flex-start; }
+  .hero__cta .btn { flex: 1; }
+  .switch { bottom: 10px; }
+  .switch button { padding: 7px 9px; font-size: 12px; }
+}

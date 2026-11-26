@@ -1,0 +1,82 @@
+/* ===== Меню и вырез. Механика — reference/partizan-header/MECHANIC.md ===== */
+
+/* --- вырез в краю белой плашки (notch.js) --- */
+.notch { --notch: 12px; --r: 12px; position: absolute; inset: 0; z-index: -1; display: flex; pointer-events: none;
+  filter: drop-shadow(0 0 .5px rgba(30, 30, 60, .3)) drop-shadow(0 12px 24px rgba(40, 40, 80, .06)); }
+.notch--x { flex-direction: column; }
+.notch__edge { position: relative; flex: none; }
+.notch--x .notch__edge { height: var(--notch); }
+.notch--y .notch__edge { width: var(--notch); }
+.notch__a, .notch__b { position: absolute; background: #fff; }
+.notch--x .notch__a { left: 0; top: 0; width: 50%; height: 100%; border-top-left-radius: var(--r); }
+.notch--x .notch__b { right: 0; top: 0; width: 50%; height: 100%; border-top-right-radius: var(--r); }
+.notch--y .notch__a { top: 0; left: 0; width: 100%; height: 50%; border-top-left-radius: var(--r); }
+.notch--y .notch__b { bottom: 0; left: 0; width: 100%; height: 50%; border-bottom-left-radius: var(--r); }
+.notch svg { position: absolute; fill: #fff; }
+.notch--x svg { top: 0; width: var(--notch); height: 100%; }
+.notch--x .notch__a svg { left: 100%; margin-left: -1px; transform: scaleX(-1); }
+.notch--x .notch__b svg { right: 100%; margin-right: -1px; }
+.notch--y svg { left: 0; width: 100%; height: var(--notch); }
+.notch--y .notch__a svg { top: 100%; margin-top: -1px; transform: scaleY(-1); }
+.notch--y .notch__b svg { bottom: 100%; margin-bottom: -1px; }
+.notch__body { flex: 1; background: #fff; }
+.notch--x .notch__body { margin-top: -1px; border-radius: 0 0 var(--r) var(--r); }
+.notch--y .notch__body { margin-left: -1px; border-radius: 0 var(--r) var(--r) 0; }
+/* кольцо вокруг плашки — как обводка у плашек доски и сайта: белое, полупрозрачное, повторяет вырез */
+.notch--halo { --r: 18px; z-index: -2; opacity: .55; filter: none; }
+
+/* --- смена текста при наведении: надпись уезжает вверх, снизу выезжает копия --- */
+.nav__links a { position: relative; display: inline-flex; font-weight: 500; }
+.roll { display: inline-block; overflow: hidden; vertical-align: top; }
+.roll__in { display: inline-block; transition: transform .6s cubic-bezier(.23, 1, .32, 1); }
+.roll__copy { position: absolute; left: 0; top: 0; overflow: hidden; }
+.roll__copy::after { content: attr(data-text); display: block; transform: translateY(100%) scaleX(.85);
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1); }
+@media (hover: hover) {
+  .nav__links a:hover .roll__in { transform: translateY(-100%); }
+  .nav__links a:hover .roll__copy::after { transform: none; }
+}
+.nav__links a[data-active] { color: var(--ink); font-weight: 500; }
+
+/* --- плашка меню в стиле B: фон рисует вырез, ширину при прокрутке меняет nav.js --- */
+.nav .notch { display: none; }
+[data-style="canvas"] .nav .notch { display: flex; }
+[data-style="canvas"] .nav { width: calc(100% - 96px); margin: 16px auto 0; background: none; border: 0; border-radius: 0; backdrop-filter: none; white-space: nowrap; }
+
+/* пункты по центру (Лиза, 26.11) */
+@media (min-width: 768px) { [data-style="canvas"] .nav__links { position: absolute; left: 50%; margin: 0; transform: translateX(-50%); } [data-style="canvas"] .nav > .btn { margin-left: auto; } }
+/* на планшете меню уже: пункты ближе друг к другу */
+@media (min-width: 768px) and (max-width: 900px) { [data-style="canvas"] .nav__links { left: calc(50% - 24px); gap: 18px; } [data-style="canvas"] .nav { gap: 20px; } }
+
+/* --- мобильное меню --- */
+.nav__toggle, .nav__sheet, .nav__overlay { display: none; }
+@media (max-width: 767px) {
+  [data-style="canvas"] .nav { width: calc(100% - 20px); margin: 10px auto 0; }
+  /* бургер справа от резюме; при открытии — крестик */
+  .nav__toggle { order: 3; position: relative; flex: none; display: block; width: 42px; height: 40px; margin-left: -2px; padding: 0; border: 0; border-radius: 10px; background: #f0f1f5; color: var(--ink); cursor: pointer; }   /* без обводки: светло-серая плашка */
+  .nav__toggle i { position: absolute; left: 11px; right: 11px; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: currentColor; transition: transform .45s cubic-bezier(.23, 1, .32, 1), opacity .2s; }
+  .nav__toggle i:nth-child(1) { transform: translateY(-6px); }
+  .nav__toggle i:nth-child(3) { transform: translateY(6px); }
+  .nav__toggle.is-open i:nth-child(1) { transform: rotate(45deg); }
+  .nav__toggle.is-open i:nth-child(2) { opacity: 0; }
+  .nav__toggle.is-open i:nth-child(3) { transform: rotate(-45deg); }
+  .nav__sheet { position: absolute; top: calc(100% + 8px); left: 0; right: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; pointer-events: none; }
+  .nav__sheet.is-on { pointer-events: auto; }
+  .nav__sheet a { display: flex; align-items: center; height: 52px; padding: 0 20px; border-radius: 14px; background: #fff;
+    font-size: 17px; visibility: hidden; opacity: 0; box-shadow: 0 12px 24px -18px rgba(40, 40, 80, .35); }   /* без обводки */
+  .nav__sheet a { grid-column: 1 / -1; }
+  /* контакты — на светло-серых плашках, как бургер; без лаванды (Лиза, 26.11) */
+  .nav__sheet a.nav__sheet-c { grid-column: auto; justify-content: center; padding: 0 8px; background: #e3e5ea; color: var(--ink); font-size: 16px; font-weight: 500; box-shadow: none; }
+  .nav__sheet a.nav__sheet-mail { grid-column: 1 / -1; justify-content: flex-start; padding: 0 20px; }
+  .nav__overlay { position: fixed; inset: 0; z-index: 9; display: block; pointer-events: none; }
+  .nav__overlay.is-on { pointer-events: auto; }
+}
+
+/* ===== Логотип ELKAM (знак Лизы, assets/logo-elkam.svg). Цвет точки — одна переменная: --logo-dot ===== */
+.nav__logo { display: inline-flex; align-items: center; line-height: 0; }
+.logo { display: block; height: 34px; width: auto; }
+.logo__dot { fill: var(--logo-dot, #EA4B4B); }
+:root { --logo-dot: #15161B; }   /* фиолетовая и красная не понравились (26.11) — точка тёмная, как весь знак */
+[data-palette="soko"] { --logo-dot: #e5799c; }
+[data-palette="soko"][data-stage] { --logo-dot: #d74a6d; }
+@media (max-width: 767px) { .logo { height: 30px; } }

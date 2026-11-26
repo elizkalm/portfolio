@@ -1,0 +1,28 @@
+# Публикуем только то, что нужно сайту: главная, страница кейса, их стили, скрипты и картинки.
+# Старые варианты (index-grid, index-mosaic, index-soko), примеры lite и неиспользуемые файлы остаются на компьютере.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/PROJECT.md
+!/index.html
+!/case.html
+!/styles.css
+!/sections.css
+!/nav.css
+!/case.css
+!/notch.js
+!/nav.js
+!/hero.js
+!/sections.js
+!/case.js
+!/vendor/
+!/assets/
+/assets/liza.jpg
+/assets/logo-elkam.svg
+
+# служебное
+.DS_Store
+Thumbs.db
+.env*
+node_modules/
