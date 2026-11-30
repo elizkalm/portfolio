@@ -85,7 +85,7 @@
 [data-style="canvas"] .skills__col i:not(.dot) { background: color-mix(in srgb, var(--c) 14%, white); color: color-mix(in srgb, var(--c) 75%, black); }
 .about__cols h4 { display: flex; align-items: center; gap: 8px; }
 .pill-xl .dot { margin-right: 12px; }
-.skills__col p { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.skills__col p { display: flex; align-items: center; gap: 12px; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
 .skills__col i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .skills__col i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--icon-bg); color: var(--icon-ink);
   font: 600 13px/1 Inter, sans-serif; font-style: normal; }
@@ -299,7 +299,7 @@
   .skills__items { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .5s cubic-bezier(0.625, 0.05, 0, 1), visibility 0s .5s; }
   .skills__col.is-open .skills__items { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .5s cubic-bezier(0.625, 0.05, 0, 1), visibility 0s; }
   .skills__in { overflow: hidden; }
-  .skills__in p { padding: 9px 0; border: 0; }
+  .skills__in p { padding: 4.5px 0; border: 0; }   /* между иконками вдвое меньше (Лиза, 30.11) */
   .skills__in p:last-child { padding-bottom: 22px; }
   /* кейсы: табы над картинкой, чтобы сразу видно, что их несколько; анимация смены — как на компьютере */
   .work { display: flex; flex-direction: column; }
