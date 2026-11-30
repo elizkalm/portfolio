@@ -127,7 +127,9 @@ a { color: inherit; text-decoration: none; }
 /* ===== Узкий экран ===== */
 @media (max-width: 767.98px) {
   /* на телефоне белое на почти белом не видно (Лиза, 26.11): фон темнее, линия и тень плашек заметнее */
-  [data-style="canvas"] { --bg: #ebedf1; --line: #dfe2e8; --muted: #6a6d74; }
+  [data-style="canvas"] { --bg: #ebedf1; --line: #cfd2d9; --muted: #6a6d74; }   /* линии темнее: на сером фоне телефона светлые пропадали (30.11) */
+  .hero__left { border-top-color: #c9ccd3; }
+  html .exp, html .case-page { --hair: #c9ccd3; }
   [data-air], .case-page { --plate-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 18px 34px -18px rgba(40,40,80,.3) !important; }
   .nav { padding: 16px; gap: 12px; }
   .nav__links { display: none; }
