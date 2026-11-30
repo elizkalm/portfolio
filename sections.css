@@ -101,13 +101,14 @@
 .about__photo { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--visual-bg); }
 .about__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
 .about__photo figcaption { position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; }
-.about__what-label { margin: 96px 0 12px; color: var(--muted); font-size: 13px; }
+.about__what-label { margin: 136px 0 12px; color: var(--muted); font-size: 13px; }
 .about__what { margin: 0; font: 600 64px/1.08 var(--font-display); letter-spacing: -0.04em; }
 [data-style="clean"] .about__what { font: italic 64px/1.1 var(--font-accent); letter-spacing: -0.02em; }
 /* крупная фраза держит одну и ту же раскладку в три строки и на очень широком экране */
 .about__what { max-width: 1344px; }
 @media (min-width: 768px) { .about__what span { white-space: nowrap; } }
 .about__lead .nb { white-space: nowrap; }
+.about__what .nw { white-space: nowrap; }   /* концовка фразы не рвётся и на телефоне */
 .uline { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-skip-ink: none; }
 .about__what img { display: inline-block; width: 1.3em; height: .85em; object-fit: cover; border-radius: 6px; vertical-align: -.08em; margin: 0 .1em; }
 .about__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 72px; }
@@ -284,7 +285,7 @@
   [data-air] .sec { margin: 0; padding: 112px 10px 0; }   /* отступы между блоками ×2 (Лиза, 30.11) */
   [data-air] .sec-head { margin-bottom: 24px; padding: 0 6px; }
   .about__what-label { display: none; }   /* мелкая подпись на телефоне не нужна */
-  .about__what { margin-top: 44px; }
+  .about__what { margin-top: 112px; }   /* как между блоками (Лиза, 30.11) */
   /* навыки: аккордеон на одной плашке, открыта одна группа */
   .skills__cols:has(.skills__items) { gap: 0 !important; padding: 4px 18px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--plate-shadow); }
   [data-air] .skills__cols .skills__col:has(.skills__items) { padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
