@@ -108,7 +108,7 @@
 .about__what { max-width: 1344px; }
 @media (min-width: 768px) { .about__what span { white-space: nowrap; } }
 .about__lead .nb { white-space: nowrap; }
-.about__what .nw { white-space: nowrap; }   /* концовка фразы не рвётся и на телефоне */
+@media (min-width: 360px) { .about__what .nw { white-space: nowrap; } }   /* концовка фразы не рвётся и на телефоне */
 .uline { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-skip-ink: none; }
 .about__what img { display: inline-block; width: 1.3em; height: .85em; object-fit: cover; border-radius: 6px; vertical-align: -.08em; margin: 0 .1em; }
 .about__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 72px; }
