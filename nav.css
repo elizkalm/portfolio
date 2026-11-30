@@ -50,7 +50,7 @@
 
 /* --- мобильное меню --- */
 .nav__toggle, .nav__sheet, .nav__overlay { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   [data-style="canvas"] .nav { width: calc(100% - 20px); margin: 10px auto 0; }
   /* бургер справа от резюме; при открытии — крестик */
   .nav__toggle { order: 3; position: relative; flex: none; display: block; width: 42px; height: 40px; margin-left: -2px; padding: 0; border: 0; border-radius: 10px; background: #f0f1f5; color: var(--ink); cursor: pointer; }   /* без обводки: светло-серая плашка */
@@ -65,8 +65,8 @@
   .nav__sheet a { display: flex; align-items: center; height: 52px; padding: 0 20px; border-radius: 14px; background: #fff;
     font-size: 17px; visibility: hidden; opacity: 0; box-shadow: 0 12px 24px -18px rgba(40, 40, 80, .35); }   /* без обводки */
   .nav__sheet a { grid-column: 1 / -1; }
-  /* контакты — на светло-серых плашках, как бургер; без лаванды (Лиза, 26.11) */
-  .nav__sheet a.nav__sheet-c { grid-column: auto; justify-content: center; padding: 0 8px; background: #e3e5ea; color: var(--ink); font-size: 16px; font-weight: 500; box-shadow: none; }
+  /* контакты — тёмные плашки, заметнее разделов (Лиза, 30.11: серые не видны, нужно наоборот) */
+  .nav__sheet a.nav__sheet-c { grid-column: auto; justify-content: center; padding: 0 8px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 500; box-shadow: none; }
   .nav__sheet a.nav__sheet-mail { grid-column: 1 / -1; justify-content: flex-start; padding: 0 20px; }
   .nav__overlay { position: fixed; inset: 0; z-index: 9; display: block; pointer-events: none; }
   .nav__overlay.is-on { pointer-events: auto; }
@@ -79,4 +79,4 @@
 :root { --logo-dot: #15161B; }   /* фиолетовая и красная не понравились (26.11) — точка тёмная, как весь знак */
 [data-palette="soko"] { --logo-dot: #e5799c; }
 [data-palette="soko"][data-stage] { --logo-dot: #d74a6d; }
-@media (max-width: 767px) { .logo { height: 30px; } }
+@media (max-width: 767.98px) { .logo { height: 30px; } }

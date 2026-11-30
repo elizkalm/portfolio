@@ -127,7 +127,7 @@
 .exp__tab:focus-visible, .exp__p:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .exp__main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-top: 64px; }
 .exp__side { grid-column: 1 / 5; align-self: start; }
-@media (min-width: 1101px) { .exp__side { position: sticky; top: 112px; } }   /* год и дата стоят, пока справа листается длинный опыт */
+@media (min-width: 1100.02px) { .exp__side { position: sticky; top: 112px; } }   /* год и дата стоят, пока справа листается длинный опыт */
 .exp__panels { grid-column: 5 / 13; }
 .exp__when { margin: 14px 0 0; font-size: 18px; }
 .exp__year { font: 600 160px/1 var(--font-display); letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -206,7 +206,7 @@
 @media (min-width: 768px) and (max-width: 1400px) { .skills__col h3 { font-size: 26px; } }
 
 /* ===== Узкий экран ===== */
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .sec { padding: 72px 16px; }
   [data-style="canvas"] .sec { margin: 0 10px 10px; padding: 48px 18px; }
   .sec-head { flex-wrap: wrap; gap: 10px 14px; margin-bottom: 32px; }
@@ -279,9 +279,9 @@
 [data-air] .contacts { padding: 136px 48px 24px; }
 [data-air] .contacts__box { padding: 72px 48px 48px; border-radius: 24px; }
 [data-air] .foot { padding: 0; }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   [data-air] .hero { padding-left: 16px; padding-right: 16px; }
-  [data-air] .sec { margin: 0; padding: 56px 10px 0; }
+  [data-air] .sec { margin: 0; padding: 112px 10px 0; }   /* отступы между блоками ×2 (Лиза, 30.11) */
   [data-air] .sec-head { margin-bottom: 24px; padding: 0 6px; }
   .about__what-label { display: none; }   /* мелкая подпись на телефоне не нужна */
   .about__what { margin-top: 44px; }
@@ -322,7 +322,7 @@
   [data-air] .skills__col { padding: 22px 18px 10px; }
   [data-air] .about__top, [data-air] .about__what, [data-air] .about__what-label { padding: 0 6px; }
   [data-air] .about__cols { gap: 10px; }
-  [data-air] .contacts { padding: 56px 10px 10px; }
+  [data-air] .contacts { padding: 112px 10px 10px; }
   [data-air] .contacts__box { padding: 32px 20px; }
   [data-air] .foot { padding: 0 10px; }
 }

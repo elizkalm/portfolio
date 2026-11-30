@@ -140,7 +140,7 @@ if (work) {
       .set(lines[prev], { yPercent: 0 });
   }
   triggers.forEach((t, k) => t.addEventListener("click", () => show(k)));
-  window.matchMedia("(max-width: 767px)").addEventListener("change", () => { setTotal(count()); if (cur >= count()) show(0); });
+  window.matchMedia("(max-width: 767.98px)").addEventListener("change", () => { setTotal(count()); if (cur >= count()) show(0); });
   // кейсы листаются и пальцем по картинке
   const stage = work.querySelector(".work__stage");
   let from = null;
@@ -212,7 +212,7 @@ if (rootEl.hasAttribute("data-glow")) {
 
 // ===== Навыки: на телефоне группы раскрываются строками, открыта одна; на компьютере всё видно сразу =====
 {
-  const mq = window.matchMedia("(max-width: 767px)");
+  const mq = window.matchMedia("(max-width: 767.98px)");
   const cols = [...document.querySelectorAll(".skills__col")].filter(x => x.querySelector(".skills__btn"));
   const sync = () => cols.forEach(x => { const b = x.querySelector(".skills__btn"); b.tabIndex = mq.matches ? 0 : -1; b.setAttribute("aria-expanded", String(!mq.matches || x.classList.contains("is-open"))); });
   cols.forEach(x => x.querySelector(".skills__btn").addEventListener("click", () => {

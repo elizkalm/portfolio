@@ -103,11 +103,11 @@ a { color: inherit; text-decoration: none; }
 .hero__links { margin-top: 0; }
 .hero__links .btn--ghost { background: rgba(255,255,255,.8); }   /* справа градиент — светлым кнопкам белая подложка */
 @media (max-width: 1100px) { .hero__left + .hero__lead { grid-column: 1 / -1; font-size: 26px; } }
-@media (max-width: 767px) {
-  .hero__left + .hero__lead { font: 400 16px/1.45 Inter, system-ui, sans-serif; letter-spacing: 0; }   /* на телефоне описание мельче (Лиза, 26.11) */
+@media (max-width: 767.98px) {
+  .hero__left + .hero__lead { font: 400 17px/1.45 Inter, system-ui, sans-serif; letter-spacing: 0; }   /* описание — главное в низу экрана (Лиза, 30.11) */
   .hero__left { padding-top: 16px; }
   .hero__left .hero__links { flex-basis: 100%; }
-  .hero__role { color: var(--ink); }   /* строка доходит до градиента справа — не серая */
+  .hero__role, .hero__accent { font-size: 14px; color: var(--muted); }   /* роль тише описания — иначе нет иерархии (Лиза, 30.11) */
 }
 
 /* планшет: имя в две строки, как на телефоне, — иначе экран пустой (Лиза, 26.11) */
@@ -125,7 +125,7 @@ a { color: inherit; text-decoration: none; }
 .switch button[aria-pressed="true"] { background: #fff; color: #141414; }
 
 /* ===== Узкий экран ===== */
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   /* на телефоне белое на почти белом не видно (Лиза, 26.11): фон темнее, линия и тень плашек заметнее */
   [data-style="canvas"] { --bg: #ebedf1; --line: #dfe2e8; --muted: #6a6d74; }
   [data-air], .case-page { --plate-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 18px 34px -18px rgba(40,40,80,.3) !important; }
@@ -135,7 +135,7 @@ a { color: inherit; text-decoration: none; }
   [data-style="canvas"] .nav { margin: 10px 10px 0; }
   .hero { padding: 0 16px 24px; }
   [data-air] .hero { padding-bottom: 20px; }
-  [data-air] .hero + .sec { padding-top: 36px; }
+  [data-air] .hero + .sec { padding-top: 72px; }
   /* имя в две строки и крупно; окошко с фото — в конце первой строки */
   .hero__title { font-size: 16.8vw; }
   .hero__btm { grid-template-columns: 1fr; gap: 16px; }
