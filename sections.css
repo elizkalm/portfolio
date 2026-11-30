@@ -110,7 +110,11 @@
 .about__lead .nb { white-space: nowrap; }
 .about__what br.wide { display: none; }
 @media (min-width: 768px) { .about__what br.wide { display: inline; } }   /* крупная фраза — 4 строки по смыслу, картинки в начале 2-й и 4-й (Лиза, 30.11) */
-@media (min-width: 360px) { .about__what .nw { white-space: nowrap; } }   /* концовка фразы не рвётся и на телефоне */
+@media (min-width: 360px) { .about__what .nw { white-space: nowrap; } }
+.about__what .glue { white-space: nowrap; }   /* телефон: фото держится за слово перед ним и не уходит отдельной строкой (Лиза, 30.11) */
+.about__what img.ph { margin: 0 0 0 .25em; }
+.about__what img.dt { display: none; }
+@media (min-width: 768px) { .about__what img.ph { display: none; } .about__what img.dt { display: inline-block; } }   /* компьютер и планшет: фото в начале 2-й и 4-й строк */   /* концовка фразы не рвётся и на телефоне */
 .uline { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-skip-ink: none; }
 .about__what img { display: inline-block; width: 1.3em; height: .85em; object-fit: cover; border-radius: 6px; vertical-align: -.08em; margin: 0 .1em 0 0; }   /* без левого отступа: картинка в начале строки стоит ровно по краю текста */
 .about__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 72px; }

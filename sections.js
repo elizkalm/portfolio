@@ -39,6 +39,48 @@ const inFrom = el => (!isPicture(el) ? [low, risen] : onPhone ? [{ y: 36, autoAl
 // reduceWhiteSpace: false — иначе SplitText заменяет неразрывные пробелы обычными, и предлоги снова повисают (30.11)
 const keepTails = masks => masks.forEach(m => { m.style.paddingBottom = ".12em"; m.style.marginBottom = "-.12em"; });
 
+// Крупная фраза с фото посреди строки — строки считаем сами. SplitText делит по верхнему краю, а у фото он ниже,
+// чем у букв: фото уезжало отдельной строкой (телефон, 30.11). Здесь слова и фото группируются по середине.
+// После появления разметка возвращается как была — дальше строки переносит сам браузер.
+function phraseIn(el) {
+  const nodes = [];   // текст — на слова (неразрывный пробел слово не рвёт), элементы остаются целыми
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType !== 3) return nodes.push(n);
+    n.textContent.split(/([ \t\r\n]+)/).forEach(part => {
+      if (!part) return;
+      if (/^[ \t\r\n]+$/.test(part)) return nodes.push(document.createTextNode(" "));
+      const w = document.createElement("span"); w.textContent = part; nodes.push(w);
+    });
+  });
+  const unwrap = () => el.replaceChildren(...nodes);
+  const wrap = () => {
+    unwrap();
+    const rows = [];
+    nodes.forEach((n, i) => {
+      if (n.nodeType !== 1 || n.tagName === "BR") return;
+      const r = n.getBoundingClientRect(); if (!r.height) return;   // скрытое фото другой ширины экрана
+      const mid = (r.top + r.bottom) / 2, row = rows[rows.length - 1];
+      if (row && Math.abs(mid - row.mid) < r.height / 2) row.to = i; else rows.push({ mid, from: i, to: i });
+    });
+    const lines = rows.map(({ from, to }) => {
+      const mask = document.createElement("div"), line = document.createElement("div");
+      line.style.whiteSpace = "nowrap"; line.append(...nodes.slice(from, to + 1)); mask.append(line); return line;
+    });
+    el.replaceChildren(...lines.map(l => l.parentNode));
+    lines.forEach(l => (l.parentNode.style.overflow = "hidden")); keepTails(lines.map(l => l.parentNode));
+    return lines;
+  };
+  let tween, w = innerWidth;
+  const play = () => (tween = gsap.from(wrap(), { yPercent: SECT.lineFrom, duration: SECT.inDuration, ease: SECT.inEase,
+    stagger: { amount: SECT.inSpread }, scrollTrigger: trig(el), onComplete: unwrap }));
+  play();
+  // ширина поменялась до появления (поворот телефона) — пересчитать строки
+  addEventListener("resize", () => {
+    if (innerWidth === w || tween.progress() > 0) return; w = innerWidth;
+    tween.scrollTrigger?.kill(); tween.kill(); play();
+  });
+}
+
 // ===== Появление при прокрутке =====
 document.fonts.ready.then(() => {
   const ready = () => document.documentElement.classList.add("is-ready");   // начальные положения заданы — можно показывать
@@ -50,8 +92,9 @@ document.fonts.ready.then(() => {
     gsap.from(lines, { yPercent: SECT.lineFrom, duration: SECT.inDuration, ease: SECT.inEase,
       stagger: { amount: SECT.inSpread }, scrollTrigger: trig(el) });
   });
+  gsap.utils.toArray('[data-reveal="phrase"]').forEach(phraseIn);
   // картинки — шторкой, плашки и счётчик — мягким подъёмом
-  gsap.utils.toArray('[data-reveal]:not([data-reveal="lines"])').forEach(el => {
+  gsap.utils.toArray('[data-reveal]:not([data-reveal="lines"]):not([data-reveal="phrase"])').forEach(el => {
     const [a, b] = inFrom(el);
     gsap.fromTo(el, a, { ...b, scrollTrigger: trig(el) });
   });
