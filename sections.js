@@ -36,6 +36,7 @@ const risen = { y: 0, autoAlpha: 1, duration: SECT.riseDuration, ease: "power3.o
 const inFrom = el => (!isPicture(el) ? [low, risen] : onPhone ? [{ y: 36, autoAlpha: 0 }, { ...risen, duration: 1.2, ease: "power2.out" }] : [curtain, open]);
 
 // маска строки чуть ниже самой строки: иначе у «р», «у», «ц» срезаются хвостики; лишняя высота возвращена отрицательным полем
+// reduceWhiteSpace: false — иначе SplitText заменяет неразрывные пробелы обычными, и предлоги снова повисают (30.11)
 const keepTails = masks => masks.forEach(m => { m.style.paddingBottom = ".12em"; m.style.marginBottom = "-.12em"; });
 
 // ===== Появление при прокрутке =====
@@ -44,7 +45,7 @@ document.fonts.ready.then(() => {
   if (reduceMotion) { ready(); return; }
   // тексты — по строкам
   gsap.utils.toArray('[data-reveal="lines"]').forEach(el => {
-    const { lines, masks } = SplitText.create(el, { type: "lines", mask: "lines" });
+    const { lines, masks } = SplitText.create(el, { type: "lines", mask: "lines", reduceWhiteSpace: false });
     keepTails(masks);
     gsap.from(lines, { yPercent: SECT.lineFrom, duration: SECT.inDuration, ease: SECT.inEase,
       stagger: { amount: SECT.inSpread }, scrollTrigger: trig(el) });
@@ -100,7 +101,7 @@ if (work) {
 
   let lines = [];
   document.fonts.ready.then(() => {
-    lines = infos.map(info => { const s = SplitText.create(info.querySelectorAll("p, h3"), { type: "lines", mask: "lines" }); keepTails(s.masks); return s.lines; });
+    lines = infos.map(info => { const s = SplitText.create(info.querySelectorAll("p, h3"), { type: "lines", mask: "lines", reduceWhiteSpace: false }); keepTails(s.masks); return s.lines; });
     // первый кейс появляется так же, как потом сменяются остальные
     if (!reduceMotion) gsap.from(lines[0], { yPercent: SECT.lineFrom, duration: SECT.inDuration, ease: SECT.inEase,
       stagger: { amount: SECT.inSpread }, scrollTrigger: trig(infos[0]) });
