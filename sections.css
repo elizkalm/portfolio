@@ -106,6 +106,8 @@
 [data-style="clean"] .about__what { font: italic 64px/1.1 var(--font-accent); letter-spacing: -0.02em; }
 /* крупная фраза держит одну и ту же раскладку в три строки и на очень широком экране */
 .about__what { max-width: 1344px; }
+.about__what-label { display: none; }   /* подпись «(что я делаю)» убрана на всех экранах (Лиза, 02.12) */
+.about__what { margin-top: 136px; }      /* как между блоками; на телефоне ниже — 112 */
 @media (min-width: 768px) { .about__what span { white-space: nowrap; } }
 .about__lead .nb { white-space: nowrap; }
 .about__what br.wide { display: none; }
@@ -348,9 +350,18 @@
 .contacts__list a { display: grid; grid-template-columns: 200px minmax(0, 1fr) 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 18px; }
 .contacts__list b { font: 600 22px/1.2 var(--font-display); letter-spacing: -0.02em; }
 .contacts__list span { overflow-wrap: anywhere; }
-.contacts__list i { display: flex; justify-content: flex-end; }
-.contacts__list svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
-.contacts__list a:hover svg { transform: translate(2px, -2px); }
+.contacts__list b, .contacts__list a > span { position: relative; }   /* для копии надписи — тот же приём, что в меню (nav.css, .roll) */
+.contacts__list i { position: relative; justify-self: end; width: 16px; height: 16px; overflow: hidden; }
+.contacts__list svg { position: absolute; inset: 0; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1); }
+.contacts__list .ar--b { transform: translate(-100%, 100%); }
+@media (hover: hover) {
+  .contacts__list a:hover .roll__in { transform: translateY(-100%); }
+  .contacts__list a:hover .roll__copy::after { transform: none; }
+  .contacts__list a > span .roll__in, .contacts__list a > span .roll__copy::after { transition-delay: .05s; }   /* адрес — чуть позже названия */
+  .contacts__list a:hover .ar--a { transform: translate(100%, -100%); }
+  .contacts__list a:hover .ar--b { transform: none; }
+}
 /* планшет и телефон: всё в одну колонку — призыв, список, резюме */
 @media (max-width: 1100px) {
   .contacts__box { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
@@ -367,8 +378,3 @@
   .contacts__list i { grid-column: 2; grid-row: 1 / span 2; }
 }
 
-/* ===== Навыки: у каждой группы свой цвет — фиолетовый и цвета градиента первого экрана; у «Инструментов» синий, чтобы не было двух оранжевых (Лиза, 02.12) ===== */
-[data-style="canvas"] .skills__col:nth-child(1) i:not(.dot) { background: #ecebfb; color: #6f66d9; }
-[data-style="canvas"] .skills__col:nth-child(2) i:not(.dot) { background: #fbe3f2; color: #d9559f; }
-[data-style="canvas"] .skills__col:nth-child(3) i:not(.dot) { background: #ffe9dc; color: #f0783c; }
-[data-style="canvas"] .skills__col:nth-child(4) i:not(.dot) { background: #e6eefc; color: #5b87e8; }
