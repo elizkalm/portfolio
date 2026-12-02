@@ -120,7 +120,7 @@
 }
 @media (min-width: 768px) and (max-width: 1100px) { .about__what img.ph { display: none; } .about__what img.dt { display: inline-block; } }   /* планшет: фото в начале 2-й и 4-й строк */   /* концовка фразы не рвётся и на телефоне */
 .uline { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-skip-ink: none; }
-.keep { white-space: nowrap; }   /* «целиком —» вместе: анимация строк не видит неразрывный пробел на границе подчёркивания (Лиза, 02.12) */
+.keep { white-space: nowrap; }   /* «целиком —» вместе: анимация строк теряет неразрывный пробел на границе элементов (02.12) */
 .about__what img { display: inline-block; width: 1.3em; height: .85em; object-fit: cover; border-radius: 6px; vertical-align: -.08em; margin: 0 .1em 0 0; }   /* без левого отступа: картинка в начале строки стоит ровно по краю текста */
 .about__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 72px; }
 .about__cols h4 { margin: 0 0 12px; font: 500 13px/1 Inter, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
@@ -328,7 +328,6 @@
   .contacts__pills { flex-direction: column; gap: 0; margin-top: 22px; }
   [data-style="canvas"] .pill-xl, [data-style="canvas"] .pill-xl--accent { justify-content: space-between; height: auto; padding: 15px 0; border-radius: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font-size: 18px; }
   .pill-xl small { display: block; }
-  [data-air] .contacts__box { padding-bottom: 12px !important; }
   [data-air] .work__grid { padding: 16px; border-radius: 20px; }
   [data-air] .skills__cols { gap: 10px; }
   [data-air] .skills__col { padding: 22px 18px 10px; }
@@ -338,3 +337,38 @@
   [data-air] .contacts__box { padding: 32px 20px; }
   [data-air] .foot { padding: 0 10px; }
 }
+
+/* ===== Контакты по макету Лизы (Figma 150:98, 02.12) =====
+   Слева — призыв и резюме, справа — список. Делим плашку пополам с промежутком 24:
+   правая колонка тогда начинается ровно с 7-й колонки сетки страницы на любой ширине. */
+.contacts__box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+.contacts__left { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 32px; padding-top: 16px; }   /* заголовок вровень с первой строкой списка, кнопка — с последней линией */
+.contacts__cta { margin: 0; max-width: 560px; font: 600 48px/1.05 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+.contacts__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.contacts__list a { display: grid; grid-template-columns: 200px minmax(0, 1fr) 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 18px; }
+.contacts__list b { font: 600 22px/1.2 var(--font-display); letter-spacing: -0.02em; }
+.contacts__list span { overflow-wrap: anywhere; }
+.contacts__list i { display: flex; justify-content: flex-end; }
+.contacts__list svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+.contacts__list a:hover svg { transform: translate(2px, -2px); }
+/* планшет и телефон: всё в одну колонку — призыв, список, резюме */
+@media (max-width: 1100px) {
+  .contacts__box { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .contacts__left { display: contents; }
+  .contacts__cta { order: 1; font-size: 40px; }
+  .contacts__list { order: 2; }
+  .contacts__cv { order: 3; }
+}
+@media (max-width: 767.98px) {
+  .contacts__cta { font-size: 30px; }
+  .contacts__list a { grid-template-columns: minmax(0, 1fr) 16px; row-gap: 2px; padding: 14px 0; font-size: 16px; }
+  .contacts__list b { grid-column: 1; font-size: 19px; }
+  .contacts__list span { grid-column: 1; grid-row: 2; color: var(--muted); }
+  .contacts__list i { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* ===== Навыки: у каждой группы свой цвет — фиолетовый и цвета градиента первого экрана; у «Инструментов» синий, чтобы не было двух оранжевых (Лиза, 02.12) ===== */
+[data-style="canvas"] .skills__col:nth-child(1) i:not(.dot) { background: #ecebfb; color: #6f66d9; }
+[data-style="canvas"] .skills__col:nth-child(2) i:not(.dot) { background: #fbe3f2; color: #d9559f; }
+[data-style="canvas"] .skills__col:nth-child(3) i:not(.dot) { background: #ffe9dc; color: #f0783c; }
+[data-style="canvas"] .skills__col:nth-child(4) i:not(.dot) { background: #e6eefc; color: #5b87e8; }

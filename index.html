@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500;600&family=PT+Serif:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=26">
-<link rel="stylesheet" href="sections.css?v=30">
+<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="sections.css?v=31">
 <script>document.documentElement.classList.add("js");setTimeout(()=>document.documentElement.classList.add("is-ready"),3000)</script>
 <link rel="stylesheet" href="nav.css?v=10">
 </head>
@@ -107,7 +107,7 @@
       <h2 class="sec-title" data-reveal="lines">Обо мне</h2>
     </div>
     <div class="about__top">
-      <p class="about__lead" data-reveal="lines"><span class="uline">Беру продуктовую задачу </span><span class="keep"><span class="uline">целиком</span> —</span> от исследований до юзабилити-тестов на прототипе в коде. Обосновываю решения данными и защищаю их перед командой. Использую ИИ, чтобы расширять границы своей роли: брать на себя больше ответственности, решать более комплексные задачи и быстрее доводить идеи до реализации.</p>
+      <p class="about__lead" data-reveal="lines">Беру продуктовую задачу <span class="keep">целиком —</span> от исследований до юзабилити-тестов на прототипе в коде. Обосновываю решения данными и защищаю их перед командой. Использую ИИ, чтобы расширять границы своей роли: брать на себя больше ответственности, <span class="uline">решать более комплексные задачи и быстрее доводить идеи до реализации</span>.</p>
       <figure class="about__photo" data-reveal><picture><source media="(min-width: 768px) and (max-width: 1100px)" srcset="assets/liza-full-1600.webp"><img src="assets/liza-tall-1400.webp" srcset="assets/liza-tall-800.webp 800w, assets/liza-tall-1400.webp 1400w" sizes="(max-width: 767.98px) 100vw, 40vw" width="1400" height="1980" decoding="async" alt="Елизавета Калмыкова"></picture></figure>
     </div>
   </section>
@@ -271,13 +271,16 @@
   <!-- ===== 06. Контакты (ref-14) ===== -->
   <section class="sec contacts" id="contacts" style="--c: var(--c-violet)">
     <div class="contacts__box">
-      <h2 class="contacts__big" data-reveal="lines">Контакты</h2>
-      <div class="contacts__pills" data-reveal-group>
-        <a class="pill-xl" href="https://t.me/elizkalm" target="_blank" rel="noopener">Telegram<small>@elizkalm</small></a>
-        <a class="pill-xl" href="mailto:e.g.holodkova@yandex.ru">Почта<small>e.g.holodkova@yandex.ru</small></a>
-        <a class="pill-xl" href="https://www.linkedin.com/in/elizkalm" target="_blank" rel="noopener">LinkedIn<small>in/elizkalm</small></a>
-        <a class="pill-xl pill-xl--accent" href="https://hh.ru/resume/a50ff88eff115c52e40039ed1f6d673369516e" target="_blank" rel="noopener">hh.ru<small>резюме</small></a>
+      <div class="contacts__left">
+        <h2 class="contacts__cta" data-reveal="lines">Буду рада пообщаться и обсудить вакансию!</h2>
+        <a class="btn contacts__cv" href="assets/kalmykova-product-designer.pdf" download="Калмыкова Елизавета Геннадьевна Product Designer.pdf" target="_blank" rel="noopener">Резюме PDF ↓</a>
       </div>
+      <ul class="contacts__list" data-reveal-group>
+        <li><a href="https://t.me/elizkalm" target="_blank" rel="noopener"><b>Telegram</b><span>@elizkalm</span><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></i></a></li>
+        <li><a href="mailto:e.g.holodkova@yandex.ru"><b>Почта</b><span>e.g.holodkova@yandex.ru</span><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></i></a></li>
+        <li><a href="https://www.linkedin.com/in/elizkalm" target="_blank" rel="noopener"><b>LinkedIn</b><span>in/elizkalm</span><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></i></a></li>
+        <li><a href="https://hh.ru/resume/a50ff88eff115c52e40039ed1f6d673369516e" target="_blank" rel="noopener"><b>hh.ru</b><span>резюме</span><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></i></a></li>
+      </ul>
     </div>
     <footer class="foot"><span>© 2026 Елизавета Калмыкова</span></footer>
   </section>

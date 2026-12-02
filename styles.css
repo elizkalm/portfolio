@@ -151,3 +151,13 @@ a { color: inherit; text-decoration: none; }
   .switch { bottom: 10px; }
   .switch button { padding: 7px 9px; font-size: 12px; }
 }
+
+/* ===== Первый экран по макету Лизы (Figma 150:2, 02.12), компьютер =====
+   Края букв «Е» и последней «а» — ровно по краям сетки (48 px от краёв окна).
+   Замер шрифта при 125 px: от рамки до буквы «Е» 0,0589 кегля, справа 0,0029; ширина букв с окошком 10,512 кегля.
+   Окошко: в высоту строчных букв (0,549), в ширину 1,024 кегля, как в макете; зазоры до букв одинаковые — 0,14 кегля. */
+@media (min-width: 1100.02px) {
+  .hero { container-type: inline-size; }
+  .hero__title { font-size: calc(100cqi / 10.512); margin-left: -0.0589em; margin-right: -0.0029em; }
+  .hero__img-w { width: 1.024em; height: .549em; aspect-ratio: auto; margin-left: .1447em; margin-right: .0873em; }
+}
