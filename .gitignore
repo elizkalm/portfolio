@@ -18,6 +18,8 @@
 !/case.js
 !/vendor/
 !/assets/
+# сайт арт-директора — собирается из «site artdir» скриптом execution/publish-artdir.cjs
+!/artdir/
 /assets/liza.jpg
 /assets/logo-elkam.svg
 

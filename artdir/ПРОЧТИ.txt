@@ -1,0 +1,1 @@
+Эта папка собирается скриптом execution/publish-artdir.cjs из «site artdir». Руками не править — перезапишется.

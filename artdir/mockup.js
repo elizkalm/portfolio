@@ -1,0 +1,341 @@
+/* Перенос макета Figma. Движение — словарь концепции (concept.js), согласованный раньше:
+   Lenis; всплывающие слова (подъём 20, наклон 3°, 1,6 с, шаг 0,03 с, кривая float); шторки картинок (кривая osmo);
+   линии прорисовываются; цифры — барабаном (0,8 с, шаг 0,04 с справа налево); наведение «текст уезжает вверх»;
+   закраска абзаца «Обо мне» по буквам. Новое: карточки опыта встают стопкой, нижняя притеняется (слой «dim» из Figma). */
+gsap.registerPlugin(CustomEase, ScrollTrigger, SplitText);
+CustomEase.create('float', '.25,1,.5,1');
+CustomEase.create('osmo', '0.625, 0.05, 0, 1');
+
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FLOAT = { y: 20, rot: 3, dur: 1.6, step: .03 };
+const STACK = { lift: 22, shrink: .05, depth: 3, dim1: .3, dimMore: .15, below: 20 };   // стопка картинок в «Работах»
+
+/* единица кадра: по ширине 1440, но не больше, чем позволяет высота окна (первый экран — 798, минимум 600 px) */
+const unit = () => Math.min(root.clientWidth / 1440, Math.max(innerHeight, 600) / 798);
+const setU = () => root.style.setProperty('--u', unit() + 'px');
+setU();
+addEventListener('resize', setU);
+
+/* ===== Наведение: текст уезжает вверх, снизу въезжает копия ===== */
+document.querySelectorAll('[data-roll]').forEach((el) => {
+  const t = el.textContent.trim();
+  el.innerHTML = `<span class="roll"><span class="roll__in">${t}</span><span class="roll__copy" data-text="${t}" aria-hidden="true"></span></span>`;
+});
+
+/* ===== Меню при прокрутке (Лиза 09.12): копия меню первого экрана, прибита к верху окна.
+   Пока листаешь вниз — спрятана, чуть листнёшь вверх — выезжает. Текущий раздел отмечен; состояние ведёт floatNav() ===== */
+const navFloat = document.querySelector('.nav').cloneNode(true);
+navFloat.classList.add('nav--float');
+navFloat.removeAttribute('data-intro');
+navFloat.setAttribute('aria-label', 'Разделы — меню при прокрутке');
+document.body.append(navFloat);
+
+/* ===== Плавная прокрутка ===== */
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ duration: 1.2, wheelMultiplier: .9 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+const goTo = (y) => lenis ? lenis.scrollTo(y, { duration: 1.4 }) : window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const el = document.querySelector(a.getAttribute('href'));
+  if (!el) return;
+  e.preventDefault();
+  goTo(el.getBoundingClientRect().top + scrollY);
+}));
+
+/* показываем, когда меню первого экрана ушло за верх окна и страницу листают вверх; прячем при прокрутке вниз
+   и в самом конце, где у подвала своё меню. Над «Работами» плашка тёмная */
+function floatNav() {
+  const links = [...navFloat.querySelectorAll('a')];
+  const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
+  const heroNav = document.querySelector('.nav:not(.nav--float)'), works = document.querySelector('.works'), foot = document.querySelector('.foot-wrap');
+  let shown = false;
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => {
+    const u = unit(), y = 23 * u + navFloat.offsetHeight / 2;
+    const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && self.direction < 0;   // меню подвала ещё не видно
+    if (show !== shown) { shown = show; navFloat.classList.toggle('is-shown', show); }
+    const w = works.getBoundingClientRect();
+    navFloat.classList.toggle('is-dark', w.top <= y && w.bottom >= y);
+    let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= innerHeight * .4) cur = i; });
+    links.forEach((a, i) => a.classList.toggle('is-current', i === cur));
+  } });
+}
+
+/* ===== Всплывающие слова ===== */
+/* после появления разбивку НЕ снимаем: иначе текст перескакивает — слово через дефис (deep-tech) в разбивке неразрывно,
+   а в обычном тексте рвётся на дефисе (Лиза 07.12: «подпись встала одним образом, а через секунду другим»). Маску только открываем. */
+const unmask = (split) => split.masks.forEach((m) => { m.style.overflow = "visible"; });
+function floatWords(el, trigger = true) {
+  const split = SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false });
+  return gsap.from(split.words, { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: FLOAT.step,
+    onComplete: () => unmask(split),
+    scrollTrigger: trigger ? { trigger: el, start: 'top 88%', once: true } : undefined });
+}
+
+/* ===== Интро первого экрана ===== */
+function intro() {
+  root.classList.add('is-ready');
+  if (reduce) return;
+  // первый кадр с открытым первым экраном браузер рисует долго — 0,1–0,15 с (картинки и тексты впервые уходят в видеокарту).
+  // Если часы интро уже идут, начало движения проглатывается рывком. Поэтому начальные положения ставим сразу,
+  // а запускаем интро через кадр после этого тяжёлого кадра (замер 09.12)
+  const tl = gsap.timeline({ paused: true });
+  // на 1,3 с — сигнал объёмной бабочке (mockup-butterfly.js) проявиться: в этот момент выпрыгивает картинка-бабочка
+  tl.call(() => { window.__heroBf = true; dispatchEvent(new Event('hero-bf')); }, null, 1.3);
+  requestAnimationFrame(() => requestAnimationFrame(() => tl.play()));
+  // логотип: три плашки стоят одна на другой и разъезжаются на свои 6.8 — появляются полоски
+  tl.from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .2);
+  // фото: шторка снизу вверх, картинка чуть отъезжает
+  tl.from('[data-curtain]', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'osmo' }, .1)
+    .from('[data-curtain] img', { scale: 1.12, duration: 1.6, ease: 'osmo' }, .1);
+  // крупные слова — по словам, из-под маски
+  document.querySelectorAll('[data-word]').forEach((w, i) => {
+    const split = SplitText.create(w, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false });
+    tl.from(split.words, { y: FLOAT.y * 2, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .06, onComplete: () => unmask(split) }, .45 + i * .08);
+  });
+  tl.from('.nav a', { y: -12, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .05 }, .7);
+  document.querySelectorAll('.hero [data-float]').forEach((el, i) => tl.add(floatWords(el, false), 1.0 + i * .1));
+  tl.from('[data-hero-btn]', { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .08 }, 1.15);
+  tl.from('.hero [data-pop]', { scale: 0, rotation: -25, duration: 1, ease: 'back.out(2.2)' }, 1.3);
+  // у кнопки в стилях плавный transform для нажатия: на старте он утягивал её вниз на глазах (видна → уезжает → выезжает),
+  // а при выезде отставал от анимации. На время интро переход выключаем; после — убираем след, иначе не сработает нажатие (scale)
+  gsap.set('.cta', { transition: 'none' });
+  tl.from('.cta', { yPercent: 100, duration: 1, ease: 'osmo', clearProps: 'transform,transition' }, 1.1);
+  // при прокрутке композиция первого экрана чуть уезжает вверх
+  gsap.to('[data-hero-stage]', { y: () => -50 * unit(), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } });
+}
+
+/* ===== Работы: сцена закреплена; картинки лежат стопкой (Лиза 09.12, вариант «Стопка» без эха): следующая выезжает снизу
+   и ложится сверху, накрытые уходят назад — на 22 вверх и на 5 % меньше за каждый слой поверх и темнеют, глубже трёх слоёв гаснут;
+   активное название белое, описание раскрывается и всплывает по словам, номер — барабан.
+   Картинка едет ровно вместе со страницей, как карточки «Опыта» (Лиза 09.12): прокрутка на одну работу = путь картинки
+   из-за низа экрана в рамку. Было 440 на работу с рывком на старте — картинка неслась в 1,7–3,4 раза быстрее страницы ===== */
+function works() {
+  const sec = document.querySelector('[data-works]');
+  const items = [...sec.querySelectorAll('.work')];
+  const shots = [...sec.querySelectorAll('.shot')];
+  const box = sec.querySelector('[data-gallery]');
+  const stage = sec.querySelector('.works__stage');
+  const dims = shots.map((s) => s.querySelector('.shot__dim'));
+  const clamp = gsap.utils.clamp(0, 1);
+  // путь картинки = прокрутка на одну работу, px: от низа экрана (+ запас) до рамки; длину сцены задаём по нему
+  const travel = () => { const vh = stage.clientHeight, H = box.clientHeight; return vh - (vh - H) / 2 + STACK.below * unit(); };
+  const fit = () => sec.style.setProperty('--works-run', (n - 1) * travel() + 'px');
+  ScrollTrigger.addEventListener('refreshInit', fit);
+  const digits = sec.querySelector('[data-digits]');
+  const count = sec.querySelector('[data-count]');
+  const descWords = items.map((it) => SplitText.create(it.querySelector('.work__desc'), { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false }).words);
+  const n = items.length;
+  let active = 0;
+
+  const setActive = (i) => {
+    if (i === active) return;
+    active = i;
+    items.forEach((it, k) => it.classList.toggle('is-active', k === i));
+    count.setAttribute('aria-label', `Работа ${i + 1} из ${n}`);
+    gsap.to(digits, { y: -i * 25 * unit(), duration: reduce ? 0 : .5, ease: 'power2.out', overwrite: true });
+    if (!reduce) gsap.fromTo(descWords[i], { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'float', stagger: .025, delay: .12, overwrite: true });
+  };
+
+  const update = () => {
+    const u = unit(), from = travel(), dist = (n - 1) * from;
+    const f = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / dist)) * (n - 1);
+    // e[k] — насколько картинка k уже легла на место (0 — за низом экрана, 1 — в рамке); d — сколько слоёв лежит поверх неё
+    const e = shots.map((s, k) => (k === 0 ? 1 : clamp(f - k + 1)));   // ровно, без разгона и торможения
+    shots.forEach((s, k) => {
+      const d = Math.min(e.slice(k + 1).reduce((a, b) => a + b, 0), STACK.depth + 1);
+      s.style.zIndex = k;
+      s.style.transform = `translateY(${(1 - e[k]) * from - Math.min(d, STACK.depth) * STACK.lift * u}px) scale(${1 - Math.min(d, STACK.depth) * STACK.shrink})`;
+      s.style.opacity = d > STACK.depth ? STACK.depth + 1 - d : 1;
+      dims[k].style.opacity = STACK.dim1 * Math.min(d, 1) + STACK.dimMore * Math.min(Math.max(d - 1, 0), 2);
+    });
+    setActive(Math.round(f));
+  };
+
+  items.forEach((it, i) => it.addEventListener('click', () => goTo(sec.getBoundingClientRect().top + scrollY + i * travel())));
+  fit();
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
+  addEventListener('resize', () => gsap.set(digits, { y: -active * 25 * unit() }));
+  update();
+}
+
+/* ===== Цифры крутятся барабаном; ширина каждого столбика — ширина нужной цифры, чтобы ничего не прыгало ===== */
+function odometers() {
+  document.querySelectorAll('[data-odo]').forEach((el) => {
+    const val = el.textContent.trim();
+    el.setAttribute('aria-label', val);
+    if (reduce) return;
+    const wrap = document.createElement('span'); wrap.className = 'odo'; wrap.setAttribute('aria-hidden', 'true');
+    const cols = [];
+    for (const ch of val) {
+      if (/\d/.test(ch)) {
+        const col = document.createElement('span'); col.className = 'odo__col';
+        const inner = document.createElement('span');
+        for (let k = 0; k <= 9; k++) { const i = document.createElement('i'); i.textContent = k; inner.appendChild(i); }
+        col.appendChild(inner); wrap.appendChild(col); cols.push({ col, inner, d: +ch });
+      } else {
+        const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; wrap.appendChild(s);
+      }
+    }
+    el.textContent = ''; el.appendChild(wrap);
+    cols.forEach((c) => {
+      const m = document.createElement('span'); m.textContent = c.d; m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+      el.appendChild(m); c.col.style.width = m.getBoundingClientRect().width + 'px'; m.remove();
+    });
+    gsap.to(cols.map((c) => c.inner).reverse(), {
+      yPercent: (i) => -cols[cols.length - 1 - i].d * 10, duration: .8, ease: 'power1.out', stagger: .04,
+      onComplete: () => { el.textContent = val; },   // после прокрутки — обычный текст: при смене размера окна ничего не съедет
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+    });
+  });
+}
+
+/* ===== Обо мне: абзац закрашивается при прокрутке — из бледного (12 %) в цвет текста, строка за строкой, с мягким краем.
+   Не разбиваем на буквы: разбивка убивает кернинг, и абзац переезжал с 3 строк на 4. Заливка идёт по самому тексту (CSS .paint). ===== */
+// Лиза 09.12: по прокрутке выходило либо медленно и поздно ('top 78%' → 'bottom 42%'), либо рано и быстро ('top 92%' → 'bottom 76%').
+// Теперь заливка идёт сама своим темпом: начинается, когда абзац показался (верх на 80 % окна), и длится 2,4 с.
+const PAINT = { start: 'top 80%', dur: 2.4, ease: 'sine.inOut' };
+function paint() {
+  const p = document.querySelector('[data-paint]'); if (!p || reduce) return;
+  const span = document.createElement('span'); span.className = 'paint';
+  span.append(...p.childNodes); p.append(span);
+  gsap.fromTo(span, { '--p': 0 }, { '--p': 1, duration: PAINT.dur, ease: PAINT.ease, scrollTrigger: { trigger: p, start: PAINT.start, once: true } });
+}
+
+/* ===== Появление при прокрутке: заголовки и подписи всплывают, бабочка выпрыгивает, кнопка всплывает ===== */
+function reveals() {
+  if (reduce) return;
+  // подвал прибит к окну — его элементы не годятся в триггеры; их выводит contacts() по обёртке .foot-wrap
+  document.querySelectorAll('[data-float]').forEach((el) => { if (!el.closest('.hero, .foot')) floatWords(el); });
+  document.querySelectorAll('section:not(.hero) [data-pop]').forEach((el) => gsap.from(el, { scale: 0, rotation: -25, duration: 1, ease: 'back.out(2.2)', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+  document.querySelectorAll('[data-rise]').forEach((el) => !el.closest('.foot') && gsap.from(el, { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
+}
+
+/* ===== Опыт: карточка въезжает — линия прорисовывается, шапка и текст всплывают, плашки по очереди;
+   следующая карточка наезжает — предыдущая притеняется ===== */
+function experience() {
+  const cards = [...document.querySelectorAll('.card')];
+  const dims = cards.map((c) => c.querySelector('.card__dim'));
+  if (!reduce) cards.forEach((c) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: 'top 85%', once: true } });
+    tl.from(c.querySelector('.card__line'), { scaleX: 0, duration: 1.1, ease: 'osmo' }, 0)
+      .from(c.querySelectorAll('.card__name, .card__role, .card__years'), { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .05 }, .05)
+      .add(floatWords(c.querySelector('.card__about'), false), .2)
+      .from(c.querySelectorAll('.card__chips li'), { y: 16, autoAlpha: 0, duration: 1.1, ease: 'float', stagger: .04 }, .25)
+      .from(c.querySelectorAll('.card__cap'), { y: FLOAT.y, autoAlpha: 0, duration: 1.2, ease: 'float', stagger: .06 }, .35);
+  });
+  const update = () => {
+    const u = unit();
+    // c[k] — насколько карточка k уже наехала на своё место (0…1); глубина карточки — сумма наехавших поверх неё
+    const c = cards.map((card, k) => k === 0 ? 0 : Math.min(1, Math.max(0, 1 - (card.getBoundingClientRect().top - (40 + k * 96) * u) / (448 * u))));
+    for (let i = 0; i < cards.length - 1; i++) {
+      const depth = c.slice(i + 1).reduce((s, v) => s + v, 0);
+      // одна сверху — 45 % (как в Figma у E2), две — 57 %, три — 67 % (глубже — текст уже не читается)
+      dims[i].style.opacity = .45 * Math.min(depth, 1) + .12 * Math.min(Math.max(depth - 1, 0), 1) + .1 * Math.min(Math.max(depth - 2, 0), 1);
+    }
+  };
+  ScrollTrigger.create({ trigger: '[data-exp]', start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
+}
+
+/* ===== Навыки: «Падают сверху» (Лиза 09.12, вариант 1 со страницы вариантов). Простая физика: тяжесть 3400·u px/с²,
+   плашка падает на своё место из-за верха блока, отскакивает (теряет 2/3 скорости), наклон в полёте гасится пружиной.
+   Порядок — сверху вниз; три сильные плашки падают последними, по очереди.
+   Отклик на касание (Лиза 11.12): курсор задел приземлившуюся плашку — она подпрыгивает на 10 ед. и качается на месте
+   той же физикой (отскок, пружина наклона). Качается в сторону, откуда пришёл курсор: зашёл слева — по часовой ===== */
+const FALL = { g: 3400, rest: .34, spring: 170, damp: 14, gap: .045, strongAt: 1.25, strongStep: .22 };
+const HOP = { h: 10, sway: 110 };  // высота подскока, ед.; толчок наклона, °/с (≈4° размаха)
+function skills() {
+  if (reduce) return;
+  const sec = document.querySelector('[data-skills]');
+  const y = (c) => parseFloat(c.style.getPropertyValue('--y'));
+  const all = [...sec.querySelectorAll('[data-chips] .chip')];
+  const chips = [...all.filter((c) => !c.hasAttribute('data-strong')).sort((a, b) => y(a) - y(b)), ...all.filter((c) => c.hasAttribute('data-strong')).sort((a, b) => y(a) - y(b))];
+  const n = chips.length, rnd = gsap.utils.random;
+  const cards = document.querySelectorAll('.card'), cover = cards[cards.length - 1];   // до падения плашки скрыты стилями (.skills .chip)
+  let played = false, st = null, running = false, last = 0, t = 0;
+  const step = (now) => {
+    const u = unit(), G = FALL.g * u;
+    // время кадра rAF бывает раньше момента запуска (run из обработчика касания) — отрицательный шаг гасил подскок
+    const dt = Math.max(0, Math.min(.033, (now - last) / 1000)); last = now; t += dt;
+    let alive = false;
+    chips.forEach((c, k) => {
+      const s = st[k]; if (s.done) return; alive = true; if (t < s.t0) return;
+      s.vy += G * dt; s.y += s.vy * dt;
+      // приземление — только когда летит вниз: в первом кадре подскока плашка ещё на полу, и отскок съедал толчок
+      if (s.y >= 0 && s.vy >= 0) { s.y = 0; s.vy = Math.abs(s.vy) > 150 * u ? -s.vy * FALL.rest : 0; if (!s.hit) s.vr += -s.rot * 3; s.hit = true; }
+      if (!s.hit) s.rot += s.vr * dt;
+      else { s.vr += (-FALL.spring * s.rot - FALL.damp * s.vr) * dt; s.rot += s.vr * dt; }
+      if (s.hit && s.y === 0 && s.vy === 0 && Math.abs(s.rot) < .1 && Math.abs(s.vr) < 2) { s.done = true; s.rot = 0; }
+      c.style.transform = s.done ? '' : `translateY(${s.y}px) rotate(${s.rot}deg)`;
+    });
+    if (alive) requestAnimationFrame(step); else running = false;
+  };
+  const run = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(step); };
+  const play = () => {
+    if (played) return; played = true;
+    // старт — за нижней карточкой «Опыта»: самая нижняя точка плашки (с учётом наклона — у длинной плашки угол уходит ниже)
+    // выше края карточки на 0…200, поэтому плашку не видно, пока она не выпала из-под карточки
+    const u = unit(), edge = cover.getBoundingClientRect().bottom;
+    st = chips.map((c, k) => {
+      const strong = c.hasAttribute('data-strong'), r = c.getBoundingClientRect(), rot = rnd(-32, 32), th = Math.abs(rot) * Math.PI / 180;
+      const half = (r.width * Math.sin(th) + r.height * Math.cos(th)) / 2;   // половина высоты повёрнутой плашки
+      return { y: Math.min(0, edge - half - rnd(0, 200) * u - (r.top + r.height / 2)), vy: 0, rot, vr: rnd(-90, 90),
+        t0: strong ? FALL.strongAt + (k - n + 3) * FALL.strongStep : k * FALL.gap + rnd(0, .12), hit: false, done: false };
+    });
+    chips.forEach((c, k) => { c.style.transform = `translateY(${st[k].y}px) rotate(${st[k].rot}deg)`; c.style.visibility = 'visible'; });
+    run();
+  };
+  // касание: только мышь; плашка ещё не приземлилась или уже в прыжке — не трогаем, качание на месте можно подтолкнуть
+  const kick = (c, e) => {
+    const s = st && st[chips.indexOf(c)];
+    if (!s || !s.hit || s.y < -2 * unit()) return;
+    const r = c.getBoundingClientRect(), dir = e.clientX < r.left + r.width / 2 ? 1 : -1;
+    s.done = false;
+    s.vy = -Math.sqrt(2 * FALL.g * HOP.h) * unit();
+    s.vr += dir * HOP.sway * rnd(.8, 1.2);
+    run();
+  };
+  chips.forEach((c) => c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') kick(c, e); }));
+  // проскочили блок (переход по меню, загрузка ниже) — всё равно запускаем, чтобы плашки не остались невидимыми
+  ScrollTrigger.create({ trigger: sec, start: 'top 70%', once: true, onEnter: play, onLeave: play });
+}
+
+/* ===== Контакты: крупные ссылки всплывают по очереди (как в концепции), меню подвала опускается;
+   «Почта» по клику копирует адрес — подпись на 1,6 с меняется на «скопировано»; не вышло — открываем почтовую программу ===== */
+function contacts() {
+  const m = document.querySelector('[data-copy]');
+  if (m) {
+    const sup = m.querySelector('[data-sup]'), txt = sup.textContent;
+    m.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await navigator.clipboard.writeText(m.dataset.copy); } catch (err) { location.href = m.getAttribute('href'); return; }
+      sup.textContent = 'скопировано'; clearTimeout(m._t); m._t = setTimeout(() => { sup.textContent = txt; }, 1600);
+    });
+  }
+  if (reduce) return;
+  // наведение «А»: имя разбито на буквы, у каждой снизу копия (для чтения с экрана — целое слово в .sr)
+  document.querySelectorAll('.contact__name').forEach((el) => {
+    const t = el.textContent;
+    el.innerHTML = `<span class="sr">${t}</span><span aria-hidden="true">${[...t].map((ch, i) => `<span class="lt" style="--i: ${i}"><span class="lt__a">${ch}</span><span class="lt__b">${ch}</span></span>`).join('')}</span>`;
+  });
+  // подвал открывается снизу вверх: сначала видны ссылки и текст, верхняя строка — в самом конце
+  const wrap = document.querySelector('.foot-wrap');
+  gsap.timeline({ scrollTrigger: { trigger: wrap, start: 'top 80%', once: true } })
+    .from('.contact', { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .06, clearProps: 'transform' }, 0)
+    .add(floatWords(document.querySelector('.foot__text'), false), .1)
+    .from('.foot__status', { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float' }, .3);
+  // верхняя строка подвала (подвал 660, прибит к низу окна) — когда до полного открытия осталось 120
+  gsap.timeline({ scrollTrigger: { trigger: wrap, start: () => 'top ' + (innerHeight - wrap.offsetHeight + 120 * unit()) + 'px', once: true } })
+    .add(floatWords(document.querySelector('.foot__label'), false), 0)
+    .from('.foot__nav a, .foot__top', { y: -12, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .05 }, 0);
+}
+
+document.fonts.ready.then(() => {
+  setU();
+  intro(); works(); odometers(); paint(); reveals(); experience(); skills(); contacts(); floatNav();
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+});

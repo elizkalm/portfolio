@@ -1,0 +1,273 @@
+/* ===== Перенос макета Figma «Container — tidy copy 07.12» (узел 243:323), 07.12.2026.
+   Размеры — в единицах кадра: calc(N * var(--u)).
+   --u = min(ширина окна / 1440, высота окна / 798) — ставит mockup.js. Так первый экран всегда целиком в окне:
+   на широком и низком мониторе всё чуть меньше, края (логотип, меню, имя, кнопка) прижаты к краям окна.
+   Правая колонка (картинки работ, «70+», плашки и третья цифра в опыте) привязана к правому краю: 520 + 40.
+   Движение — из концепции (concept.js): Lenis, всплывающие слова, шторки, барабан цифр, «текст уезжает вверх». Только компьютер. ===== */
+
+@font-face { font-family: "Overused Grotesk"; src: url("assets/concept/OverusedGrotesk-Roman.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Overused Grotesk"; src: url("assets/concept/OverusedGrotesk-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+
+:root {
+  --u: min(calc(100vw / 1440), calc(max(100vh, 600px) / 798));
+  --bg: #f0eded;       /* фон страницы */
+  --ink: #15161b;      /* чёрный: заголовки, обводки */
+  --text: #4e4f54;     /* длинные тексты */
+  --grey: #6a6b6f;     /* роли, подписи, меню */
+  --yellow: #f7ff9e;   /* кнопка «Резюме», карточка ELKAM */
+  --card: #d9d9d9;     /* серые карточки опыта */
+  --red: #ea4b4b;      /* точка «сейчас» */
+  --dark: #15161b;     /* фон «Избранных работ» */
+  --plate: #2a2b30;    /* подложка под картинками работ */
+  --ease: cubic-bezier(.23, 1, .32, 1);   /* быстрое начало, мягкая остановка */
+  --stack-top: calc(40 * var(--u));       /* где встаёт первая карточка опыта */
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 500 calc(16 * var(--u)) / 1.3 "Overused Grotesk", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img { display: block; }
+
+/* до старта интро элементы первого экрана спрятаны — чтобы не мигали */
+.js:not(.is-ready) [data-intro] { visibility: hidden; }
+
+/* ===== Текст уезжает вверх, снизу въезжает копия (наведение) — из концепции ===== */
+.roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
+.roll__in { display: inline-block; transition: transform .6s var(--ease); }
+.roll__copy { position: absolute; left: 0; top: 0; }
+.roll__copy::after { content: attr(data-text); display: block; white-space: nowrap; transform: translateY(100%) scaleX(.85); transform-origin: 0 0; transition: transform .6s var(--ease); }
+@media (hover: hover) {
+  a:hover .roll__in { transform: translateY(-100%); }
+  a:hover .roll__copy::after { transform: none; }
+}
+
+/* ===== Первый экран: высота окна, но не меньше 600 px ===== */
+.hero { position: relative; height: max(100vh, 600px); overflow: hidden; }
+
+/* центральная композиция — в координатах кадра 1440×798, по центру окна */
+.hero__stage { position: absolute; left: calc(50% - 720 * var(--u)); top: calc((100% - 798 * var(--u)) / 2); width: calc(1440 * var(--u)); height: calc(798 * var(--u)); }
+.hero__stage > * { position: absolute; }
+
+.hero__photo { left: calc(519 * var(--u)); top: calc(56 * var(--u)); width: calc(402 * var(--u)); height: calc(453 * var(--u)); overflow: hidden; }
+.hero__photo img { position: absolute; left: calc(-127 * var(--u)); top: calc(12 * var(--u)); width: calc(656 * var(--u)); height: calc(490 * var(--u)); object-fit: cover; }
+/* пасхалка (Лиза 11.12, Figma 311:88): при наведении фото подмигивает. Кадр подменяется мгновенно, без растворения — иначе на миг видны два лица.
+   Через opacity, а не display/visibility: скрытая картинка уже отрисована, и при первом наведении нет пустого кадра */
+.hero__wink { opacity: 0; }
+@media (hover: hover) { .hero__photo:hover img { opacity: 0; } .hero__photo:hover .hero__wink { opacity: 1; } }
+
+.hero__title { position: static; font: inherit; }
+.hero__word { position: absolute; display: block; white-space: nowrap; font-size: calc(60 * var(--u)); line-height: calc(54 * var(--u)); letter-spacing: -0.02em; font-weight: 500; }
+.hero__word--art { left: calc(329 * var(--u)); top: calc(278.2 * var(--u)); }
+.hero__word--and { left: calc(439 * var(--u)); top: calc(332.2 * var(--u)); color: rgba(21, 22, 27, .4); }
+.hero__word--digital { left: calc(831 * var(--u)); top: calc(268.2 * var(--u)); color: rgba(21, 22, 27, .4); }
+.hero__word--designer { left: calc(820 * var(--u)); top: calc(322.2 * var(--u)); width: calc(362 * var(--u)); text-align: center; }
+/* слова лежат поверх фото: мышка проходит сквозь них к фото, иначе на границе слова наведение на фото рвётся и подмигивание мигает (Лиза 11.12) */
+.hero__word { pointer-events: none; }
+
+/* наклейка-бабочка: в Figma картинка повёрнута на 60° и обрезана режимом Crop (видна нижняя часть, 46 % высоты) */
+.sticker { position: absolute; width: calc(134.652 * var(--u)); height: calc(93.671 * var(--u)); transform-origin: 0 0; transform: rotate(-60deg); }
+.sticker__clip { position: absolute; inset: 0; overflow: hidden; }
+.sticker img { position: absolute; left: 0; top: calc(-109.934 * var(--u)); width: calc(134.652 * var(--u)); height: calc(203.604 * var(--u)); }
+.hero__sticker { left: calc(1131 * var(--u)); top: calc(234.611 * var(--u)); }
+/* объёмная бабочка (mockup-butterfly.js, Лиза 09.12): маленький холст едет за ней поверх страницы,
+   под кнопкой «Резюме» (20) и меню при прокрутке (30); мышь не ловит. Картинка выше — запасная: телефон, «меньше движения» */
+.bfly { position: fixed; left: 0; top: 0; z-index: 15; pointer-events: none; will-change: transform; }
+
+.hero__in { left: calc(530.7 * var(--u)); top: calc(512 * var(--u)); }
+.hero__hh { left: calc(817.7 * var(--u)); top: calc(512 * var(--u)); }
+.hero__tg { left: calc(627.7 * var(--u)); top: calc(539 * var(--u)); }
+
+/* прижатое к краям окна */
+.logo { position: absolute; z-index: 1; left: 0; top: 0; width: calc(134 * var(--u)); height: calc(89.7 * var(--u)); }
+.logo__copy { position: absolute; left: calc(var(--i) * 6.8 * var(--u)); top: 0; display: block; }
+.logo__copy img { position: absolute; left: 0; width: calc(120.4 * var(--u)); height: calc(44.43 * var(--u)); }
+.logo__copy img + img { top: calc(45.31 * var(--u)); }
+.logo__copy:first-child img { width: calc(119.656 * var(--u)); height: calc(44.156 * var(--u)); }
+.logo__copy:first-child img + img { top: calc(45.03 * var(--u)); }
+
+.nav { position: absolute; z-index: 1; right: calc(40 * var(--u)); top: calc(29 * var(--u)); display: flex; gap: calc(10 * var(--u)); }
+.nav a { position: relative; display: block; text-align: center; padding: calc(5 * var(--u)) 0; font-size: calc(14 * var(--u)); line-height: calc(15 * var(--u)); letter-spacing: -0.02em; text-transform: uppercase; color: var(--grey); transition: color .3s var(--ease); }
+/* ширины пунктов — из Figma: она округляет ширину текста вверх до целого, без этого меню набегает на 2–3 px */
+.nav a:nth-child(1) { width: calc(62 * var(--u)); } .nav a:nth-child(2) { width: calc(67 * var(--u)); } .nav a:nth-child(3) { width: calc(47 * var(--u)); } .nav a:nth-child(4) { width: calc(64 * var(--u)); } .nav a:nth-child(5) { width: calc(78 * var(--u)); }
+@media (hover: hover) { .nav a:hover { color: var(--ink); } }
+/* меню при прокрутке: та же строка пунктов на плашке (иначе не читается поверх текста); текст стоит там же, где в меню первого экрана */
+.nav--float { position: fixed; z-index: 30; top: calc(23 * var(--u)); right: calc(28 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(240, 237, 237, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateY(calc(-100% - 30 * var(--u))); transition: transform .6s var(--ease), background-color .5s var(--ease); }
+.nav--float.is-shown { transform: none; }
+.nav--float a.is-current { color: var(--ink); }
+.nav--float.is-dark { background: rgba(21, 22, 27, .78); }
+.nav--float.is-dark a { color: rgba(255, 255, 255, .45); }
+.nav--float.is-dark a.is-current, .nav--float.is-dark a:hover { color: #fff; }
+
+.hero__name { position: absolute; left: calc(40 * var(--u)); bottom: calc(101 * var(--u)); width: calc(259 * var(--u)); font-size: calc(32 * var(--u)); line-height: calc(32 * var(--u)); }
+.hero__role { position: absolute; left: calc(40 * var(--u)); bottom: calc(52 * var(--u)); width: calc(269 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(21 * var(--u)); color: var(--grey); }
+.hero__about { position: absolute; left: calc(50% - 322 * var(--u)); bottom: calc(73 * var(--u)); width: calc(644 * var(--u)); font-weight: 400; font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: var(--text); text-align: center; }
+
+/* ===== Кнопки-плашки со стрелкой: текст уезжает вверх, стрелка пролетает насквозь ===== */
+.btn { display: flex; }
+.btn__label, .btn__arrow { display: flex; align-items: center; height: calc(26.6 * var(--u)); border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(7 * var(--u)); transition: transform .25s var(--ease); }
+.btn__label { padding: 0 calc(5 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(15 * var(--u)); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.btn__arrow { position: relative; width: calc(25.8 * var(--u)); justify-content: center; margin-left: calc(-.8 * var(--u)); overflow: hidden; }
+.btn__arrow img { width: calc(14.2 * var(--u)); height: calc(10.53 * var(--u)); transition: transform .55s var(--ease); }
+.btn__arrow img + img { position: absolute; left: calc(50% - 7.1 * var(--u)); top: calc(50% - 5.265 * var(--u)); transform: translateX(calc(-26 * var(--u))); }
+@media (hover: hover) {
+  .btn:hover .btn__arrow img:first-child { transform: translateX(calc(26 * var(--u))); }
+  .btn:hover .btn__arrow img + img { transform: none; transition-delay: .06s; }
+}
+.btn:active .btn__label, .btn:active .btn__arrow { transform: scale(.96); }
+
+/* ===== Жёлтая кнопка в правом нижнем углу окна ===== */
+.cta { position: fixed; z-index: 20; right: 0; bottom: 0; width: calc(232 * var(--u)); height: calc(86 * var(--u)); padding: calc(10 * var(--u)); background: var(--yellow); border-radius: calc(30 * var(--u)) 0 0 0; font-weight: 400; font-size: calc(60 * var(--u)); line-height: calc(66 * var(--u)); letter-spacing: -0.02em; text-align: center; color: var(--ink); overflow: hidden; transform-origin: 100% 100%; transition: transform .3s var(--ease), width .7s var(--ease); }
+.cta .roll { overflow: hidden; }
+.cta:active { transform: scale(.97); }
+
+/* ===== Избранные работы =====
+   Сцена закреплена на высоту окна. Список и цифры привязаны к низу (как в кадре 1440×900: низ списка на 110 от низа),
+   поэтому не наезжают друг на друга при любой высоте окна. Прокрутка на 440 единиц — следующая работа;
+   после последней сцена ещё держится, чтобы работу успели рассмотреть. */
+/* длина сцены: экран + прокрутка на 5 переходов (--works-run, считает works() по пути картинки) + 360 задержки в конце */
+.works { position: relative; height: calc(100vh + var(--works-run, calc(2200 * var(--u))) + 360 * var(--u)); background: var(--dark); color: #fff; }
+.works__stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.works__label { position: absolute; left: calc(40 * var(--u)); top: calc(40 * var(--u)); font-weight: 500; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+
+.works__list { position: absolute; left: calc(40 * var(--u)); top: calc(100% - 573 * var(--u)); width: calc(640 * var(--u)); }
+.work { cursor: pointer; }
+.work__name { position: relative; display: block; width: max-content; font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
+.work:hover .work__name { color: rgba(255, 255, 255, .45); }
+.work.is-active .work__name { color: #fff; }
+.work__years { position: absolute; left: calc(100% + 7.2 * var(--u)); top: calc(9 * var(--u)); /* 6 из Figma + 1.2: CSS съедает трекинг последней буквы */ font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); letter-spacing: 0; color: rgba(255, 255, 255, .45); vertical-align: baseline; }
+/* описание раскрывается: высота 0 → 25 + 60 под ним, слова всплывают */
+.work__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease); }
+.work.is-active .work__more { grid-template-rows: 1fr; }
+.work__more > div { min-height: 0; overflow-x: visible; overflow-y: clip; }   /* обрезаем только по высоте (раскрытие); длинное описание MOBY не режется справа */
+/* описание шириной 600 и переносится — не залезает на крупную картинку (Лиза 09.12) */
+.work__desc { width: calc(600 * var(--u)); padding-bottom: calc(60 * var(--u)); font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: rgba(255, 255, 255, .6); }
+.work__desc b { font-weight: 500; color: rgba(255, 255, 255, .9); }
+
+.works__count { position: absolute; left: calc(40 * var(--u)); bottom: calc(40 * var(--u)); display: flex; font-size: calc(25 * var(--u)); line-height: calc(25 * var(--u)); letter-spacing: calc(-.5 * var(--u)); white-space: pre; }
+/* цифра — барабан 1…6 в окошке высотой в строку */
+.works__cur { width: calc(13.7 * var(--u)); height: calc(25 * var(--u)); margin-left: calc(2 * var(--u)); overflow: hidden; }
+.works__digits { display: block; }
+.works__digits span { display: block; height: calc(25 * var(--u)); }
+.works__all { color: rgba(255, 255, 255, .45); }
+
+/* картинки — «Стопка» без эха (Лиза 09.12): рамка от середины экрана до правого поля 40, по центру по высоте, пропорции 520:420 как в Figma.
+   Следующая картинка выезжает снизу и ложится сверху, накрытые уходят назад полосками (движение — works() в mockup.js) */
+.works__frame { position: absolute; left: 50%; right: calc(40 * var(--u)); top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; }
+.works__box { position: relative; width: 100%; aspect-ratio: 520 / 420; }
+.shot { position: absolute; inset: 0; margin: 0; transform-origin: 50% 0; will-change: transform; }
+.shot__img { position: absolute; inset: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--plate); }
+.shot__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot__dim { position: absolute; inset: 0; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--dark); opacity: 0; pointer-events: none; }
+
+/* ===== Заголовки разделов ===== */
+.sec-title { position: absolute; left: calc(40 * var(--u)); top: 0; font-weight: 500; font-size: calc(60 * var(--u)); line-height: calc(54 * var(--u)); letter-spacing: -0.02em; }
+
+/* ===== Обо мне (кадр: заголовок 1798, кнопка кончается на 2236; до него 100 от «Работ») ===== */
+.about { position: relative; margin-top: calc(100 * var(--u)); height: calc(567 * var(--u)); }   /* Лиза растянула блок в Figma 07.12: до низа кнопки 567, до «Опыта» ещё 253 */
+.about__side { position: absolute; left: calc(100% - 560 * var(--u)); top: 0; }
+.about__num { position: absolute; left: 0; top: calc(132 * var(--u)); font-size: calc(96 * var(--u)); line-height: calc(86.4 * var(--u)); white-space: nowrap; }
+.about__cap { position: absolute; left: 0; top: calc(222 * var(--u)); width: calc(226 * var(--u)); font-weight: 400; font-size: calc(24 * var(--u)); line-height: calc(25 * var(--u)); letter-spacing: calc(-1.07 * var(--u)); color: var(--text); }
+.about__text { position: absolute; left: calc(40 * var(--u)); top: calc(383 * var(--u)); width: calc(100% - 80 * var(--u)); font-weight: 400; font-size: calc(36 * var(--u)); line-height: calc(40 * var(--u)); letter-spacing: -0.025em; }
+.about__tg { position: absolute; left: calc(40 * var(--u)); top: calc(540 * var(--u)); }
+/* закраска абзаца: строки текста идут как одна лента; заливка цвета текста ползёт по ней, край мягкий (160 px), остальное — 12 % */
+.paint { --p: 0; --edge: calc(160 * var(--u)); color: transparent; -webkit-box-decoration-break: slice; box-decoration-break: slice; background: linear-gradient(90deg, var(--ink) calc(var(--p) * (100% + var(--edge)) - var(--edge)), rgba(21, 22, 27, .12) calc(var(--p) * (100% + var(--edge)))); -webkit-background-clip: text; background-clip: text; }
+/* маска всплывающего слова: окно шире строки вниз и вверх, чтобы не срезать хвосты букв (g, у, д); раскладку не меняет — паддинг гасится отрицательным отступом */
+.sw-mask { padding: .12em .06em .3em; margin: -.12em -.06em -.3em; }
+
+/* ===== Опыт: карточки встают стопкой — каждая следующая наезжает на предыдущую, от неё остаётся шапка 96 ===== */
+/* «Опыт» лежит над «Навыками»: падающие плашки выпадают из-под нижней карточки, а не летят поверх неё */
+.exp { position: relative; z-index: 1; margin-top: calc(253 * var(--u)); padding-top: calc(110 * var(--u)); }
+.exp__stack { padding: 0 calc(40 * var(--u)) calc(60 * var(--u)); }   /* 40 + 60 = 100 до следующего блока, как в Figma */
+.card { position: sticky; top: calc(var(--stack-top) + var(--i) * 96 * var(--u)); height: calc(448 * var(--u)); margin-bottom: calc((40 + (3 - var(--i)) * 96) * var(--u)); border-radius: calc(30 * var(--u)) 0 0 0; background: var(--cb); color: var(--ink); --cb: var(--card); --soft: var(--grey); --body: var(--text); }
+/* эхо-край слева (два слоя ::before/::after) убран 09.12 по просьбе Лизы */
+/* нижний отступ растёт к первой карточке (40 + (3 − i)·96): все карточки отпускаются одновременно, когда ELKAM встаёт на место, и стопка уходит целиком */
+.card--now { --cb: var(--yellow); --soft: rgba(21, 22, 27, .6); --body: rgba(21, 22, 27, .75); }
+.card > * { position: absolute; }
+.card__line { left: 0; right: 0; top: calc(96 * var(--u)); height: 1px; background: rgba(21, 22, 27, .12); transform-origin: 0 50%; }
+.card__name { left: calc(40 * var(--u)); top: calc(28 * var(--u)); font-weight: 500; font-size: calc(40 * var(--u)); line-height: calc(40 * var(--u)); letter-spacing: -0.03em; text-transform: uppercase; white-space: nowrap; }
+/* роль и средняя колонка цифр — посередине между левым краем (40) и колонкой плашек (100% − 520): на 1440 это 440, как в Figma; на широком окне шаг колонок остаётся равным (Лиза 09.12) */
+.card__role { left: calc(50% - 240 * var(--u)); top: calc(38 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(20.8 * var(--u)); color: var(--soft); white-space: nowrap; }
+.card__years { right: calc(40 * var(--u)); top: calc(38 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(20.8 * var(--u)); color: var(--soft); white-space: nowrap; }
+.card__dot { right: calc(10 * var(--u)); top: calc(10 * var(--u)); width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: var(--red); }
+.card__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--red); animation: pulse 2.2s var(--ease) infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(3); opacity: 0; } }
+.card__about { left: calc(40 * var(--u)); top: calc(128 * var(--u)); width: calc(var(--aw) * var(--u)); font-weight: 400; font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: var(--body); }
+.card__chips { left: calc(100% - 520 * var(--u)); top: calc(128 * var(--u)); width: calc(480 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(6 * var(--u)); }
+.card__chips li { height: calc(25 * var(--u)); padding: calc(5 * var(--u)); border-radius: calc(7 * var(--u)); background: rgba(21, 22, 27, .08); font-size: calc(14 * var(--u)); line-height: calc(15 * var(--u)); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.card__res { top: calc(276 * var(--u)); width: calc(360 * var(--u)); }
+.card__res--1 { left: calc(40 * var(--u)); }
+.card__res--2 { left: calc(50% - 240 * var(--u)); }
+.card__res--3 { left: calc(100% - 520 * var(--u)); }
+.card__num { display: block; font-size: calc(80 * var(--u)); line-height: calc(80 * var(--u)); letter-spacing: -0.04em; white-space: nowrap; }
+.card__cap { display: block; margin-top: calc(10 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(21 * var(--u)); color: var(--soft); }
+/* притенение карточки, на которую наезжает следующая (в Figma — слой «dim»: фон страницы 45 %) */
+/* притенение накрытой карточки; чем глубже в стопке, тем сильнее (прозрачность ставит скрипт) */
+.card__dim { z-index: 1; top: 0; bottom: 0; right: 0; left: 0; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--bg); opacity: 0; pointer-events: none; }
+
+/* ===== Барабан цифр ===== */
+.odo { display: inline-flex; vertical-align: top; }
+.odo__col { display: inline-block; overflow: hidden; height: 1lh; }
+.odo__col > span { display: flex; flex-direction: column; }
+.odo__col i { font-style: normal; display: block; height: 1lh; }
+
+/* ===== Навыки (243:733): координаты — от верха заголовка; высота блока — до низа последней плашки, дальше 168.8 до подвала ===== */
+.skills { position: relative; z-index: 0; height: calc(467.2 * var(--u)); margin-bottom: calc(168.8 * var(--u)); }
+.skills__list { margin: 0; padding: 0; list-style: none; }
+/* плашка: обводка 0.8 + поле 8 = текст в 8.8 от края, высота 35.6 — как в Figma */
+.chip { position: absolute; top: calc(var(--y) * var(--u)); display: flex; align-items: center; height: calc(35.6 * var(--u)); padding: 0 calc(8 * var(--u)); border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(10 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(18 * var(--u)); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+/* до падения плашек не видно совсем — прячем стилями, чтобы не мелькали, пока грузятся шрифты; при «меньше движения» стоят сразу */
+.chip { background: var(--bg); will-change: transform; }
+.skills .chip { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .skills .chip { visibility: visible; } }   /* в падении плашки наезжают друг на друга — с фоном не просвечивают */
+.chip--l { left: calc(var(--x) * var(--u)); }
+.chip--c { left: calc(50% + (var(--x) - 720) * var(--u)); }
+.chip--r { right: calc(var(--r) * var(--u)); }
+
+/* ===== Подвал «Контакты» (243:734) — высотой 660, как в Figma, и выезжает из-под «Навыков»
+   (Лиза 09.12 — выезжание; 10.12 — «не на весь экран, обычного размера»: во всю высоту окна он не сочетался с другими блоками).
+   Обёртка занимает в потоке 660 и режет всё по своим краям (clip-path), сам подвал прибит к низу окна —
+   страница уезжает вверх, а подвал под ней стоит на месте. Верхняя строка — от верха, остальное — от низа ===== */
+.foot-wrap { position: relative; height: calc(660 * var(--u)); clip-path: inset(0); }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; height: calc(660 * var(--u)); background: var(--dark); color: #fff; }
+.foot > * { position: absolute; margin: 0; }
+.foot__label { left: calc(40 * var(--u)); top: calc(40 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.foot__nav { left: calc(100% - 560 * var(--u)); top: calc(38 * var(--u)); display: flex; gap: calc(10 * var(--u)); }
+.foot__nav a, .foot__top { display: block; text-align: center; padding: calc(5 * var(--u)) 0; font-size: calc(14 * var(--u)); line-height: calc(15 * var(--u)); letter-spacing: -0.02em; text-transform: uppercase; color: rgba(255, 255, 255, .45); transition: color .3s var(--ease); }
+.foot__nav a:nth-child(1) { width: calc(62 * var(--u)); } .foot__nav a:nth-child(2) { width: calc(67 * var(--u)); } .foot__nav a:nth-child(3) { width: calc(47 * var(--u)); } .foot__nav a:nth-child(4) { width: calc(64 * var(--u)); }
+.foot__top { right: calc(40 * var(--u)); top: calc(38 * var(--u)); width: calc(69 * var(--u)); }
+@media (hover: hover) { .foot__nav a:hover, .foot__top:hover { color: #fff; } }
+/* крупные ссылки: горит одна — Telegram, а при наведении та, что под курсором; остальные 20 % */
+.contacts { left: calc(40 * var(--u)); top: calc(100% - 355 * var(--u)); padding: 0; list-style: none; }
+.contacts li { display: flex; }
+.contact { display: inline-flex; align-items: flex-start; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
+.contacts li:first-child .contact, .contact:hover, .contact:focus-visible { color: #fff; }
+.contacts:has(.contact:hover) li:first-child .contact:not(:hover) { color: rgba(255, 255, 255, .2); }
+.contact__name { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; }
+/* наведение (Лиза 09.12, вариант «А»): каждая буква уезжает вверх, на её место снизу приходит копия, с задержкой 24 мс на букву */
+.lt { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
+.lt__a, .lt__b { display: block; transition: transform .55s var(--ease) calc(var(--i) * 24ms); }
+.lt__b { position: absolute; left: 0; top: 100%; }
+@media (hover: hover) { .contact:hover .lt__a, .contact:hover .lt__b { transform: translateY(-100%); } }
+.contact:focus-visible .lt__a, .contact:focus-visible .lt__b { transform: translateY(-100%); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* подпись: 6 от слова + 1.2 — Figma не срезает трекинг после последней буквы, CSS срезает */
+.contact__sup { margin: calc(9 * var(--u)) 0 0 calc(7.2 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); color: rgba(255, 255, 255, .45); white-space: nowrap; }
+.foot__text { left: calc(100% - 560 * var(--u)); top: calc(100% - 344 * var(--u)); width: calc(520 * var(--u)); font-weight: 400; font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: rgba(255, 255, 255, .45); }
+.foot__status { left: calc(100% - 560 * var(--u)); top: calc(100% - 195 * var(--u)); display: flex; gap: calc(8 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.foot__dot { position: relative; flex: none; width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin-top: calc(4 * var(--u)); border-radius: 50%; background: var(--red); }
+/* у статуса в подвале кружок не пульсирует (Лиза 07.12) */
+.foot a:focus-visible { outline: calc(1.5 * var(--u)) solid #fff; outline-offset: calc(2 * var(--u)); }
+
+/* ===== Жёлтая кнопка: надпись на всю высоту кнопки (строка 86 = поле 10 + 66 + 10), чтобы при наведении текст уходил за верхний край, а копия приходила из-под нижнего.
+   Смену на «Связаться» над «Навыками» убрали (Лиза 07.12: «бесполезная вещь») ===== */
+.cta__t { position: absolute; left: 0; right: 0; top: 0; line-height: calc(86 * var(--u)); }
+
+.btn:focus-visible, .cta:focus-visible, .nav a:focus-visible { outline: calc(1.5 * var(--u)) solid var(--ink); outline-offset: calc(2 * var(--u)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+}
