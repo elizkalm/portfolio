@@ -86,7 +86,10 @@ function intro() {
   const tl = gsap.timeline({ paused: true });
   // на 1,3 с — сигнал объёмной бабочке (mockup-butterfly.js) проявиться: в этот момент выпрыгивает картинка-бабочка
   tl.call(() => { window.__heroBf = true; dispatchEvent(new Event('hero-bf')); }, null, 1.3);
-  requestAnimationFrame(() => requestAnimationFrame(() => tl.play()));
+  // время конца интро — для mockup-butterfly.js: запуск бабочки (кадр 0,1 с) ждёт, пока интро не перестанет двигаться.
+  // До старта конец неизвестен (Infinity), ставим его в момент запуска
+  window.__intro = { end: Infinity };
+  requestAnimationFrame(() => requestAnimationFrame(() => { tl.play(); window.__intro = { start: performance.now(), end: performance.now() + tl.duration() * 1000 }; }));
   // логотип: три плашки стоят одна на другой и разъезжаются на свои 6.8 — появляются полоски
   tl.from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .2);
   // фото: шторка снизу вверх, картинка чуть отъезжает
@@ -334,7 +337,48 @@ function contacts() {
     .from('.foot__nav a, .foot__top', { y: -12, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .05 }, 0);
 }
 
-document.fonts.ready.then(() => {
+/* ===== Резюме: скачивается сразу ===== */
+// Лиза 11.12: «резюме сразу скачиваться должно». Файл живёт на Яндекс Диске (обновляет его там сама). По нажатию берём у Диска
+// прямую ссылку (она временная, поэтому не вшита в разметку) и идём по ней — Диск отдаёт PDF «на скачивание», страница остаётся.
+// Диск не ответил за 3 с или ошибка — открываем его страницу в новой вкладке, как было. Ctrl/Cmd/Shift-клик — как обычная ссылка.
+// Ссылку у Диска просим уже при наведении на кнопку: сам запрос ~0,85 с, ещё ~1,5 с Диск отдаёт файл (замер 11.12) — так первая
+// часть успевает до нажатия. Полученная ссылка годится 10 минут. Повторные нажатия, пока ждём, не считаем — иначе два файла
+document.querySelectorAll('a[href^="https://disk.yandex.ru/"]').forEach((a) => {
+  let link = null, busy = false;
+  const getLink = () => {
+    if (!link || Date.now() - link.t > 6e5) {
+      link = { t: Date.now(), p: fetch('https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=' + encodeURIComponent(a.href))
+        .then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => d.href) };
+      link.p.catch(() => { link = null; });
+    }
+    return link.p;
+  };
+  a.addEventListener('pointerenter', getLink);
+  a.addEventListener('focus', getLink);
+  a.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    const late = new Promise((_, no) => setTimeout(no, 3000));
+    Promise.race([getLink(), late])
+      // переходим без адреса нашей страницы (no-referrer): видя чужой сайт, Диск отвечает 403 «запрещено» (замер 11.12)
+      .then((href) => { const l = Object.assign(document.createElement('a'), { href, referrerPolicy: 'no-referrer', rel: 'noreferrer' }); document.body.append(l); l.click(); l.remove(); })
+      .catch(() => { window.open(a.href, '_blank', 'noopener'); })
+      .finally(() => { setTimeout(() => { busy = false; }, 1500); });
+  });
+});
+
+// интро ждёт шрифты, потом бабочку: её запуск — кадр 100–130 мс, он не должен попасть на движение интро (Лиза 11.12).
+// Сначала до 0,4 с ждём, пока скачаются её файлы (bf-fetched из mockup-butterfly.js), скачались — до 1 с ждём запуска (bf-ready).
+// Не успела — интро идёт без неё, а бабочка проявляется после интро. Бабочки не будет (телефон, «уменьшить движение») — bf-ready сразу
+const bfReady = new Promise((r) => { if (window.__bfReady) r(); else addEventListener('bf-ready', r, { once: true }); });
+const bfFetched = new Promise((r) => { if (window.__bfFetched || window.__bfReady) r(); else { addEventListener('bf-fetched', r, { once: true }); addEventListener('bf-ready', r, { once: true }); } });
+const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => setTimeout(() => r(false), ms))]);
+// фото первого экрана распаковываем до старта: иначе браузер распаковывает его в кадре, где шторка начинает открываться,
+// и этот кадр длится ~0,1 с — всё, что уже едет, перескакивает (замер 11.12)
+const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img')].map((i) => i.decode().catch(() => {})));
+document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000)).then(() => {
   setU();
   intro(); works(); odometers(); paint(); reveals(); experience(); skills(); contacts(); floatNav();
   requestAnimationFrame(() => ScrollTrigger.refresh());

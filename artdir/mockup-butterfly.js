@@ -88,7 +88,17 @@ LIGHT.k = Math.PI / (LIGHT.hemi + LIGHT.sun * LIGHT.dir[2] / Math.hypot(...LIGHT
 
 let THREE = null;
 const addScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-const loadThree = () => (THREE ? Promise.resolve(THREE) : Promise.all([addScript("vendor/three/three.classic.min.js"), addScript("assets/mockup/butterfly-3d.data.js")]).then(() => (THREE = window.THREE)));
+// Запуск бабочки (разбор three, WebGL, шейдеры) — один кадр 100–130 мс. Попав на движение интро, он заставлял всё, что едет,
+// разом перескочить (Лиза 11.12: «при первой загрузке всё будто сдвигается»; на живом сайте three долетал посреди интро).
+// Поэтому: файлы качаются заранее (подсказка в <head> mockup.html, вместе со шрифтами), но выполняются, только пока интро
+// не движется. Интро (mockup.js) после шрифтов ждёт, пока файлы скачаются (bf-fetched, до 0,4 с), и тогда — запуска (bf-ready,
+// до 1 с). Не дождалось — бабочка запускается после конца интро (mockup.js пишет его время в window.__intro.end)
+const THREE_SRC = "vendor/three/three.classic.min.js", TEX_SRC = "assets/mockup/butterfly-3d.data.js";
+const signalReady = () => { if (window.__bfReady) return; window.__bfReady = true; dispatchEvent(new Event("bf-ready")); };
+const prefetch = (src) => (window.__pre && window.__pre[src]) || new Promise((ok) => { const l = document.createElement("link"); Object.assign(l, { rel: "preload", as: "script", href: src }); l.onload = l.onerror = ok; document.head.append(l); });
+const calm = () => new Promise((ok) => { const wait = () => { const I = window.__intro, left = I ? I.end - performance.now() : 0; if (left <= 0) ok(); else setTimeout(wait, Math.min(left, 300) + 30); }; wait(); });   // до старта интро конец неизвестен (Infinity) — переспрашиваем
+const loadThree = () => (THREE ? Promise.resolve(THREE) : Promise.all([prefetch(THREE_SRC), prefetch(TEX_SRC)]).then(() => { window.__bfFetched = true; dispatchEvent(new Event("bf-fetched")); }).then(calm)
+  .then(() => Promise.all([addScript(THREE_SRC), addScript(TEX_SRC)])).then(() => (THREE = window.THREE)));
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desktop = matchMedia("(min-width: 1024px)");
@@ -194,10 +204,10 @@ let live = null;
 
 function mount() {
   destroy();
-  if (reduced || !desktop.matches) return;
+  if (reduced || !desktop.matches) return signalReady();   // бабочки не будет — интро не ждёт
   const sections = SECTIONS.map((key) => ({ key, el: document.getElementById(key) })).filter((o) => o.el);
   const sticker = document.querySelector(NEST.sel);
-  if (!sticker || !sections.length) return;
+  if (!sticker || !sections.length) return signalReady();
   const dark = Object.fromEntries(DARK.map((id) => [id, document.getElementById(id)]).filter(([, el]) => el));
   // на компьютере картинки нет совсем (Лиза 10.12: «без картинки», как в продуктовом) — сразу объёмная;
   // картинка возвращается, только если объёмная не смогла запуститься (нет WebGL) или окно стало узким
@@ -440,12 +450,13 @@ function mount() {
       if (live !== me) return;
       st.renderer.initTexture(bf.tex);
       if (st.renderer.compileAsync) await st.renderer.compileAsync(st.scene, st.camera).catch(() => {});
+      signalReady();
       await reveal;
       if (live !== me) return;
       ready = true;
       raf = requestAnimationFrame(tick);
     })
-    .catch(() => { if (live === me) sticker.style.visibility = ""; });
+    .catch(() => { signalReady(); if (live === me) sticker.style.visibility = ""; });
 }
 
 function destroy() {

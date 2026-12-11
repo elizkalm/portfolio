@@ -23,7 +23,7 @@
   --stack-top: calc(40 * var(--u));       /* где встаёт первая карточка опыта */
 }
 * { box-sizing: border-box; }
-html { background: var(--bg); }
+html { background: var(--bg); overflow-y: scroll; }   /* полоса прокрутки с первого кадра — ширина под вёрстку не меняется (см. --u в mockup.html) */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { margin: 0; color: var(--ink); background: var(--bg); font: 500 calc(16 * var(--u)) / 1.3 "Overused Grotesk", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
@@ -34,6 +34,9 @@ img { display: block; }
 
 /* до старта интро элементы первого экрана спрятаны — чтобы не мигали */
 .js:not(.is-ready) [data-intro] { visibility: hidden; }
+/* логотип до интро — сразу в начальном положении анимации: три плашки сложены в одну. Раньше он стоял готовым с полосками,
+   а на старте интро полоски схлопывались и разъезжались заново (Лиза 11.12: «видно лого, потом исчезает») */
+.js:not(.is-ready) .logo__copy { transform: translateX(calc(var(--i) * -6.8 * var(--u))); }
 
 /* ===== Текст уезжает вверх, снизу въезжает копия (наведение) — из концепции ===== */
 .roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }

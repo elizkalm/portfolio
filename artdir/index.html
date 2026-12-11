@@ -13,9 +13,16 @@
 <link rel="icon" href="assets/mockup/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/mockup/apple-touch-icon.png">
 <script>document.documentElement.classList.add('js')</script>
-<!-- шрифт заранее — только по ссылке: со страницы, открытой файлом, Chrome такую подсказку блокирует и пишет ошибку (шрифт и так грузится стилями) -->
-<script>if (location.protocol !== 'file:') { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: 'assets/concept/OverusedGrotesk-Medium.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); }</script>
-<link rel="stylesheet" href="mockup.css?v=17">
+<!-- оба начертания заранее (интро ждёт оба; обычное — кнопка «Резюме» — без подсказки приходило последним, до 3 с).
+     Только по ссылке: со страницы, открытой файлом, Chrome такую подсказку блокирует и пишет ошибку (шрифт и так грузится стилями) -->
+<script>if (location.protocol !== 'file:') ['Medium', 'Roman'].forEach((n) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: 'assets/concept/OverusedGrotesk-' + n + '.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); });</script>
+<!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
+     не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
+<script>window.__pre = {}; if (matchMedia('(min-width: 1024px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
+<link rel="stylesheet" href="mockup.css?v=18">
+<!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
+     Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
+<script>document.documentElement.style.setProperty("--u", Math.min(document.documentElement.clientWidth / 1440, Math.max(innerHeight, 600) / 798) + "px");</script>
 </head>
 <body>
 <!-- Перенос макета Figma «Container — tidy copy 07.12» (243:323). Пока: первый экран, «Избранные работы», «Обо мне», «Опыт». Только компьютер. -->
@@ -216,7 +223,7 @@
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=20"></script>
-<script src="mockup-butterfly.js?v=9"></script>
+<script src="mockup.js?v=29"></script>
+<script src="mockup-butterfly.js?v=12"></script>
 </body>
 </html>
