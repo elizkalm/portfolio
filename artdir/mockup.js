@@ -92,6 +92,9 @@ function intro() {
   requestAnimationFrame(() => requestAnimationFrame(() => { tl.play(); window.__intro = { start: performance.now(), end: performance.now() + tl.duration() * 1000 }; }));
   // логотип: три плашки стоят одна на другой и разъезжаются на свои 6.8 — появляются полоски
   tl.from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .2);
+  // и проявляется: до интро лого спрятано, как весь первый экран (data-intro) — раньше оно стояло одно ~2 с до остального
+  // и появлялось «как здрасьте» (Лиза 11.12)
+  tl.from('.logo', { autoAlpha: 0, duration: .5, ease: 'power2.out' }, .2);
   // фото: шторка снизу вверх, картинка чуть отъезжает
   tl.from('[data-curtain]', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'osmo' }, .1)
     .from('[data-curtain] img', { scale: 1.12, duration: 1.6, ease: 'osmo' }, .1);
