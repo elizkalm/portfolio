@@ -90,6 +90,7 @@ function intro() {
   // До старта конец неизвестен (Infinity), ставим его в момент запуска
   window.__intro = { end: Infinity };
   requestAnimationFrame(() => requestAnimationFrame(() => { tl.play(); window.__intro = { start: performance.now(), end: performance.now() + tl.duration() * 1000 }; }));
+  tl.eventCallback('onComplete', () => dispatchEvent(new Event('intro-done')));   // по нему грузятся картинки проектов (ниже)
   // логотип: три плашки стоят одна на другой и разъезжаются на свои 6.8 — появляются полоски
   tl.from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .2);
   // и проявляется: до интро лого спрятано, как весь первый экран (data-intro) — раньше оно стояло одно ~2 с до остального
@@ -384,10 +385,17 @@ const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img:
 document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000)).then(() => {
   setU();
   intro(); works(); odometers(); paint(); reveals(); experience(); skills(); contacts(); floatNav();
-  // картинки, которые первому экрану не нужны (проекты, фото с подмигиванием), начинаем грузить только теперь: раньше они
-  // делили канал со скриптами, и старт интро уходил на 1,9–3,6 с (замер на живом сайте 11.12). Успевают за время интро
-  document.querySelectorAll('img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
-  const wink = document.querySelector('.hero__wink');
-  if (wink) wink.decode().then(() => wink.parentElement.classList.add('has-wink')).catch(() => {});
+  // картинки, которые первому экрану не нужны (проекты, фото с подмигиванием), грузим после интро: раньше они делили канал
+  // со скриптами, и старт интро уходил на 1,9–3,6 с, а пришедшие посреди интро давали кадры по 45–50 мс (замеры на живом
+  // сайте 11.12). Начал листать раньше конца интро — грузим сразу; страховка — 6 с
+  let restLoaded = false;
+  const loadRest = () => {
+    if (restLoaded) return; restLoaded = true;
+    document.querySelectorAll('img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+    const wink = document.querySelector('.hero__wink');
+    if (wink) wink.decode().then(() => wink.parentElement.classList.add('has-wink')).catch(() => {});
+  };
+  if (reduce) loadRest();
+  else { addEventListener('intro-done', loadRest, { once: true }); addEventListener('scroll', loadRest, { once: true, passive: true }); setTimeout(loadRest, 6000); }
   requestAnimationFrame(() => ScrollTrigger.refresh());
 });

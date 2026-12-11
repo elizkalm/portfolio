@@ -19,7 +19,7 @@
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
 <script>window.__pre = {}; if (matchMedia('(min-width: 1024px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
-<link rel="stylesheet" href="mockup.css?v=20">
+<link rel="stylesheet" href="mockup.css?v=21">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
 <script>document.documentElement.style.setProperty("--u", Math.min(document.documentElement.clientWidth / 1440, Math.max(innerHeight, 600) / 798) + "px");</script>
@@ -223,7 +223,7 @@
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=31"></script>
+<script src="mockup.js?v=32"></script>
 <script src="mockup-butterfly.js?v=12"></script>
 </body>
 </html>
