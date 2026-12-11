@@ -380,9 +380,14 @@ const bfFetched = new Promise((r) => { if (window.__bfFetched || window.__bfRead
 const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => setTimeout(() => r(false), ms))]);
 // фото первого экрана распаковываем до старта: иначе браузер распаковывает его в кадре, где шторка начинает открываться,
 // и этот кадр длится ~0,1 с — всё, что уже едет, перескакивает (замер 11.12)
-const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img')].map((i) => i.decode().catch(() => {})));
+const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img:not(.hero__wink)')].map((i) => i.decode().catch(() => {})));
 document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000)).then(() => {
   setU();
   intro(); works(); odometers(); paint(); reveals(); experience(); skills(); contacts(); floatNav();
+  // картинки, которые первому экрану не нужны (проекты, фото с подмигиванием), начинаем грузить только теперь: раньше они
+  // делили канал со скриптами, и старт интро уходил на 1,9–3,6 с (замер на живом сайте 11.12). Успевают за время интро
+  document.querySelectorAll('img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  const wink = document.querySelector('.hero__wink');
+  if (wink) wink.decode().then(() => wink.parentElement.classList.add('has-wink')).catch(() => {});
   requestAnimationFrame(() => ScrollTrigger.refresh());
 });
