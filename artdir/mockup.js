@@ -302,7 +302,10 @@ function skills() {
   const sec = document.querySelector('[data-skills]');
   const y = (c) => parseFloat(c.style.getPropertyValue('--y'));
   const all = [...sec.querySelectorAll('[data-chips] .chip')];
-  const chips = [...all.filter((c) => !c.hasAttribute('data-strong')).sort((a, b) => y(a) - y(b)), ...all.filter((c) => c.hasAttribute('data-strong')).sort((a, b) => y(a) - y(b))];
+  // порядок падения: сначала обычные плашки сверху вниз, главные — последними. На компьютере «сверху вниз» — по координате из макета, на узком экране — как плашки встали в группы
+  const order = (key) => [...all.filter((c) => !c.hasAttribute('data-strong')).sort(key), ...all.filter((c) => c.hasAttribute('data-strong')).sort(key)];
+  let chips = order((a, b) => y(a) - y(b));
+  const caps = [...sec.querySelectorAll('.skills__cap')];
   const n = chips.length, rnd = gsap.utils.random;
   const cards = document.querySelectorAll('.card'), cover = cards[cards.length - 1];   // до падения плашки скрыты стилями (.skills .chip)
   let played = false, st = null, running = false, last = 0, t = 0;
@@ -326,6 +329,7 @@ function skills() {
   const run = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(step); };
   const play = () => {
     if (played) return; played = true;
+    if (compact.matches) chips = order((a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.top - q.top || p.left - q.left; });
     // старт — за нижней карточкой «Опыта»: самая нижняя точка плашки (с учётом наклона — у длинной плашки угол уходит ниже)
     // выше края карточки на 0…200, поэтому плашку не видно, пока она не выпала из-под карточки
     const u = unit(), edge = cover.getBoundingClientRect().bottom;
@@ -336,6 +340,13 @@ function skills() {
         t0: strong ? FALL.strongAt + (k - n + 3) * FALL.strongStep : k * FALL.gap + rnd(0, .12), hit: false, done: false };
     });
     chips.forEach((c, k) => { c.style.transform = `translateY(${st[k].y}px) rotate(${st[k].rot}deg)`; c.style.visibility = 'visible'; });
+    // узкий экран: подпись группы всплывает, когда начинает падать первая плашка её группы (Лиза 14.12: «чтобы появлялись, а не ждали показанными»)
+    if (compact.matches) caps.forEach((cap) => {
+      const at = Math.min(...chips.map((c, k) => (c.dataset.g === cap.dataset.g ? st[k].t0 : Infinity)));
+      const split = SplitText.create(cap, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false });
+      cap.style.visibility = 'visible';
+      gsap.from(split.words, { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: FLOAT.step, delay: at + .1, onComplete: () => unmask(split) });
+    });
     run();
   };
   // касание: только мышь; плашка ещё не приземлилась или уже в прыжке — не трогаем, качание на месте можно подтолкнуть

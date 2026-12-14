@@ -228,10 +228,11 @@ img { display: block; }
 /* до падения плашек не видно совсем — прячем стилями, чтобы не мелькали, пока грузятся шрифты; при «меньше движения» стоят сразу */
 .chip { background: var(--bg); will-change: transform; }
 .skills .chip { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .skills .chip { visibility: visible; } }   /* в падении плашки наезжают друг на друга — с фоном не просвечивают */
+@media (prefers-reduced-motion: reduce) { .skills .chip, .skills .skills__cap { visibility: visible; } }   /* в падении плашки наезжают друг на друга — с фоном не просвечивают */
 .chip--l { left: calc(var(--x) * var(--u)); }
 .chip--c { left: calc(50% + (var(--x) - 720) * var(--u)); }
 .chip--r { right: calc(var(--r) * var(--u)); }
+.skills__cap { display: none; }
 
 /* ===== Подвал «Контакты» (243:734) — высотой 660, как в Figma, и выезжает из-под «Навыков»
    (Лиза 09.12 — выезжание; 10.12 — «не на весь экран, обычного размера»: во всю высоту окна он не сочетался с другими блоками).
@@ -371,7 +372,11 @@ img { display: block; }
   /* навыки: плашки потоком, падают так же */
   .skills { height: auto; margin-bottom: 0; padding: calc(52 * var(--u)) calc(20 * var(--u)) calc(64 * var(--u)); }   /* сверху 52 + 12 под последней карточкой = 64 */
   .skills__list { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(6 * var(--u)); margin-top: calc(32 * var(--u)); }
-  .chip { position: static; height: calc(32 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(16 * var(--u)); }
+  .chip { position: static; order: var(--o); height: calc(32 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(16 * var(--u)); }
+  /* группы с подписями (вариант 3, Лиза 14.12): подпись — отдельной строкой над своей кучкой; до неё от прошлой группы 28, под ней до плашек 10.
+     До падения плашек подписи не видно — всплывает вместе со своей группой (mockup.js, skills()) */
+  .skills__cap { display: block; order: var(--o); flex: 0 0 100%; margin: calc(20 * var(--u)) 0 calc(2 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: var(--grey); visibility: hidden; }
+  .skills__cap:first-child { margin-top: 0; }
 
   /* подвал — в потоке: верхняя строка, меню, крупные ссылки, текст, статус; снизу место под жёлтую кнопку */
   .foot-wrap { height: auto; clip-path: none; }

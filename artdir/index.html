@@ -19,7 +19,7 @@
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
 <script>window.__pre = {}; if (matchMedia('(min-width: 1100px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
-<link rel="stylesheet" href="mockup.css?v=29">
+<link rel="stylesheet" href="mockup.css?v=30">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
 <!-- уже 1100 — своя раскладка, единица другая (та же формула в mockup.js) -->
@@ -186,31 +186,38 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <section class="skills" id="skills" data-skills>
   <h2 class="sec-title" data-float>Навыки</h2>
   <ul class="skills__list" data-chips>
-    <li class="chip chip--c" style="--x: 700; --y: 70" data-strong>Визуальные концепции</li>
-    <li class="chip chip--c" style="--x: 633; --y: 187" data-strong>Дизайн-системы</li>
-    <li class="chip chip--l" style="--x: 150; --y: 431" data-strong>Защита концепции перед основателями</li>
-    <li class="chip chip--r" style="--r: 295.4; --y: 106.2">Знак и логотип</li>
-    <li class="chip chip--r" style="--r: 126.8; --y: 106.2">Фирменный стиль</li>
-    <li class="chip chip--r" style="--r: 247.4; --y: 146.8">Брендбук</li>
-    <li class="chip chip--r" style="--r: 79.8; --y: 146.8">Дизайн pitch deck</li>
-    <li class="chip chip--l" style="--x: 175; --y: 146.8">ТЗ и приёмка 3D, иллюстраций, моушна</li>
-    <li class="chip chip--l" style="--x: 40; --y: 187.4">Работа с подрядчиками</li>
-    <li class="chip chip--l" style="--x: 254.6; --y: 187">Поиск апсейла</li>
-    <li class="chip chip--l" style="--x: 96; --y: 228">Дизайн-ревью и работа с командой</li>
-    <li class="chip chip--l" style="--x: 60; --y: 268.6">Планирование этапов под бюджет</li>
-    <li class="chip chip--c" style="--x: 569; --y: 309.2">Веб-дизайн и интерфейсы</li>
-    <li class="chip chip--c" style="--x: 801.6; --y: 309.2">Мобильные приложения</li>
-    <li class="chip chip--c" style="--x: 452; --y: 349.8">Информационная архитектура</li>
-    <li class="chip chip--c" style="--x: 540; --y: 390.4">Прототипы и юзабилити-тесты</li>
-    <li class="chip chip--r" style="--r: 162.4; --y: 228">Figma</li>
-    <li class="chip chip--r" style="--r: 39.8; --y: 228">Пакет Adobe</li>
-    <li class="chip chip--r" style="--r: 201.4; --y: 268.6">Tilda</li>
-    <li class="chip chip--r" style="--r: 102.8; --y: 268.6">Webflow</li>
-    <li class="chip chip--r" style="--r: 346.4; --y: 391">Claude Code</li>
-    <li class="chip chip--r" style="--r: 219.8; --y: 391">Nano Banana</li>
-    <li class="chip chip--r" style="--r: 254.4; --y: 431.6">Midjourney</li>
-    <li class="chip chip--r" style="--r: 189.8; --y: 431.6">Kling</li>
-    <li class="chip chip--r" style="--r: 101.2; --y: 431.6">Recraft</li>
+    <!-- подписи групп и порядок (--o) — только на узком экране: группы как кучки на компьютере (вариант 3, Лиза 14.12) -->
+    <li class="skills__cap" style="--o: 0" data-g="0">Главное</li>
+    <li class="skills__cap" style="--o: 100" data-g="1">Бренд</li>
+    <li class="skills__cap" style="--o: 200" data-g="2">Арт-дирекшн и команда</li>
+    <li class="skills__cap" style="--o: 300" data-g="3">Инструменты</li>
+    <li class="skills__cap" style="--o: 400" data-g="4">Интерфейсы</li>
+    <li class="skills__cap" style="--o: 500" data-g="5">Нейросети</li>
+    <li class="chip chip--c" style="--x: 700; --y: 70; --o: 1" data-g="0" data-strong>Визуальные концепции</li>
+    <li class="chip chip--c" style="--x: 633; --y: 187; --o: 2" data-g="0" data-strong>Дизайн-системы</li>
+    <li class="chip chip--l" style="--x: 150; --y: 431; --o: 3" data-g="0" data-strong>Защита концепции перед основателями</li>
+    <li class="chip chip--r" style="--r: 295.4; --y: 106.2; --o: 101" data-g="1">Знак и логотип</li>
+    <li class="chip chip--r" style="--r: 126.8; --y: 106.2; --o: 102" data-g="1">Фирменный стиль</li>
+    <li class="chip chip--r" style="--r: 247.4; --y: 146.8; --o: 103" data-g="1">Брендбук</li>
+    <li class="chip chip--r" style="--r: 79.8; --y: 146.8; --o: 104" data-g="1">Дизайн pitch deck</li>
+    <li class="chip chip--l" style="--x: 175; --y: 146.8; --o: 201" data-g="2">ТЗ и приёмка 3D, иллюстраций, моушна</li>
+    <li class="chip chip--l" style="--x: 40; --y: 187.4; --o: 202" data-g="2">Работа с подрядчиками</li>
+    <li class="chip chip--l" style="--x: 254.6; --y: 187; --o: 203" data-g="2">Поиск апсейла</li>
+    <li class="chip chip--l" style="--x: 96; --y: 228; --o: 204" data-g="2">Дизайн-ревью и работа с командой</li>
+    <li class="chip chip--l" style="--x: 60; --y: 268.6; --o: 205" data-g="2">Планирование этапов под бюджет</li>
+    <li class="chip chip--c" style="--x: 569; --y: 309.2; --o: 401" data-g="4">Веб-дизайн и интерфейсы</li>
+    <li class="chip chip--c" style="--x: 801.6; --y: 309.2; --o: 402" data-g="4">Мобильные приложения</li>
+    <li class="chip chip--c" style="--x: 452; --y: 349.8; --o: 403" data-g="4">Информационная архитектура</li>
+    <li class="chip chip--c" style="--x: 540; --y: 390.4; --o: 404" data-g="4">Прототипы и юзабилити-тесты</li>
+    <li class="chip chip--r" style="--r: 162.4; --y: 228; --o: 301" data-g="3">Figma</li>
+    <li class="chip chip--r" style="--r: 39.8; --y: 228; --o: 302" data-g="3">Пакет Adobe</li>
+    <li class="chip chip--r" style="--r: 201.4; --y: 268.6; --o: 303" data-g="3">Tilda</li>
+    <li class="chip chip--r" style="--r: 102.8; --y: 268.6; --o: 304" data-g="3">Webflow</li>
+    <li class="chip chip--r" style="--r: 346.4; --y: 391; --o: 501" data-g="5">Claude Code</li>
+    <li class="chip chip--r" style="--r: 219.8; --y: 391; --o: 502" data-g="5">Nano Banana</li>
+    <li class="chip chip--r" style="--r: 254.4; --y: 431.6; --o: 503" data-g="5">Midjourney</li>
+    <li class="chip chip--r" style="--r: 189.8; --y: 431.6; --o: 504" data-g="5">Kling</li>
+    <li class="chip chip--r" style="--r: 101.2; --y: 431.6; --o: 505" data-g="5">Recraft</li>
   </ul>
 </section>
 
@@ -239,7 +246,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=37"></script>
+<script src="mockup.js?v=38"></script>
 <script src="mockup-butterfly.js?v=13"></script>
 </body>
 </html>
