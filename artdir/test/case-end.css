@@ -1,0 +1,93 @@
+/* Тест для Лизы (14.12): варианты «Следующего кейса» (?next=a|b|c) и навигации по кейсу (?nav=1…4) на странице кейса BRAX.
+   Только компьютер. Всё — из приёмов сайта: жёлтая плашка, рамка со скруглённым углом, список работ, плашки меню */
+
+/* переключатель — слева внизу */
+.vsw2 { position: fixed; z-index: 45; left: calc(16 * var(--u)); bottom: calc(16 * var(--u)); display: grid; gap: calc(4 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(21, 22, 27, .88); color: rgba(255, 255, 255, .45); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); white-space: nowrap; }
+.vsw2 p { margin: 0; display: flex; gap: calc(10 * var(--u)); }
+.vsw2 a { color: rgba(255, 255, 255, .45); transition: color .3s var(--ease); }
+.vsw2 a.is-on, .vsw2 a:hover { color: #fff; }
+
+/* общее для вариантов следующего кейса */
+.nx { position: relative; display: block; margin-top: calc(200 * var(--u)); }
+.nx-zoom { position: absolute; inset: 0; }
+.nx-zoom img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+@media (hover: hover) { .nx-a:hover .nx-zoom img, .nx-c__card:hover .nx-zoom img { transform: scale(1.04); }
+  .nx-a:hover .btn__arrow img:first-child, .nx-c__card:hover .btn__arrow img:first-child, .nx-b__item.is-next:hover .btn__arrow img:first-child { transform: translateX(calc(26 * var(--u))); }
+  .nx-a:hover .btn__arrow img + img, .nx-c__card:hover .btn__arrow img + img, .nx-b__item.is-next:hover .btn__arrow img + img { transform: none; transition-delay: .06s; } }
+.nx-sup { position: absolute; left: calc(100% + 7.2 * var(--u)); top: calc(9 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); letter-spacing: 0; }
+
+/* ===== А. Зеркало начала: кадр следующего кейса в рамке, как первый экран после прокрутки, плашка в его углу ===== */
+.nx-a { height: max(100vh, 600px); }
+.nx-a__pic { position: absolute; left: calc(40 * var(--u)); right: calc(40 * var(--u)); top: calc(120 * var(--u)); bottom: calc(40 * var(--u)); margin: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--card); }
+.nx-a__plate { position: absolute; z-index: 2; left: calc(40 * var(--u)); bottom: calc(40 * var(--u)); width: calc(960 * var(--u)); height: calc(250 * var(--u)); background: var(--yellow); border-radius: calc(30 * var(--u)) 0 0 0; }
+.nx-a__plate > * { position: absolute; margin: 0; }
+.nx-a__label, .nx-a__num, .nx-a__what { top: calc(34 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.nx-a__label { left: calc(40 * var(--u)); } .nx-a__num { left: calc(300 * var(--u)); } .nx-a__what { left: calc(560 * var(--u)); width: calc(360 * var(--u)); }
+.nx-a__name { left: calc(40 * var(--u)); bottom: calc(34 * var(--u)); font-weight: 500; font-size: calc(96 * var(--u)); line-height: calc(86.4 * var(--u)); letter-spacing: -0.03em; white-space: nowrap; }
+.nx-a__btn { right: calc(40 * var(--u)); bottom: calc(40 * var(--u)); }
+
+/* ===== Б. Список работ: тёмный блок, как «Избранные работы»; следующая горит, наведение на другую меняет картинку ===== */
+.nx-b { height: max(100vh, 600px); background: var(--dark); color: #fff; }
+.nx-b__label { position: absolute; left: calc(40 * var(--u)); top: calc(40 * var(--u)); margin: 0; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.nx-b__count { position: absolute; right: calc(40 * var(--u)); top: calc(40 * var(--u)); margin: 0; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: rgba(255, 255, 255, .45); }
+.nx-b__list { position: absolute; left: calc(40 * var(--u)); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; }
+.nx-b__name { position: relative; display: block; width: max-content; font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
+.nx-b__item.is-next .nx-b__name, .nx-b__item.is-hover .nx-b__name { color: #fff; }
+.nx-b__item.is-here .nx-b__sup { color: rgba(255, 255, 255, .45); }
+.nx-b__more { display: flex; align-items: center; gap: calc(20 * var(--u)); padding: calc(10 * var(--u)) 0 calc(24 * var(--u)); }
+.nx-b__more p { margin: 0; font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: rgba(255, 255, 255, .6); }
+.nx-b .btn__label, .nx-b .btn__arrow { border-color: #fff; }
+.nx-b .btn__arrow img { filter: invert(1); }
+.nx-b__frame { position: absolute; left: 50%; right: calc(40 * var(--u)); top: 50%; aspect-ratio: 520 / 420; transform: translateY(-50%); }
+.nx-b__frame > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: calc(30 * var(--u)) 0 0 0; opacity: 0; transition: opacity .5s var(--ease); }
+.nx-b__frame > .is-on { opacity: 1; }
+.nx-ph { display: flex; align-items: center; justify-content: center; background: var(--plate); color: rgba(255, 255, 255, .45); font-size: calc(14 * var(--u)); }
+
+/* ===== В. Соседние работы: предыдущая и следующая рядом, каждая — подпись, название, картинка в рамке ===== */
+.nx-c { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); padding: 0 calc(40 * var(--u)) calc(160 * var(--u)); }
+.nx-c__card { position: relative; display: block; }
+.nx-c__label { margin: 0; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.nx-c__name { position: relative; width: max-content; margin: calc(14 * var(--u)) 0 0; font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; }
+.nx-c__card:not(.nx-c__card--next) .nx-c__name { color: rgba(21, 22, 27, .4); }
+.nx-c__btn { position: absolute; right: 0; top: calc(-4 * var(--u)); }
+.nx-c__pic { position: relative; margin: calc(24 * var(--u)) 0 0; aspect-ratio: 520 / 420; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--card); }
+.nx-c__pic.nx-ph { color: var(--grey); background: var(--card); }
+
+/* ===== Навигация по кейсу: общее ===== */
+.cn { position: fixed; z-index: 25; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s, background-color .5s var(--ease); }
+.cn.is-on { opacity: 1; visibility: visible; }
+.cn a { color: var(--grey); transition: color .3s var(--ease); }
+.cn a.is-cur, .cn a:hover { color: var(--ink); }
+.cn.is-dark a { color: rgba(255, 255, 255, .45); }
+.cn.is-dark a.is-cur, .cn.is-dark a:hover { color: #fff; }
+.cn--plate { border-radius: calc(10 * var(--u)); background: rgba(240, 237, 237, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cn--plate.is-dark { background: rgba(21, 22, 27, .78); }
+.cn__n { display: inline-block; width: calc(24 * var(--u)); }
+
+/* 1. Оглавление слева: столбик по центру высоты, номера и названия */
+.cn1 { left: calc(28 * var(--u)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: calc(4 * var(--u)); padding: calc(12 * var(--u)) calc(14 * var(--u)); }
+
+/* 2. Плашка внизу по центру: номер и текущий раздел; наведение раскрывает список вверх */
+.cn2 { left: 50%; bottom: calc(24 * var(--u)); transform: translateX(-50%); min-width: calc(280 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(21, 22, 27, .88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; }
+.cn2 a { color: rgba(255, 255, 255, .45); } .cn2 a.is-cur, .cn2 a:hover { color: #fff; }
+.cn2__list { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+.cn2__list > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+.cn2:hover .cn2__list, .cn2:focus-within .cn2__list { grid-template-rows: 1fr; }
+.cn2:hover .cn2__list > div, .cn2:focus-within .cn2__list > div { padding-bottom: calc(10 * var(--u)); }
+.cn2__now { display: flex; gap: calc(14 * var(--u)); align-items: baseline; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+.cn2__now .cn2__k { color: rgba(255, 255, 255, .45); }
+.cn2__now i { margin-left: auto; font-style: normal; color: rgba(255, 255, 255, .45); }
+
+/* 3. Меню кейса слева сверху: строка, как меню сайта (оно справа), первым — «← Все работы» */
+.cn3 { left: calc(28 * var(--u)); top: calc(23 * var(--u)); display: flex; gap: calc(14 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); }
+.cn3 a { padding: calc(5 * var(--u)) 0; font-size: calc(14 * var(--u)); line-height: calc(15 * var(--u)); letter-spacing: -0.02em; text-transform: uppercase; }
+.cn3 .cn3__back { color: var(--ink); padding-right: calc(14 * var(--u)); border-right: calc(.8 * var(--u)) solid rgba(21, 22, 27, .2); }
+.cn3.is-dark .cn3__back { color: #fff; border-color: rgba(255, 255, 255, .25); }
+
+/* 4. Номера на полях: столбик номеров в правом поле страницы; наведение — название раздела в плашке слева от номера */
+.cn4 { right: calc(8 * var(--u)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u)); }
+.cn4 a { position: relative; display: flex; align-items: center; gap: calc(4 * var(--u)); }   /* номер с чёрточкой помещается в поле 40 — на картинки не заходит */
+.cn4 a::before { content: ""; width: calc(4 * var(--u)); height: calc(.8 * var(--u)); background: currentColor; transition: width .4s var(--ease); }
+.cn4 a.is-cur::before { width: calc(10 * var(--u)); }
+.cn4__tip { position: absolute; right: calc(100% + 8 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(240, 237, 237, .92); color: var(--ink); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.cn4 a:hover .cn4__tip { opacity: 1; transform: translate(0, -50%); }
