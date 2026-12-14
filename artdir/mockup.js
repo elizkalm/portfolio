@@ -54,15 +54,14 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
    и в самом конце, где у подвала своё меню. Над «Работами» плашка тёмная */
 function floatNav() {
   const links = [...navFloat.querySelectorAll('a')];
-  const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
-  const heroNav = document.querySelector('.nav:not(.nav--float)'), works = document.querySelector('.works'), foot = document.querySelector('.foot-wrap');
+  const secs = links.map((a) => { const h = a.getAttribute('href'); return h.startsWith('#') ? document.querySelector(h) : null; });   // со страницы кейса ссылки ведут на главную (./#works)
+  const heroNav = document.querySelector('.nav:not(.nav--float)'), darks = [...document.querySelectorAll('.works, [data-dark]')], foot = document.querySelector('.foot-wrap');   // тёмные блоки: «Работы», на странице кейса — [data-dark]
   let shown = false;
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => {
     const u = unit(), y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
     const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && self.direction < 0;   // меню подвала ещё не видно
     if (show !== shown) { shown = show; navFloat.classList.toggle('is-shown', show); }
-    const w = works.getBoundingClientRect();
-    navFloat.classList.toggle('is-dark', w.top <= y && w.bottom >= y);
+    navFloat.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.top <= y && w.bottom >= y; }));
     let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= innerHeight * .4) cur = i; });
     links.forEach((a, i) => a.classList.toggle('is-current', i === cur));
   } });
@@ -164,6 +163,7 @@ function works() {
     cDescs.forEach((d, k) => d.classList.toggle('is-on', k === i));
     roll(i);
     items.forEach((it, k) => it.classList.toggle('is-active', k === i));
+    sec.classList.toggle('has-case', !!items[i].dataset.case);
     count.setAttribute('aria-label', `Работа ${i + 1} из ${n}`);
     gsap.to(digits, { y: -i * 25 * unit(), duration: reduce ? 0 : .5, ease: 'power2.out', overwrite: true });
     if (!reduce) gsap.fromTo(v4.matches ? cWords[i] : descWords[i], { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'float', stagger: .025, delay: .12, overwrite: true });
@@ -184,7 +184,12 @@ function works() {
     setActive(Math.round(f));
   };
 
-  items.forEach((it, i) => it.addEventListener('click', () => goTo(sec.getBoundingClientRect().top + scrollY + i * travel())));
+  // страница кейса (data-case у работы): нажатие на активную работу или на её картинку открывает кейс. Пока только на компьютере —
+  // кейс свёрстан под широкий экран (Лиза 14.12: «только пк пока»); остальные работы без кейса — как было
+  const caseOf = (i) => !compact.matches && items[i].dataset.case;
+  items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) location.href = caseOf(i); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
+  box.addEventListener('click', () => { if (caseOf(active)) location.href = caseOf(active); });
+  sec.classList.toggle('has-case', !!items[0].dataset.case);
   toc.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   fit();
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
@@ -433,7 +438,13 @@ const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => set
 const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img:not(.hero__wink)')].map((i) => i.decode().catch(() => {})));
 document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000)).then(() => {
   setU();
-  intro(); works(); odometers(); paint(); reveals(); experience(); skills(); contacts(); floatNav();
+  const has = (sel) => document.querySelector(sel);
+  if (has('.hero')) intro(); else dispatchEvent(new Event('page-init'));   // страница кейса: своё интро и свои блоки — case.js
+  if (has('[data-works]')) works();
+  odometers(); paint(); reveals();
+  if (has('[data-exp]')) experience();
+  if (has('[data-skills]')) skills();
+  contacts(); floatNav();
   // фото с подмигиванием (нужно только при наведении) грузим после интро; начал листать раньше — сразу; страховка — 6 с.
   // Картинки проектов так откладывать нельзя: при быстрой прокрутке сразу после открытия они приходили и распаковывались
   // прямо на ходу — рывки до 110 мс (Лиза 14.12). Они грузятся с начала, но с пометкой «не срочно» (fetchpriority=low в разметке),

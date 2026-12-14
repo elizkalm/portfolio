@@ -1,0 +1,90 @@
+/* ===== Страница кейса — черновик с заглушками (Лиза 14.12), пока только компьютер.
+   Поверх mockup.css: шрифт, цвета, меню, «Резюме», подвал, стопка (.shot), цифры (.card__num) — оттуда.
+   Сетка — как на главной: левый край 40, средняя колонка с 50% − 240, правая колонка 520 у правого края (100% − 560).
+   Размеры — только те, что уже есть на сайте: 96 (крупные цифры), 60 (заголовки), 36 (абзац «Обо мне»), 24, 20, 16, 14.
+   Скругление — один угол 30, как у карточек опыта и картинок работ ===== */
+
+.js:not(.is-ready) .cs { visibility: hidden; }   /* до шрифтов и интро текст не показываем — не перескакивает */
+
+/* ---- Первый экран: шторка уезжает вверх, обложка закреплена (приём G&W Nowadays).
+   Шторка — 62,5 % экрана; обложка стоит, пока шторка не ушла, и сразу едет дальше (у G&W ещё 0,375 экрана стоит пустая) ---- */
+.ch { position: relative; height: calc(max(100vh, 600px) * 1.625); }
+.ch__cover { position: sticky; top: 0; height: max(100vh, 600px); overflow: hidden; background: var(--dark); }
+/* одна картинка дважды: на весь экран — размытая и притемнённая (своя у нас: у G&W большая резкая), маленькая — по центру */
+.ch__bg { position: absolute; left: calc(-80 * var(--u)); top: calc(-80 * var(--u)); width: calc(100% + 160 * var(--u)); height: calc(100% + 160 * var(--u)); object-fit: cover; filter: blur(calc(40 * var(--u))) brightness(.75); }
+.ch__pic { position: absolute; left: 50%; top: 50%; width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin: calc(-210 * var(--u)) 0 0 calc(-260 * var(--u)); overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; }
+.ch__pic img { width: 100%; height: 100%; object-fit: cover; }
+
+.ch__curtain { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(max(100vh, 600px) * .625); background: var(--yellow); }
+.ch__curtain > * { position: absolute; margin: 0; }
+.ch .logo, .ch .nav { z-index: 3; }
+/* строка сведений — по колонкам сетки, под логотипом */
+.ch__back, .ch__num, .ch__what { top: calc(140 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.ch__back { left: calc(40 * var(--u)); text-transform: uppercase; letter-spacing: -0.02em; }
+.ch__num { left: calc(50% - 240 * var(--u)); }
+.ch__what { left: calc(100% - 560 * var(--u)); }
+/* название — крупно слева внизу, годы — как у работ на главной; фраза — в правой колонке */
+.ch__title { left: calc(40 * var(--u)); bottom: calc(34 * var(--u)); font-weight: 500; font-size: calc(96 * var(--u)); line-height: calc(86.4 * var(--u)); letter-spacing: -0.03em; white-space: nowrap; }
+.ch__years { position: absolute; left: calc(100% + 8 * var(--u)); top: calc(10 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); letter-spacing: 0; }
+.ch__lead { left: calc(100% - 560 * var(--u)); bottom: calc(40 * var(--u)); width: calc(520 * var(--u)); font-weight: 400; font-size: calc(24 * var(--u)); line-height: calc(28 * var(--u)); }
+
+/* ---- Содержимое ---- */
+.cs { position: relative; z-index: 1; padding-bottom: calc(200 * var(--u)); background: var(--bg); }
+
+/* строка «подпись слева — крупный абзац с середины» (приём Simon Holm) */
+.cs-row { position: relative; margin-top: calc(160 * var(--u)); padding: 0 calc(40 * var(--u)) 0 calc(50% - 240 * var(--u)); }
+.cs-row__label { position: absolute; left: calc(40 * var(--u)); top: calc(10 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.cs-row__text { max-width: calc(880 * var(--u)); font-weight: 400; font-size: calc(36 * var(--u)); line-height: calc(40 * var(--u)); }
+
+/* сведения о проекте — 4 колонки под абзацем, над ними линия, как в карточке опыта */
+.cs-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(24 * var(--u)); max-width: calc(880 * var(--u)); margin-top: calc(64 * var(--u)); padding-top: calc(20 * var(--u)); border-top: 1px solid rgba(21, 22, 27, .12); }
+.cs-facts dt { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: var(--grey); }
+.cs-facts dd { margin: calc(6 * var(--u)) 0 0; font-size: calc(16 * var(--u)); line-height: calc(21 * var(--u)); }
+
+/* цифры — серая плашка, как карточка опыта; три цифры по колонкам сетки */
+.cs-stats { position: relative; height: calc(250 * var(--u)); margin: calc(120 * var(--u)) calc(40 * var(--u)) 0; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--card); --soft: rgba(21, 22, 27, .6); }
+.cs-stat { position: absolute; top: calc(56 * var(--u)); width: calc(360 * var(--u)); }
+.cs-stat:nth-child(1) { left: calc(40 * var(--u)); }
+.cs-stat:nth-child(2) { left: calc(50% - 240 * var(--u)); }
+.cs-stat:nth-child(3) { left: calc(100% - 520 * var(--u)); }
+
+/* мозаика: 12 колонок встык с зазором 10; у каждой картинки скруглён один угол */
+.cs-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: calc(10 * var(--u)); margin-top: calc(120 * var(--u)); padding: 0 calc(40 * var(--u)); }
+.cs-img { position: relative; margin: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--card); }
+.cs-img img { width: 100%; height: 100%; object-fit: cover; }
+.cs-img--wide { grid-column: span 12; aspect-ratio: 16 / 9; }
+.cs-img--8 { grid-column: span 8; height: calc(620 * var(--u)); }
+.cs-img--4 { grid-column: span 4; height: calc(620 * var(--u)); }
+.cs-img--6 { grid-column: span 6; height: calc(560 * var(--u)); }
+.cs-img--3 { grid-column: span 3; height: calc(330 * var(--u)); }
+/* подпись заглушки — что сюда пойдёт */
+.cs-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: calc(20 * var(--u)); text-align: center; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: var(--grey); }
+.cs-ph--dark { color: rgba(255, 255, 255, .45); }
+
+/* тёмная плитка с фразой посреди мозаики */
+.cs-quote { grid-column: span 6; display: flex; flex-direction: column; justify-content: space-between; height: calc(560 * var(--u)); padding: calc(40 * var(--u)); border-radius: calc(30 * var(--u)) 0 0 0; background: var(--dark); color: #fff; }
+.cs-quote__label { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: rgba(255, 255, 255, .45); }
+.cs-quote__text { font-size: calc(60 * var(--u)); line-height: calc(54 * var(--u)); letter-spacing: -0.02em; }
+
+/* экраны стопкой — тёмный блок, как «Избранные работы»: сцена закреплена, картинки ложатся друг на друга.
+   Длину блока (--run) ставит case.js: прокрутка на один экран = путь картинки снизу в рамку */
+.cs-screens { position: relative; height: calc(max(100vh, 600px) + var(--run, 0px)); margin-top: calc(160 * var(--u)); background: var(--dark); color: #fff; }
+.cs-screens__stage { position: sticky; top: 0; height: max(100vh, 600px); overflow: hidden; }
+.cs-screens__label { position: absolute; left: calc(40 * var(--u)); top: calc(40 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.cs-screens__count { position: absolute; right: calc(40 * var(--u)); top: calc(40 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: rgba(255, 255, 255, .45); }
+.cs-screens__count span { color: #fff; }
+.cs-screens__list { position: absolute; left: calc(40 * var(--u)); bottom: calc(40 * var(--u)); }
+.cs-screens__list li { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
+.cs-screens__list li.is-on { color: #fff; }
+.cs-screens__frame { position: absolute; left: calc(100% - 560 * var(--u)); top: 50%; width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin-top: calc(-210 * var(--u)); }
+
+/* следующий кейс: название крупно слева, картинка в правой колонке; наведение — картинка чуть крупнее
+   (уезжающий текст на 96 срезал бы хвост «y» — строка ниже кегля) */
+.cs-next { position: relative; display: block; height: calc(420 * var(--u)); margin: calc(200 * var(--u)) calc(40 * var(--u)) 0; }
+.cs-next > * { position: absolute; margin: 0; }
+.cs-next__label { left: 0; top: 0; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.cs-next__name { left: 0; top: calc(64 * var(--u)); font-weight: 500; font-size: calc(96 * var(--u)); line-height: calc(86.4 * var(--u)); letter-spacing: -0.03em; white-space: nowrap; }
+.cs-next__desc { left: 0; top: calc(180 * var(--u)); width: calc(520 * var(--u)); font-weight: 400; font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: var(--text); }
+.cs-next__pic { right: 0; top: 0; width: calc(520 * var(--u)); height: calc(420 * var(--u)); overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--plate); }
+.cs-next__pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+@media (hover: hover) { .cs-next:hover .cs-next__pic img { transform: scale(1.04); } }

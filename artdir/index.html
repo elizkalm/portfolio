@@ -19,7 +19,7 @@
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
 <script>window.__pre = {}; if (!matchMedia('(prefers-reduced-motion: reduce), (min-width: 768px) and (max-width: 1099.98px)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
-<link rel="stylesheet" href="mockup.css?v=31">
+<link rel="stylesheet" href="mockup.css?v=33">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
 <!-- уже 1100 — своя раскладка, единица другая (та же формула в mockup.js) -->
@@ -68,7 +68,7 @@
     <h2 class="works__label">Избранные работы</h2>
 
     <ol class="works__list">
-      <li class="work is-active">
+      <li class="work is-active" data-case="case-brax.html">
         <span class="work__name">BRAX<sup class="work__years">2024–2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Сайт и 3D для смартфона · <b>+34%</b> времени на странице</p></div></div>
       </li>
@@ -251,7 +251,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=40"></script>
+<script src="mockup.js?v=41"></script>
 <script src="mockup-butterfly.js?v=17"></script>
 </body>
 </html>
