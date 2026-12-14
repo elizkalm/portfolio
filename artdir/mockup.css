@@ -250,11 +250,9 @@ img { display: block; }
 .foot__nav a:nth-child(1) { width: calc(62 * var(--u)); } .foot__nav a:nth-child(2) { width: calc(67 * var(--u)); } .foot__nav a:nth-child(3) { width: calc(47 * var(--u)); } .foot__nav a:nth-child(4) { width: calc(64 * var(--u)); }
 .foot__top { right: calc(40 * var(--u)); top: calc(38 * var(--u)); width: calc(69 * var(--u)); }
 @media (hover: hover) { .foot__nav a:hover, .foot__top:hover { color: #fff; } }
-/* крупные ссылки: горит одна — первая, а при наведении та, что под курсором; остальные 20 %.
-   Лиза 14.12: контакты скрыты, на их месте пункты меню (первый — «Работы»); мелкое меню сверху скрыто, чтобы не дублировать */
+/* крупные ссылки: горит одна — Telegram, а при наведении та, что под курсором; остальные 20 % */
 .contacts { left: calc(40 * var(--u)); top: calc(100% - 355 * var(--u)); padding: 0; list-style: none; }
 .contacts li { display: flex; }
-.contacts li[hidden], .foot__nav[hidden] { display: none; }
 .contact { display: inline-flex; align-items: flex-start; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
 .contacts li:first-child .contact, .contact:hover, .contact:focus-visible { color: #fff; }
 .contacts:has(.contact:hover) li:first-child .contact:not(:hover) { color: rgba(255, 255, 255, .2); }
@@ -387,9 +385,10 @@ img { display: block; }
   .foot-wrap { height: auto; clip-path: none; }
   .foot { position: relative; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: calc(40 * var(--u)) calc(20 * var(--u)) calc(96 * var(--u)); }
   .foot > * { position: static; grid-column: 1 / -1; }
-  .foot__label { grid-column: 1; }
+  /* подпись «Контакты» на телефоне не показываем — на её место, в строку с «Наверх», поднято меню (Лиза 14.12) */
+  .foot__label { display: none; }
   .foot__top { grid-column: 2; grid-row: 1; width: auto; }
-  .foot__nav { gap: calc(16 * var(--u)); margin-top: calc(10 * var(--u)); }
+  .foot__nav { grid-column: 1; grid-row: 1; gap: calc(12 * var(--u)); }
   .foot__nav a, .foot__nav a:nth-child(n) { width: auto; }
   .contacts { margin-top: calc(44 * var(--u)); }
   .contact__name { font-size: calc(40 * var(--u)); line-height: calc(44 * var(--u)); }

@@ -12,8 +12,8 @@
 <script>if (location.protocol !== 'file:') ['Medium', 'Roman'].forEach((n) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: 'assets/concept/OverusedGrotesk-' + n + '.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); });</script>
 <!-- бабочки на странице кейса нет — общий скрипт (mockup.js) её не ждёт -->
 <script>window.__bfReady = true</script>
-<link rel="stylesheet" href="mockup.css?v=33">
-<link rel="stylesheet" href="case.css?v=2">
+<link rel="stylesheet" href="mockup.css?v=34">
+<link rel="stylesheet" href="case.css?v=3">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
@@ -149,12 +149,14 @@
 <div class="foot-wrap" id="contacts">
 <footer class="foot">
   <p class="foot__label" data-float>Контакты</p>
+  <nav class="foot__nav" aria-label="Разделы"><a href="./#works" data-roll>Работы</a><a href="./#about" data-roll>Обо мне</a><a href="./#experience" data-roll>Опыт</a><a href="./#skills" data-roll>Навыки</a></nav>
   <a class="foot__top" href="#top" data-roll>Наверх ↑</a>
   <ul class="contacts" data-contacts>
-    <li><a class="contact" href="./#works"><span class="contact__name">Работы</span></a></li>
-    <li><a class="contact" href="./#about"><span class="contact__name">Обо мне</span></a></li>
-    <li><a class="contact" href="./#experience"><span class="contact__name">Опыт</span></a></li>
-    <li><a class="contact" href="./#skills"><span class="contact__name">Навыки</span></a></li>
+    <li><a class="contact" href="https://t.me/elizkalm" target="_blank" rel="noopener"><span class="contact__name">Telegram</span><span class="contact__sup">@elizkalm</span></a></li>
+    <li><a class="contact" href="mailto:e.g.holodkova@yandex.ru" data-copy="e.g.holodkova@yandex.ru"><span class="contact__name">Почта</span><span class="contact__sup" data-sup>e.g.holodkova@yandex.ru</span></a></li>
+    <li><a class="contact" href="https://www.linkedin.com/in/elizkalm" target="_blank" rel="noopener"><span class="contact__name">LinkedIn</span><span class="contact__sup">elizkalm</span></a></li>
+    <li><a class="contact" href="https://hh.ru/resume/a50ff88eff115c52e40039ed1f6d673369516e" target="_blank" rel="noopener"><span class="contact__name">hh.ru</span><span class="contact__sup">резюме</span></a></li>
+    <li><a class="contact" href="https://www.behance.net/elkamstudio" target="_blank" rel="noopener"><span class="contact__name">Behance</span><span class="contact__sup">elkamstudio</span></a></li>
   </ul>
   <p class="foot__text" data-float>Ищу роль лида или арт-директора, где смогу вести комплексные проекты — задавать визуальное направление, работать с командой и отвечать за то, как бренд и продукт выглядят и работают вместе. Буду рада пообщаться на интервью!</p>
   <p class="foot__status" data-rise><i class="foot__dot" aria-hidden="true"></i>Открыта к предложениям</p>
