@@ -13,7 +13,7 @@
 <!-- бабочки на странице кейса нет — общий скрипт (mockup.js) её не ждёт -->
 <script>window.__bfReady = true</script>
 <link rel="stylesheet" href="mockup.css?v=33">
-<link rel="stylesheet" href="case.css?v=1">
+<link rel="stylesheet" href="case.css?v=2">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
@@ -42,6 +42,8 @@
     <span class="logo__copy" style="--i: 1"><img src="assets/concept/logo-el-2.svg" alt=""><img src="assets/concept/logo-kam-2.svg" alt=""></span>
     <span class="logo__copy" style="--i: 2"><img src="assets/concept/logo-el-3.svg" alt=""><img src="assets/concept/logo-kam-3.svg" alt=""></span>
   </a>
+  <!-- меню на шторке не показываем (Лиза 14.12: серое на жёлтом — «ужасно», «я бы здесь убрала»); в разметке оно нужно —
+       с него снимается меню при прокрутке (mockup.js) -->
   <nav class="nav" aria-label="Разделы" data-intro>
     <a href="./#works" data-roll>Работы</a><a href="./#about" data-roll>Обо мне</a><a href="./#experience" data-roll>Опыт</a><a href="./#skills" data-roll>Навыки</a><a href="#contacts" data-roll>Контакты</a>
   </nav>
@@ -126,12 +128,21 @@
     <p class="cs-row__text" data-float>Заглушка: что изменилось для клиента — цифрами, если они есть.</p>
   </section>
 
-  <!-- следующий кейс: пока страницы MOBY нет — ведёт к «Работам» на главной -->
-  <a class="cs-next" href="./#works">
-    <p class="cs-next__label" data-float>Следующий кейс</p>
-    <p class="cs-next__name"><span>MOBY Robotics</span><sup class="ch__years">2025–2026</sup></p>
-    <p class="cs-next__desc" data-float>Главная с 3D-спуском подводного аппарата · согласована на живом прототипе</p>
-    <figure class="cs-next__pic" data-reveal><img src="assets/mockup/work-moby.webp" alt="MOBY Robotics"></figure>
+  <!-- следующий кейс — как начало его страницы: жёлтая шторка с названием и кнопкой, под ней обложка выглядывает так же,
+       как на его первом экране (Лиза 14.12: «даже не поняла, что это оно», «даже кнопку не сделал»).
+       Страницы MOBY пока нет — ведёт к «Работам» на главной -->
+  <a class="cs-next" href="./#works" aria-label="Следующий кейс — MOBY Robotics">
+    <div class="cs-next__curtain">
+      <p class="cs-next__label" data-float>Следующий кейс</p>
+      <p class="cs-next__num" data-float>Кейс 02 / 06</p>
+      <p class="cs-next__what" data-float>Главная с 3D-спуском подводного аппарата</p>
+      <p class="cs-next__name" data-float>MOBY Robotics<sup class="ch__years">2025–2026</sup></p>
+      <span class="btn cs-next__btn" data-rise><span class="btn__label" data-roll>Смотреть кейс</span><span class="btn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span></span>
+    </div>
+    <div class="cs-next__cover">
+      <img class="cs-next__bg" src="assets/mockup/work-moby.webp" alt="" aria-hidden="true">
+      <figure class="cs-next__pic"><img src="assets/mockup/work-moby.webp" alt="MOBY Robotics"></figure>
+    </div>
   </a>
 </main>
 
@@ -159,7 +170,7 @@
 <script src="vendor/lenis.min.js"></script>
 <!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
      (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
-<script src="case.js?v=2"></script>
-<script src="mockup.js?v=41"></script>
+<script src="case.js?v=3"></script>
+<script src="mockup.js?v=42"></script>
 </body>
 </html>

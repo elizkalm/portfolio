@@ -20,8 +20,7 @@ function caseIntro() {
     .from('.ch__pic', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'osmo' }, .5)
     .from('.ch__pic img', { scale: 1.12, duration: 1.6, ease: 'osmo' }, .5)
     .from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .6)
-    .from('.logo', { autoAlpha: 0, duration: .5, ease: 'power2.out' }, .6)
-    .from('.nav a', { y: -12, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .05 }, .8);
+    .from('.logo', { autoAlpha: 0, duration: .5, ease: 'power2.out' }, .6);
   document.querySelectorAll('[data-ch-word]').forEach((w) => {
     const split = SplitText.create(w, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false });
     tl.from(split.words, { y: FLOAT.y * 2, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', onComplete: () => unmask(split) }, .7);

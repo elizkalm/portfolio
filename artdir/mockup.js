@@ -56,12 +56,21 @@ function floatNav() {
   const links = [...navFloat.querySelectorAll('a')];
   const secs = links.map((a) => { const h = a.getAttribute('href'); return h.startsWith('#') ? document.querySelector(h) : null; });   // со страницы кейса ссылки ведут на главную (./#works)
   const heroNav = document.querySelector('.nav:not(.nav--float)'), darks = [...document.querySelectorAll('.works, [data-dark]')], foot = document.querySelector('.foot-wrap');   // тёмные блоки: «Работы», на странице кейса — [data-dark]
-  let shown = false;
+  // показ — только после явной прокрутки вверх (40 ед. подряд), прятанье — после 12 ед. вниз. Раньше хватало любого сдвига вверх:
+  // мышь или система, дающие при прокрутке вниз мелкие откаты назад, заставляли меню мигать (Лиза 14.12)
+  let shown = false, want = false, run = 0, lastY = scrollY;
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => {
-    const u = unit(), y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
-    const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && self.direction < 0;   // меню подвала ещё не видно
+    const u = unit(), sy = self.scroll(), dy = sy - lastY;
+    lastY = sy;
+    if (dy && Math.sign(dy) !== Math.sign(run)) run = 0;
+    run += dy;
+    if (run < -40 * u) want = true; else if (run > 12 * u) want = false;
+    const y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
+    const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && want;   // меню подвала ещё не видно
     if (show !== shown) { shown = show; navFloat.classList.toggle('is-shown', show); }
-    navFloat.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.top <= y && w.bottom >= y; }));
+    // тёмный — только если тёмный блок под самим меню: на странице кейса тёмная плитка мозаики узкая и стоит слева
+    const nb = navFloat.getBoundingClientRect(), x = nb.left + nb.width / 2;
+    navFloat.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.top <= y && w.bottom >= y && w.left <= x && w.right >= x; }));
     let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= innerHeight * .4) cur = i; });
     links.forEach((a, i) => a.classList.toggle('is-current', i === cur));
   } });
