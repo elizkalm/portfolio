@@ -12,29 +12,29 @@
 <script>if (location.protocol !== 'file:') ['Medium', 'Roman'].forEach((n) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: 'assets/concept/OverusedGrotesk-' + n + '.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); });</script>
 <!-- бабочки на странице кейса нет — общий скрипт (mockup.js) её не ждёт -->
 <script>window.__bfReady = true</script>
-<link rel="stylesheet" href="mockup.css?v=34">
-<link rel="stylesheet" href="case.css?v=3">
+<!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
+<script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
+<link rel="stylesheet" href="mockup.css?v=35">
+<link rel="stylesheet" href="case.css?v=4">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
 <!-- Страница кейса — черновик с заглушками (Лиза 14.12), пока только компьютер.
-     Первый экран — приём G&W Nowadays: шторка уезжает вверх над закреплённой обложкой, обложка — одна картинка дважды
-     (у нас большая размыта, закрепление кончается вместе со шторкой). Строки «подпись — абзац» и мозаика картинок — приём
-     Simon Holm Palette. Всё остальное — из главной: шрифт, размеры, жёлтый, скругление угла, стопка, барабан цифр, подвал.
-     Реальное тут только название, годы, описание и +34% — с главной; картинки — с главной; остальное заглушки -->
+     Первый экран — обложка во весь экран и жёлтая плашка (вариант 3 из теста); с главной кейс открывается ростом картинки из «Работ».
+     Строки «подпись — абзац» и мозаика картинок — приём Simon Holm Palette. Всё остальное — из главной: шрифт, размеры, жёлтый,
+     скругление угла, стопка, барабан цифр, подвал. Реальное тут только название, годы, описание и +34% — с главной; картинки — с главной; остальное заглушки -->
 
-<header class="ch" id="top">
-  <div class="ch__cover">
-    <img class="ch__bg" src="assets/mockup/work-brax.webp" alt="" aria-hidden="true" data-intro>
-    <figure class="ch__pic" data-intro><img src="assets/mockup/work-brax.webp" alt="BRAX — обложка кейса (пока картинка с главной)"></figure>
-  </div>
-
-  <div class="ch__curtain" data-intro>
-    <a class="ch__back" href="./#works" data-ch-up><span data-roll>← Все работы</span></a>
-    <p class="ch__num" data-ch-up>Кейс 01 / 06</p>
-    <p class="ch__what" data-ch-up>Сайт и 3D для смартфона</p>
-    <h1 class="ch__title"><span data-ch-word>BRAX</span><sup class="ch__years" data-ch-up>2024–2025</sup></h1>
-    <p class="ch__lead" data-ch-float>Заглушка: одна фраза о главной идее кейса — что придумала и зачем, до двух строк</p>
+<header class="ch" id="top" data-intro>
+  <!-- первый экран — вариант 3 из теста (Лиза 14.12): обложка во весь экран, жёлтая плашка с названием.
+       При прокрутке кадр сжимается в рамку, плашка едет вместе с его углом (case.js, caseCover) -->
+  <div class="ch__stage">
+    <div class="ch__pic"><div class="ch__box"><img src="assets/mockup/work-brax.webp" alt="BRAX — обложка кейса (пока картинка с главной)"></div></div>
+    <div class="ch__plate">
+      <a class="ch__back" href="./#works" data-ch-up><span data-roll>← Все работы</span></a>
+      <p class="ch__num" data-ch-up>Кейс 01 / 06</p>
+      <h1 class="ch__title"><span data-ch-word>BRAX</span></h1>
+      <p class="ch__what" data-ch-float>Сайт и 3D для смартфона<br>2024–2025</p>
+    </div>
   </div>
 
   <a class="logo" href="./" aria-label="ELKAM — на главную" data-intro>
@@ -172,7 +172,7 @@
 <script src="vendor/lenis.min.js"></script>
 <!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
      (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
-<script src="case.js?v=3"></script>
-<script src="mockup.js?v=42"></script>
+<script src="case.js?v=4"></script>
+<script src="mockup.js?v=43"></script>
 </body>
 </html>

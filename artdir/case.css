@@ -6,28 +6,26 @@
 
 .js:not(.is-ready) .cs { visibility: hidden; }   /* до шрифтов и интро текст не показываем — не перескакивает */
 
-/* ---- Первый экран: шторка уезжает вверх, обложка закреплена (приём G&W Nowadays).
-   Шторка — 62,5 % экрана; обложка стоит, пока шторка не ушла, и сразу едет дальше (у G&W ещё 0,375 экрана стоит пустая) ---- */
-.ch { position: relative; height: calc(max(100vh, 600px) * 1.625); }
-.ch__cover { position: sticky; top: 0; height: max(100vh, 600px); overflow: hidden; background: var(--dark); }
-/* одна картинка дважды: на весь экран — размытая и притемнённая (своя у нас: у G&W большая резкая), маленькая — по центру */
-.ch__bg { position: absolute; left: calc(-80 * var(--u)); top: calc(-80 * var(--u)); width: calc(100% + 160 * var(--u)); height: calc(100% + 160 * var(--u)); object-fit: cover; filter: blur(calc(40 * var(--u))) brightness(.75); }
-.ch__pic { position: absolute; left: 50%; top: 50%; width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin: calc(-210 * var(--u)) 0 0 calc(-260 * var(--u)); overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; }
-.ch__pic img { width: 100%; height: 100%; object-fit: cover; }
-
-.ch__curtain { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(max(100vh, 600px) * .625); background: var(--yellow); }
-.ch__curtain > * { position: absolute; margin: 0; }
-.ch .logo { z-index: 3; }
-.ch .nav { visibility: hidden; }   /* меню на шторке не показываем (Лиза 14.12) — оно в разметке только для меню при прокрутке */
-/* строка сведений — по колонкам сетки, под логотипом */
-.ch__back, .ch__num, .ch__what { top: calc(140 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+/* ---- Первый экран (Лиза 14.12, вариант 3 из теста): обложка во весь экран, жёлтая плашка с названием внизу слева.
+   При прокрутке кадр сжимается в рамку с полями страницы, плашка едет вместе с его нижним левым углом — без зазора (case.js, caseCover).
+   С главной кейс открывается ростом картинки из «Работ» (mockup.js, openCase) — страница начинается с того же кадра */
+.ch { position: relative; height: calc(max(100vh, 600px) * 1.6); }
+.ch__stage { position: sticky; top: 0; height: max(100vh, 600px); overflow: hidden; }
+.ch__pic { position: absolute; inset: 0; overflow: hidden; }
+/* до скрипта картинка просто заполняет экран (cover) — ровно тот кадр, которым кончается рост на главной; потом размер и сдвиг ставит скрипт */
+.ch__box { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.ch__box img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.from-works .ch__pic { visibility: visible; }   /* пришли с главной: кадр уже на экране, не прячем его до шрифтов */
+.ch__plate { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(760 * var(--u)); height: calc(250 * var(--u)); background: var(--yellow); border-radius: calc(30 * var(--u)) 0 0 0; will-change: transform; }
+.ch__plate > * { position: absolute; margin: 0; }
+.ch__back, .ch__num { top: calc(34 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
 .ch__back { left: calc(40 * var(--u)); text-transform: uppercase; letter-spacing: -0.02em; }
-.ch__num { left: calc(50% - 240 * var(--u)); }
-.ch__what { left: calc(100% - 560 * var(--u)); }
-/* название — крупно слева внизу, годы — как у работ на главной; фраза — в правой колонке */
+.ch__num { left: calc(300 * var(--u)); }
 .ch__title { left: calc(40 * var(--u)); bottom: calc(34 * var(--u)); font-weight: 500; font-size: calc(96 * var(--u)); line-height: calc(86.4 * var(--u)); letter-spacing: -0.03em; white-space: nowrap; }
+.ch__what { left: calc(440 * var(--u)); bottom: calc(40 * var(--u)); width: calc(300 * var(--u)); font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); }
 .ch__years { position: absolute; left: calc(100% + 8 * var(--u)); top: calc(10 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); letter-spacing: 0; }
-.ch__lead { left: calc(100% - 560 * var(--u)); bottom: calc(40 * var(--u)); width: calc(520 * var(--u)); font-weight: 400; font-size: calc(24 * var(--u)); line-height: calc(28 * var(--u)); }
+.ch .logo { z-index: 3; }
+.ch .nav { visibility: hidden; }   /* меню на первом экране не показываем (Лиза 14.12) — оно в разметке только для меню при прокрутке */
 
 /* ---- Содержимое ---- */
 .cs { position: relative; z-index: 1; background: var(--bg); }   /* снизу — блок следующего кейса, сразу за ним подвал */
@@ -74,7 +72,7 @@
 .cs-screens__label { position: absolute; left: calc(40 * var(--u)); top: calc(40 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
 .cs-screens__count { position: absolute; right: calc(40 * var(--u)); top: calc(40 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); color: rgba(255, 255, 255, .45); }
 .cs-screens__count span { color: #fff; }
-.cs-screens__list { position: absolute; left: calc(40 * var(--u)); bottom: calc(40 * var(--u)); }
+.cs-screens__list { position: absolute; left: calc(40 * var(--u)); top: 50%; transform: translateY(-50%); }   /* по центру, на высоте картинки (Лиза 14.12: внизу «прилипли»; на главной список внизу — там под ним описание) */
 .cs-screens__list li { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
 .cs-screens__list li.is-on { color: #fff; }
 .cs-screens__frame { position: absolute; left: calc(100% - 560 * var(--u)); top: 50%; width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin-top: calc(-210 * var(--u)); }

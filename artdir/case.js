@@ -6,29 +6,57 @@
    (после шрифтов, до общих анимаций прокрутки) */
 addEventListener('page-init', () => { caseIntro(); caseImages(); caseScreens(); });
 
-/* ===== Интро: жёлтая шторка опускается сверху, под ней проявляется обложка; затем название, сведения и фраза всплывают.
-   Числа движения — те же, что в интро главной (кривые osmo и float, шторка картинки 1,2 с, подъём слов) ===== */
+/* ===== Интро первого экрана: обложка открывается шторкой снизу (как фото на главной), плашка выезжает снизу, как «Резюме»,
+   название и сведения всплывают. Пришли с главной (from-works) — обложка уже на экране, сразу выезжает плашка ===== */
 function caseIntro() {
   root.classList.add('is-ready');
+  caseCover();
   if (reduce) return;
+  const from = root.classList.contains('from-works'), t = from ? -.35 : 0;
   const tl = gsap.timeline({ paused: true });
   // как на главной: начальные положения ставим сразу, а запускаем через кадр после тяжёлого первого кадра
   requestAnimationFrame(() => requestAnimationFrame(() => tl.play()));
   tl.eventCallback('onComplete', () => dispatchEvent(new Event('intro-done')));
-  tl.from('.ch__curtain', { yPercent: -100, duration: 1.1, ease: 'osmo' }, 0)
-    .from('.ch__bg', { autoAlpha: 0, scale: 1.08, duration: 1.6, ease: 'osmo' }, .2)
-    .from('.ch__pic', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'osmo' }, .5)
-    .from('.ch__pic img', { scale: 1.12, duration: 1.6, ease: 'osmo' }, .5)
-    .from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .6)
-    .from('.logo', { autoAlpha: 0, duration: .5, ease: 'power2.out' }, .6);
+  if (!from) tl.from('.ch__box img', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'osmo' }, 0).from('.ch__box img', { scale: 1.12, duration: 1.6, ease: 'osmo' }, 0);
+  tl.from('.ch__plate', { yPercent: 100, duration: 1, ease: 'osmo' }, .5 + t)
+    .from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .6 + t)
+    .from('.logo', { autoAlpha: 0, duration: .5, ease: 'power2.out' }, .6 + t);
   document.querySelectorAll('[data-ch-word]').forEach((w) => {
     const split = SplitText.create(w, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false });
-    tl.from(split.words, { y: FLOAT.y * 2, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', onComplete: () => unmask(split) }, .7);
+    tl.from(split.words, { y: FLOAT.y * 2, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', onComplete: () => unmask(split) }, .9 + t);
   });
-  tl.from('[data-ch-up]', { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .05 }, .8);
-  document.querySelectorAll('[data-ch-float]').forEach((el, i) => tl.add(floatWords(el, false), .9 + i * .1));
+  tl.from('[data-ch-up]', { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .05 }, .9 + t);
+  document.querySelectorAll('[data-ch-float]').forEach((el, i) => tl.add(floatWords(el, false), 1 + t + i * .1));
   gsap.set('.cta', { transition: 'none' });   // как на главной: плавный transform кнопки мешает её выезду
-  tl.from('.cta', { yPercent: 100, duration: 1, ease: 'osmo', clearProps: 'transform,transition' }, 1.1);
+  tl.from('.cta', { yPercent: 100, duration: 1, ease: 'osmo', clearProps: 'transform,transition' }, 1.1 + t);
+}
+
+/* ===== Кадр сжимается при прокрутке: от экрана до рамки с полями 40 (сверху 120 — под логотипом), угол 30 скругляется.
+   Картинка — в своих пропорциях, лишнее срезается по рамке. Плашка привязана к нижнему левому углу рамки каждый кадр —
+   они двигаются как одно целое (Лиза 14.12: в тесте плашка отставала и между ними был зазор) ===== */
+function caseCover() {
+  const head = document.querySelector('.ch'), stage = head.querySelector('.ch__stage'), wrap = head.querySelector('.ch__pic'), box = head.querySelector('.ch__box'), img = box.querySelector('img');
+  const plate = head.querySelector('.ch__plate'), setX = gsap.quickSetter(plate, 'x', 'px'), setY = gsap.quickSetter(plate, 'y', 'px');
+  const L = (a, b, p) => a + (b - a) * p, LR = (a, b, p) => ({ x: L(a.x, b.x, p), y: L(a.y, b.y, p), w: L(a.w, b.w, p), h: L(a.h, b.h, p) });
+  let W, H, u, ratio, BW, A, B;
+  const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
+  const measure = () => {
+    W = stage.clientWidth; H = stage.clientHeight; u = unit(); ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
+    A = { x: 0, y: 0, w: W, h: H }; B = { x: 40 * u, y: 120 * u, w: W - 80 * u, h: H - 160 * u };
+    BW = cover(A).w; Object.assign(box.style, { right: 'auto', bottom: 'auto', width: BW + 'px', height: BW / ratio + 'px' });
+  };
+  const ease = gsap.parseEase('power2.inOut');
+  const paint = (q) => {
+    const p = ease(q), c = LR(A, B, p), i = LR(cover(A), cover(B), p);
+    wrap.style.clipPath = `inset(${c.y}px ${W - c.x - c.w}px ${H - c.y - c.h}px ${c.x}px round ${30 * u * p}px 0px 0px 0px)`;
+    box.style.transform = `translate(${i.x}px, ${i.y}px) scale(${i.w / BW})`;
+    setX(c.x); setY(c.y + c.h - H);   // низ-лево плашки = низ-лево рамки
+  };
+  measure(); paint(0);
+  if (!img.complete) img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+  if (reduce) return;
+  ScrollTrigger.create({ trigger: head, start: 'top top', end: () => '+=' + (head.offsetHeight - stage.offsetHeight),
+    onRefresh: (self) => { measure(); paint(self.progress); }, onUpdate: (self) => paint(self.progress) });
 }
 
 /* ===== Картинки открываются шторкой снизу вверх и чуть отъезжают — как фото на первом экране главной.

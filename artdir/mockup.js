@@ -59,6 +59,16 @@ function floatNav() {
   // показ — только после явной прокрутки вверх (40 ед. подряд), прятанье — после 12 ед. вниз. Раньше хватало любого сдвига вверх:
   // мышь или система, дающие при прокрутке вниз мелкие откаты назад, заставляли меню мигать (Лиза 14.12)
   let shown = false, want = false, run = 0, lastY = scrollY;
+  // и ещё защита: после показа или прятанья меню 0,4 с не меняет состояние — мигать «туда-сюда» не может ни при каком вводе (Лиза 14.12, второй раз)
+  let wantShow = false, lockUntil = 0, timer = 0;
+  const apply = () => {
+    timer = 0;
+    if (wantShow === shown) return;
+    const now = performance.now();
+    if (now < lockUntil) { timer = setTimeout(apply, lockUntil - now); return; }
+    shown = wantShow; lockUntil = now + 400;
+    navFloat.classList.toggle('is-shown', shown);
+  };
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => {
     const u = unit(), sy = self.scroll(), dy = sy - lastY;
     lastY = sy;
@@ -67,7 +77,7 @@ function floatNav() {
     if (run < -40 * u) want = true; else if (run > 12 * u) want = false;
     const y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
     const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && want;   // меню подвала ещё не видно
-    if (show !== shown) { shown = show; navFloat.classList.toggle('is-shown', show); }
+    wantShow = show; if (!timer) apply();
     // тёмный — только если тёмный блок под самим меню: на странице кейса тёмная плитка мозаики узкая и стоит слева
     const nb = navFloat.getBoundingClientRect(), x = nb.left + nb.width / 2;
     navFloat.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.top <= y && w.bottom >= y && w.left <= x && w.right >= x; }));
@@ -75,6 +85,39 @@ function floatNav() {
     links.forEach((a, i) => a.classList.toggle('is-current', i === cur));
   } });
 }
+
+/* ===== Открытие кейса (Лиза 14.12): картинка работы вырастает из рамки на весь экран, и кейс открывается с того же кадра —
+   его первый экран начинается с обложки во весь экран (case.js). Картинка растёт в своих пропорциях, лишнее срезается по рамке.
+   Флаг в sessionStorage говорит странице кейса, что картинка уже на экране — её не нужно открывать заново ===== */
+function openCase(url, from) {
+  if (reduce || !from || document.querySelector('.case-open')) { location.href = url; return; }
+  const img = from.querySelector('img'), a0 = from.getBoundingClientRect(), u = unit();
+  const W = document.documentElement.clientWidth, H = innerHeight, ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
+  const ov = document.createElement('div');
+  ov.className = 'case-open';
+  ov.innerHTML = '<div class="case-open__box"><img alt=""></div>';
+  const box = ov.firstChild, pic = box.firstChild;
+  pic.src = img.currentSrc || img.src;
+  const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
+  const L = (a, b, p) => a + (b - a) * p, LR = (a, b, p) => ({ x: L(a.x, b.x, p), y: L(a.y, b.y, p), w: L(a.w, b.w, p), h: L(a.h, b.h, p) });
+  const A = { x: a0.left, y: a0.top, w: a0.width, h: a0.height }, B = { x: 0, y: 0, w: W, h: H }, BW = cover(B).w;
+  box.style.width = BW + 'px'; box.style.height = BW / ratio + 'px';
+  const paint = (p) => {
+    const c = LR(A, B, p), i = LR(cover(A), cover(B), p);
+    ov.style.clipPath = `inset(${c.y}px ${W - c.x - c.w}px ${H - c.y - c.h}px ${c.x}px round ${L(30 * u, 0, p)}px 0px 0px 0px)`;
+    box.style.transform = `translate(${i.x}px, ${i.y}px) scale(${i.w / BW})`;
+  };
+  paint(0);
+  document.body.append(ov);
+  if (lenis) lenis.stop();
+  const st = { p: 0 };
+  gsap.to(st, { p: 1, duration: .9, ease: 'osmo', onUpdate: () => paint(st.p), onComplete: () => {
+    try { sessionStorage.setItem('case-from-works', '1'); } catch (e) {}
+    location.href = url;
+  } });
+}
+// «Назад» из кейса: браузер может вернуть главную из памяти как была — с картинкой во весь экран. Убираем её
+addEventListener('pageshow', (e) => { if (!e.persisted) return; document.querySelectorAll('.case-open').forEach((n) => n.remove()); if (lenis) lenis.start(); });
 
 /* ===== Всплывающие слова ===== */
 /* после появления разбивку НЕ снимаем: иначе текст перескакивает — слово через дефис (deep-tech) в разбивке неразрывно,
@@ -196,8 +239,8 @@ function works() {
   // страница кейса (data-case у работы): нажатие на активную работу или на её картинку открывает кейс. Пока только на компьютере —
   // кейс свёрстан под широкий экран (Лиза 14.12: «только пк пока»); остальные работы без кейса — как было
   const caseOf = (i) => !compact.matches && items[i].dataset.case;
-  items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) location.href = caseOf(i); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
-  box.addEventListener('click', () => { if (caseOf(active)) location.href = caseOf(active); });
+  items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
+  box.addEventListener('click', () => { if (caseOf(active)) openCase(caseOf(active), shots[active].querySelector('.shot__img')); });
   sec.classList.toggle('has-case', !!items[0].dataset.case);
   toc.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   fit();

@@ -170,6 +170,10 @@ img { display: block; }
 .shot { position: absolute; inset: 0; margin: 0; transform-origin: 50% 0; will-change: transform; }
 .shot__img { position: absolute; inset: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--plate); }
 .shot__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* открытие кейса: картинка работы растёт на весь экран (mockup.js, openCase) — поверх всего, включая «Резюме» и меню */
+.case-open { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.case-open__box { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.case-open__box img { display: block; width: 100%; height: 100%; }
 .shot__dim { position: absolute; inset: 0; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--dark); opacity: 0; pointer-events: none; }
 
 /* ===== Заголовки разделов ===== */
