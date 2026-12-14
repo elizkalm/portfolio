@@ -133,9 +133,9 @@ function works() {
   const dims = shots.map((s) => s.querySelector('.shot__dim'));
   const clamp = gsap.utils.clamp(0, 1);
   // путь картинки = прокрутка на одну работу, px: от низа экрана (+ запас) до рамки; длину сцены задаём по нему
-  // на компьютере рамка по центру экрана; на узком — где стоит (внизу или справа), берём замером — рамка сама не двигается, двигаются картинки
-  const travel = () => { const vh = stage.clientHeight, H = box.clientHeight;
-    return (compact.matches ? vh - (box.getBoundingClientRect().top - stage.getBoundingClientRect().top) : vh - (vh - H) / 2) + STACK.below * unit(); };
+  // на компьютере рамка по центру экрана; на узком — где стоит (внизу или справа), берём замером — рамка сама не двигается, двигаются картинки.
+  // Сама функция — в mockup.html сразу после «Работ»: длину сцены она ставит ещё до шрифтов (запас под экраном там — те же STACK.below = 20)
+  const travel = () => window.__worksTravel();
   const fit = () => sec.style.setProperty('--works-run', (n - 1) * travel() + 'px');
   ScrollTrigger.addEventListener('refreshInit', fit);
   const digits = sec.querySelector('[data-digits]');
@@ -179,6 +179,8 @@ function works() {
 function odometers() {
   document.querySelectorAll('[data-odo]').forEach((el) => {
     const val = el.textContent.trim();
+    // высота окошка — строка цифры в px: единицу lh (1lh) старые Safari (iOS до 16.4) не знают, и столбик цифр стоял бы во всю высоту
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 0;
     el.setAttribute('aria-label', val);
     if (reduce) return;
     const wrap = document.createElement('span'); wrap.className = 'odo'; wrap.setAttribute('aria-hidden', 'true');
@@ -187,7 +189,8 @@ function odometers() {
       if (/\d/.test(ch)) {
         const col = document.createElement('span'); col.className = 'odo__col';
         const inner = document.createElement('span');
-        for (let k = 0; k <= 9; k++) { const i = document.createElement('i'); i.textContent = k; inner.appendChild(i); }
+        for (let k = 0; k <= 9; k++) { const i = document.createElement('i'); i.textContent = k; if (lh) i.style.height = lh + 'px'; inner.appendChild(i); }
+        if (lh) col.style.height = lh + 'px';
         col.appendChild(inner); wrap.appendChild(col); cols.push({ col, inner, d: +ch });
       } else {
         const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; wrap.appendChild(s);

@@ -34,6 +34,9 @@ img { display: block; }
 
 /* до старта интро элементы первого экрана спрятаны — чтобы не мигали */
 .js:not(.is-ready) [data-intro] { visibility: hidden; }
+/* и всё ниже первого экрана — до запуска: на телефоне страницу листают, пока она грузится, а текст тогда виден запасным шрифтом,
+   потом перестраивается под свой и прячется под анимации — всё прыгало (Лиза 14.12). Фон блоков остаётся */
+.js:not(.is-ready) :is(.works__stage, .about, .exp, .skills, .foot > *) { visibility: hidden; }
 
 /* ===== Текст уезжает вверх, снизу въезжает копия (наведение) — из концепции ===== */
 .roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
