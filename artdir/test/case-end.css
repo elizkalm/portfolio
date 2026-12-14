@@ -91,10 +91,9 @@ html[data-next="e"] .cn4 { top: calc(136 * var(--u)); }   /* под кнопка
 .cn4 a { position: relative; display: flex; align-items: center; gap: calc(4 * var(--u)); }   /* номер с чёрточкой — в поле 40, на картинки не заходит */
 .cn4 a::before { content: ""; width: calc(4 * var(--u)); height: calc(.8 * var(--u)); background: currentColor; transition: width .4s var(--ease); }
 .cn4 a.is-cur::before { width: calc(10 * var(--u)); }
-.cn4__tip { position: absolute; right: calc(100% + 8 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--dark); color: #fff; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.cn4__tip { position: absolute; right: calc(100% + 8 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(240, 237, 237, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ink); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
 .cn4 a.is-cur .cn4__tip, .cn4 a:hover .cn4__tip { opacity: 1; transform: translate(0, -50%); }
-.cn4:hover a.is-cur:not(:hover) .cn4__tip { opacity: 0; }
-.cn4.is-dark .cn4__tip { background: var(--bg); color: var(--ink); }   /* на тёмном блоке плашка светлая */   /* наводишь на другой номер — плашка одна, у него */
+.cn4:hover a.is-cur:not(:hover) .cn4__tip { opacity: 0; }   /* наводишь на другой номер — плашка одна, у него */
 
 /* ===== Г. Кнопки внизу: две большие кнопки в стиле кнопок сайта — рамка и отдельная плашка со стрелкой ===== */
 .nx-d { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); padding: 0 calc(40 * var(--u)) calc(160 * var(--u)); }
