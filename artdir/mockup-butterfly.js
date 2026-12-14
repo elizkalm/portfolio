@@ -101,7 +101,7 @@ const loadThree = () => (THREE ? Promise.resolve(THREE) : Promise.all([prefetch(
   .then(() => Promise.all([addScript(THREE_SRC), addScript(TEX_SRC)])).then(() => (THREE = window.THREE)));
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const desktop = matchMedia("(min-width: 1024px)");
+const desktop = matchMedia("(min-width: 1100px)");   // с той же ширины, где начинается раскладка компьютера (mockup.css); уже — картинка
 
 // ===== Бабочка: плоская картинка, разрезанная по телу на два крыла, крылья машут вокруг оси тела =====
 // Оси: размах — Y, тело — X (голова к +X), спина — к камере (+Z). Как у оригинала.

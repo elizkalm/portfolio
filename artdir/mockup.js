@@ -11,8 +11,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FLOAT = { y: 20, rot: 3, dur: 1.6, step: .03 };
 const STACK = { lift: 22, shrink: .05, depth: 3, dim1: .3, dimMore: .15, below: 20 };   // стопка картинок в «Работах»
 
-/* единица кадра: по ширине 1440, но не больше, чем позволяет высота окна (первый экран — 798, минимум 600 px) */
-const unit = () => Math.min(root.clientWidth / 1440, Math.max(innerHeight, 600) / 798);
+/* единица кадра: по ширине 1440, но не больше, чем позволяет высота окна (первый экран — 798, минимум 600 px).
+   Уже 1100 — своя раскладка (mockup.css, «Узкие экраны»): телефон ≈ 1 px при ширине 390 (0,9…1,15), планшет — 1,25.
+   Та же формула стоит в mockup.html — до первой отрисовки */
+const compact = matchMedia('(max-width: 1099.98px)'), phone = matchMedia('(max-width: 767.98px)');
+const unit = () => compact.matches ? (phone.matches ? Math.min(Math.max(root.clientWidth / 390, .9), 1.15) : 1.25) : Math.min(root.clientWidth / 1440, Math.max(innerHeight, 600) / 798);
 const setU = () => root.style.setProperty('--u', unit() + 'px');
 setU();
 addEventListener('resize', setU);
@@ -55,7 +58,7 @@ function floatNav() {
   const heroNav = document.querySelector('.nav:not(.nav--float)'), works = document.querySelector('.works'), foot = document.querySelector('.foot-wrap');
   let shown = false;
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => {
-    const u = unit(), y = 23 * u + navFloat.offsetHeight / 2;
+    const u = unit(), y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
     const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && self.direction < 0;   // меню подвала ещё не видно
     if (show !== shown) { shown = show; navFloat.classList.toggle('is-shown', show); }
     const w = works.getBoundingClientRect();
@@ -130,7 +133,9 @@ function works() {
   const dims = shots.map((s) => s.querySelector('.shot__dim'));
   const clamp = gsap.utils.clamp(0, 1);
   // путь картинки = прокрутка на одну работу, px: от низа экрана (+ запас) до рамки; длину сцены задаём по нему
-  const travel = () => { const vh = stage.clientHeight, H = box.clientHeight; return vh - (vh - H) / 2 + STACK.below * unit(); };
+  // на компьютере рамка по центру экрана; на узком — где стоит (внизу или справа), берём замером — рамка сама не двигается, двигаются картинки
+  const travel = () => { const vh = stage.clientHeight, H = box.clientHeight;
+    return (compact.matches ? vh - (box.getBoundingClientRect().top - stage.getBoundingClientRect().top) : vh - (vh - H) / 2) + STACK.below * unit(); };
   const fit = () => sec.style.setProperty('--works-run', (n - 1) * travel() + 'px');
   ScrollTrigger.addEventListener('refreshInit', fit);
   const digits = sec.querySelector('[data-digits]');
@@ -149,14 +154,14 @@ function works() {
   };
 
   const update = () => {
-    const u = unit(), from = travel(), dist = (n - 1) * from;
+    const u = unit(), from = travel(), dist = (n - 1) * from, lift = compact.matches ? 10 : STACK.lift;   // на узком экране список над картинкой — стопка поднимается ниже
     const f = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / dist)) * (n - 1);
     // e[k] — насколько картинка k уже легла на место (0 — за низом экрана, 1 — в рамке); d — сколько слоёв лежит поверх неё
     const e = shots.map((s, k) => (k === 0 ? 1 : clamp(f - k + 1)));   // ровно, без разгона и торможения
     shots.forEach((s, k) => {
       const d = Math.min(e.slice(k + 1).reduce((a, b) => a + b, 0), STACK.depth + 1);
       s.style.zIndex = k;
-      s.style.transform = `translateY(${(1 - e[k]) * from - Math.min(d, STACK.depth) * STACK.lift * u}px) scale(${1 - Math.min(d, STACK.depth) * STACK.shrink})`;
+      s.style.transform = `translateY(${(1 - e[k]) * from - Math.min(d, STACK.depth) * lift * u}px) scale(${1 - Math.min(d, STACK.depth) * STACK.shrink})`;
       s.style.opacity = d > STACK.depth ? STACK.depth + 1 - d : 1;
       dims[k].style.opacity = STACK.dim1 * Math.min(d, 1) + STACK.dimMore * Math.min(Math.max(d - 1, 0), 2);
     });
@@ -236,6 +241,7 @@ function experience() {
       .from(c.querySelectorAll('.card__cap'), { y: FLOAT.y, autoAlpha: 0, duration: 1.2, ease: 'float', stagger: .06 }, .35);
   });
   const update = () => {
+    if (compact.matches) return;   // на узком экране карточки идут списком, без стопки — притенять нечего (слой скрыт стилями)
     const u = unit();
     // c[k] — насколько карточка k уже наехала на своё место (0…1); глубина карточки — сумма наехавших поверх неё
     const c = cards.map((card, k) => k === 0 ? 0 : Math.min(1, Math.max(0, 1 - (card.getBoundingClientRect().top - (40 + k * 96) * u) / (448 * u))));
