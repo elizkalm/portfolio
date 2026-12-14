@@ -65,6 +65,7 @@ img { display: block; }
 @media (hover: hover) { .hero__photo.has-wink:hover img { opacity: 0; } .hero__photo.has-wink:hover .hero__wink { opacity: 1; } }
 
 .hero__title { position: static; font: inherit; }
+.hero__btns { display: none; }
 .hero__word { position: absolute; display: block; white-space: nowrap; font-size: calc(60 * var(--u)); line-height: calc(54 * var(--u)); letter-spacing: -0.02em; font-weight: 500; }
 .hero__word--art { left: calc(329 * var(--u)); top: calc(278.2 * var(--u)); }
 .hero__word--and { left: calc(439 * var(--u)); top: calc(332.2 * var(--u)); color: rgba(21, 22, 27, .4); }
@@ -285,29 +286,34 @@ img { display: block; }
   /* высота — полное окно: новый Safari рисует страницу и под своей панелью, и при окне «без панели» под первым экраном
      была видна полоса тёмных «Работ» (Лиза 14.12). Низ текста — над панелью: поле снизу больше на разницу окон */
   @supports (height: 100lvh) { .hero { min-height: 100lvh; padding-bottom: calc(88 * var(--u) + 100lvh - 100svh); } }
-  .hero__stage { position: relative; left: auto; top: auto; flex: none; align-self: center; width: calc(390 * var(--u)); height: calc(300 * var(--u)); margin-top: calc(40 * var(--u)); }
-  .hero__photo { left: calc(95 * var(--u)); top: 0; width: calc(200 * var(--u)); height: calc(225.4 * var(--u)); }
-  .hero__photo img { left: calc(-63.2 * var(--u)); top: calc(6 * var(--u)); width: calc(326.4 * var(--u)); height: calc(243.8 * var(--u)); }
+  .hero__stage { position: relative; left: auto; top: auto; flex: none; align-self: center; width: calc(390 * var(--u)); height: calc(321 * var(--u)); margin-top: calc(40 * var(--u)); }
+  /* первый экран по макету Лизы 318:2 (14.12); координаты — от верха сцены, она на 40 ниже верха экрана. Фото поверх слов, как в макете (у картинки прозрачный фон) */
+  .hero__photo { z-index: 1; left: calc(52.57 * var(--u)); top: 0; width: calc(284.861 * var(--u)); height: calc(321 * var(--u)); }
+  .hero__photo img { left: calc(-89.992 * var(--u)); top: calc(8.504 * var(--u)); width: calc(464.936 * var(--u)); height: calc(347.152 * var(--u)); }
   .hero__word { font-size: calc(40 * var(--u)); line-height: calc(36 * var(--u)); }
-  .hero__word--art { left: calc(20 * var(--u)); top: calc(110.6 * var(--u)); }
-  .hero__word--and { left: calc(36 * var(--u)); top: calc(146.6 * var(--u)); }
-  .hero__word--digital { left: auto; right: calc(20 * var(--u)); top: calc(103.9 * var(--u)); }
-  .hero__word--designer { left: auto; right: calc(20 * var(--u)); top: calc(139.9 * var(--u)); width: auto; text-align: right; }
-  .sticker { width: calc(89.77 * var(--u)); height: calc(62.45 * var(--u)); }
-  .sticker img { top: calc(-73.29 * var(--u)); width: calc(89.77 * var(--u)); height: calc(135.74 * var(--u)); }
-  .hero__sticker { left: calc(288 * var(--u)); top: calc(252 * var(--u)); }
-  .hero__in { left: calc(101 * var(--u)); top: calc(229 * var(--u)); }
-  .hero__hh { left: auto; right: calc(107 * var(--u)); top: calc(229 * var(--u)); }
-  .hero__tg { left: 0; right: 0; top: calc(256 * var(--u)); width: max-content; margin-left: auto; margin-right: auto; }
+  /* «art» и «director» — две строки, «art» с отступом; строки ближе обычного (31), поэтому блок ниже на 2.5 — первая строка стоит, где в макете */
+  .hero__word--art { left: calc(20 * var(--u)); top: calc(56.5 * var(--u)); line-height: calc(31 * var(--u)); }
+  .hero__w1, .hero__w2 { display: block; }
+  .hero__w1 { margin-left: calc(57 * var(--u)); }
+  .hero__word--and { left: calc(44 * var(--u)); top: calc(151 * var(--u)); }
+  .hero__word--digital { left: calc(271 * var(--u)); top: calc(151 * var(--u)); }   /* в макете слои выровнены влево — ставим по левому краю, как там */
+  .hero__word--designer { left: calc(220 * var(--u)); top: calc(182 * var(--u)); width: auto; text-align: left; }
+  .sticker { width: calc(58.404 * var(--u)); height: calc(40.629 * var(--u)); }   /* 0.4337 от компьютерной */
+  .sticker img { top: calc(-47.683 * var(--u)); width: calc(58.404 * var(--u)); height: calc(88.311 * var(--u)); }
+  .hero__sticker { left: calc(324 * var(--u)); top: calc(329.58 * var(--u)); }
+  /* кнопки — строкой под ролью: Telegram, hh.ru, LinkedIn; у hh и LinkedIn без стрелки */
+  .hero__btns { display: flex; gap: calc(6 * var(--u)); margin-top: calc(15 * var(--u)); }
+  .hero__btns .hero__in .btn__arrow, .hero__btns .hero__hh .btn__arrow { display: none; }
   /* у кнопок поле касания выше самой плашки (плашка 26,6 — пальцу мало), видимый размер прежний */
   .btn { padding: calc(8 * var(--u)) 0; margin-top: calc(-8 * var(--u)); }
+  .hero__btns .btn { margin-bottom: calc(-8 * var(--u)); }   /* в строке поле касания не раздвигает соседей */
   .logo { transform: scale(.7); transform-origin: 0 0; }
-  .nav { right: calc(16 * var(--u)); top: calc(12 * var(--u)); flex-direction: column; align-items: flex-end; gap: 0; }
+  .nav { right: calc(16 * var(--u)); top: calc(15 * var(--u)); flex-direction: column; align-items: flex-end; gap: 0; }
   .nav a, .nav a:nth-child(n) { width: auto; padding: calc(4 * var(--u)) 0; text-align: right; }
   .hero__name, .hero__role, .hero__about { position: static; width: auto; }
-  .hero__name { margin-top: auto; padding-top: calc(36 * var(--u)); font-size: calc(28 * var(--u)); line-height: calc(30 * var(--u)); }
-  .hero__role { margin-top: calc(8 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
-  .hero__about { max-width: calc(520 * var(--u)); margin-top: calc(20 * var(--u)); font-size: calc(17 * var(--u)); line-height: calc(22 * var(--u)); text-align: left; }
+  .hero__name { margin-top: calc(14 * var(--u)); font-size: calc(28 * var(--u)); line-height: calc(30 * var(--u)); }
+  .hero__role { max-width: calc(268 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
+  .hero__about { max-width: calc(343 * var(--u)); margin-top: calc(24 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(22 * var(--u)); text-align: left; }
 
   /* меню при прокрутке — строкой во всю ширину */
   .nav.nav--float { left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: calc(8 * var(--u)); flex-direction: row; justify-content: space-between; padding: calc(4 * var(--u)) calc(12 * var(--u)); }
