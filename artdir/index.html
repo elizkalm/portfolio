@@ -19,7 +19,7 @@
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
 <script>window.__pre = {}; if (matchMedia('(min-width: 1100px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
-<link rel="stylesheet" href="mockup.css?v=26">
+<link rel="stylesheet" href="mockup.css?v=27">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
 <!-- уже 1100 — своя раскладка, единица другая (та же формула в mockup.js) -->
@@ -161,7 +161,6 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
       <h3 class="card__name">ELKAM</h3>
       <p class="card__role">Основатель, арт-директор, дизайнер</p>
       <p class="card__years">дек 2025 — сейчас</p>
-      <span class="card__dot" aria-label="работаю сейчас"></span>
       <p class="card__about">Визуал цифровых продуктов — от концепции до живого прототипа. Клиент согласует работающий интерфейс, а не картинку</p>
       <ul class="card__chips"><li>Дизайн полного цикла</li><li>Арт-дирекшн</li><li>Живые прототипы в коде</li><li>UX-исследования и тесты</li><li>AI-графика</li></ul>
       <div class="card__res card__res--1"><span class="card__num" data-odo>+23%</span><span class="card__cap">доля онлайн-записей — сеть салонов Ориона</span></div>
