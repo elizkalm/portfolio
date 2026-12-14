@@ -80,7 +80,7 @@ img { display: block; }
 .sticker img { position: absolute; left: 0; top: calc(-109.934 * var(--u)); width: calc(134.652 * var(--u)); height: calc(203.604 * var(--u)); }
 .hero__sticker { left: calc(1131 * var(--u)); top: calc(234.611 * var(--u)); }
 /* объёмная бабочка (mockup-butterfly.js, Лиза 09.12): маленький холст едет за ней поверх страницы,
-   под кнопкой «Резюме» (20) и меню при прокрутке (30); мышь не ловит. Картинка выше — запасная: телефон, «меньше движения» */
+   под кнопкой «Резюме» (20) и меню при прокрутке (30); мышь не ловит. Картинка выше — запасная: планшет, «меньше движения» или нет WebGL */
 .bfly { position: fixed; left: 0; top: 0; z-index: 15; pointer-events: none; will-change: transform; }
 
 .hero__in { left: calc(530.7 * var(--u)); top: calc(512 * var(--u)); }
@@ -247,9 +247,11 @@ img { display: block; }
 .foot__nav a:nth-child(1) { width: calc(62 * var(--u)); } .foot__nav a:nth-child(2) { width: calc(67 * var(--u)); } .foot__nav a:nth-child(3) { width: calc(47 * var(--u)); } .foot__nav a:nth-child(4) { width: calc(64 * var(--u)); }
 .foot__top { right: calc(40 * var(--u)); top: calc(38 * var(--u)); width: calc(69 * var(--u)); }
 @media (hover: hover) { .foot__nav a:hover, .foot__top:hover { color: #fff; } }
-/* крупные ссылки: горит одна — Telegram, а при наведении та, что под курсором; остальные 20 % */
+/* крупные ссылки: горит одна — первая, а при наведении та, что под курсором; остальные 20 %.
+   Лиза 14.12: контакты скрыты, на их месте пункты меню (первый — «Работы»); мелкое меню сверху скрыто, чтобы не дублировать */
 .contacts { left: calc(40 * var(--u)); top: calc(100% - 355 * var(--u)); padding: 0; list-style: none; }
 .contacts li { display: flex; }
+.contacts li[hidden], .foot__nav[hidden] { display: none; }
 .contact { display: inline-flex; align-items: flex-start; color: rgba(255, 255, 255, .2); transition: color .5s var(--ease); }
 .contacts li:first-child .contact, .contact:hover, .contact:focus-visible { color: #fff; }
 .contacts:has(.contact:hover) li:first-child .contact:not(:hover) { color: rgba(255, 255, 255, .2); }

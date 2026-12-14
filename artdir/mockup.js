@@ -149,24 +149,20 @@ function works() {
   const big = [...sec.querySelectorAll('.wnm')];
   const cDescs = [...sec.querySelectorAll('.wds')];
   const cWords = cDescs.map((d) => SplitText.create(d, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false }).words);
-  gsap.set(big, { yPercent: (k) => (k ? 100 : 0) });
-  // старое название уходит, новое выезжает с той стороны, куда листают; если листают быстро — догоняет с того места, где было
-  const roll = (i, prev) => {
-    const dir = i > prev ? 1 : -1, dur = reduce ? 0 : .8;
-    big.forEach((el, k) => {
-      const y = gsap.getProperty(el, 'yPercent');
-      if (k === i) gsap.fromTo(el, { yPercent: Math.abs(y) < 100 ? y : dir * 100 }, { yPercent: 0, duration: dur, ease: 'osmo', overwrite: true });
-      else if (Math.abs(y) < 100) gsap.to(el, { yPercent: -dir * 100, duration: dur, ease: 'osmo', overwrite: true });
-    });
-  };
+  // названия — одна лента-барабан, как номер: позиция pos плавно едет к активной работе, каждое название стоит на (k − pos)·100 %.
+  // Соседние названия всегда встык, наложиться не могут — ни при быстрой прокрутке, ни при прыжке из меню (Лиза 14.12:
+  // раньше каждое название ехало своей анимацией, и прерванные догоняли друг друга внахлёст). Прыжок через несколько — пролистывает ленту
+  const strip = { pos: 0 };
+  const lay = () => big.forEach((el, k) => gsap.set(el, { yPercent: Math.max(-100, Math.min(100, (k - strip.pos) * 100)) }));
+  lay();
+  const roll = (i) => gsap.to(strip, { pos: i, duration: reduce ? 0 : .8, ease: 'osmo', overwrite: true, onUpdate: lay });
 
   const setActive = (i) => {
     if (i === active) return;
-    const prev = active;
     active = i;
     toc.forEach((a, k) => a.classList.toggle('is-on', k === i));
     cDescs.forEach((d, k) => d.classList.toggle('is-on', k === i));
-    roll(i, prev);
+    roll(i);
     items.forEach((it, k) => it.classList.toggle('is-active', k === i));
     count.setAttribute('aria-label', `Работа ${i + 1} из ${n}`);
     gsap.to(digits, { y: -i * 25 * unit(), duration: reduce ? 0 : .5, ease: 'power2.out', overwrite: true });
@@ -428,7 +424,7 @@ document.querySelectorAll('a[href^="https://disk.yandex.ru/"]').forEach((a) => {
 
 // интро ждёт шрифты, потом бабочку: её запуск — кадр 100–130 мс, он не должен попасть на движение интро (Лиза 11.12).
 // Сначала до 0,4 с ждём, пока скачаются её файлы (bf-fetched из mockup-butterfly.js), скачались — до 1 с ждём запуска (bf-ready).
-// Не успела — интро идёт без неё, а бабочка проявляется после интро. Бабочки не будет (телефон, «уменьшить движение») — bf-ready сразу
+// Не успела — интро идёт без неё, а бабочка проявляется после интро. Бабочки не будет («уменьшить движение», нет WebGL) — bf-ready сразу
 const bfReady = new Promise((r) => { if (window.__bfReady) r(); else addEventListener('bf-ready', r, { once: true }); });
 const bfFetched = new Promise((r) => { if (window.__bfFetched || window.__bfReady) r(); else { addEventListener('bf-fetched', r, { once: true }); addEventListener('bf-ready', r, { once: true }); } });
 const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => setTimeout(() => r(false), ms))]);
