@@ -16,12 +16,12 @@
 <script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
 <link rel="stylesheet" href="../mockup.css?v=35">
 <link rel="stylesheet" href="../case.css?v=4">
-<link rel="stylesheet" href="case-end.css?v=2">
+<link rel="stylesheet" href="case-end.css?v=4">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
-<script>(function (d) { var q = new URLSearchParams(location.search), n = q.get('next'), v = q.get('nav'); d.dataset.next = /^[abc]$/.test(n) ? n : 'a'; d.dataset.nav = /^[1-4]$/.test(v) ? v : '1'; })(document.documentElement);</script>
-<nav class="vsw2" aria-label="Варианты"><p>Следующий кейс: <a data-k="next" data-v="a">А · кадр</a><a data-k="next" data-v="b">Б · список</a><a data-k="next" data-v="c">В · соседи</a></p><p>Навигация: <a data-k="nav" data-v="1">1 · слева</a><a data-k="nav" data-v="2">2 · снизу</a><a data-k="nav" data-v="3">3 · сверху</a><a data-k="nav" data-v="4">4 · номера</a></p></nav>
+<script>(function (d) { var q = new URLSearchParams(location.search), n = q.get('next'), v = q.get('nav'); d.dataset.next = /^[a-e]$/.test(n) ? n : 'd'; d.dataset.nav = /^[1-4]$/.test(v) ? v : '4'; })(document.documentElement);</script>
+<nav class="vsw2" aria-label="Варианты"><p>Следующий кейс: <a data-k="next" data-v="a">А · кадр</a><a data-k="next" data-v="b">Б · список</a><a data-k="next" data-v="c">В · соседи</a><a data-k="next" data-v="d">Г · кнопки внизу</a><a data-k="next" data-v="e">Д · кнопки в углу</a></p><p>Навигация: <a data-k="nav" data-v="1">1 · слева</a><a data-k="nav" data-v="2">2 · снизу</a><a data-k="nav" data-v="3">3 · сверху</a><a data-k="nav" data-v="4">4 · номера</a></p></nav>
 <script>document.querySelectorAll('.vsw2 a').forEach(function (a) { var d = document.documentElement.dataset, q = { next: d.next, nav: d.nav }; q[a.dataset.k] = a.dataset.v; a.href = '?next=' + q.next + '&nav=' + q.nav; a.classList.toggle('is-on', d[a.dataset.k] === a.dataset.v); });</script>
 <!-- Тест для Лизы (14.12): варианты «Следующего кейса» (?next=a|b|c) и навигации по кейсу (?nav=1…4). Остальное — страница кейса BRAX как есть -->
 
@@ -172,6 +172,18 @@
       <figure class="nx-c__pic" data-reveal data-grow><div class="nx-zoom"><img src="../assets/mockup/work-moby.webp" alt="MOBY Robotics"></div></figure>
     </a>
   </section>
+  <!-- Г. Кнопки внизу -->
+  <section class="nx nx-d" data-next="d" aria-label="Соседние кейсы">
+    <a class="nx-d__btn nx-d__btn--prev" href="../#works"><span class="nx-d__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="nx-d__label"><span class="nx-d__k">Предыдущий кейс · 06 / 06</span><span class="nx-d__name">Web3 projects</span></span></a>
+    <a class="nx-d__btn nx-d__btn--next" href="../#works"><span class="nx-d__label"><span class="nx-d__k">Следующий кейс · 02 / 06</span><span class="nx-d__name">MOBY Robotics</span></span><span class="nx-d__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span></a>
+  </section>
+  <!-- Д. Кнопки в углу (сам блок пустой — отмечает конец кейса; кнопки прибиты к окну) -->
+  <div class="nx nx-e" data-next="e">
+    <nav class="nx-e__bar" aria-label="Соседние кейсы">
+      <a class="nx-e__b nx-e__b--prev" href="../#works" aria-label="Предыдущий кейс — Web3 projects"><span class="nx-e__in"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="nx-e__tip">← Предыдущий: Web3 projects</span></a>
+      <a class="nx-e__b nx-e__b--next" href="../#works" aria-label="Следующий кейс — MOBY Robotics"><span class="nx-e__in"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="nx-e__tip">Следующий: MOBY Robotics →</span></a>
+    </nav>
+  </div>
   <script>document.querySelectorAll('.nx[data-next]').forEach(function (el) { if (el.dataset.next !== document.documentElement.dataset.next) el.remove(); });</script>
 </main>
 
@@ -202,7 +214,7 @@
 <!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
      (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
 <script src="../case.js?v=4"></script>
-<script src="case-end.js?v=2"></script>
+<script src="case-end.js?v=3"></script>
 <script src="../mockup.js?v=43"></script>
 </body>
 </html>

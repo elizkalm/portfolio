@@ -84,10 +84,61 @@
 .cn3 .cn3__back { color: var(--ink); padding-right: calc(14 * var(--u)); border-right: calc(.8 * var(--u)) solid rgba(21, 22, 27, .2); }
 .cn3.is-dark .cn3__back { color: #fff; border-color: rgba(255, 255, 255, .25); }
 
-/* 4. Номера на полях: столбик номеров в правом поле страницы; наведение — название раздела в плашке слева от номера */
-.cn4 { right: calc(8 * var(--u)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u)); }
-.cn4 a { position: relative; display: flex; align-items: center; gap: calc(4 * var(--u)); }   /* номер с чёрточкой помещается в поле 40 — на картинки не заходит */
+/* 4. Номера в правом поле, в верхнем углу под меню сайта (Лиза 14.12: «незаметный», «в верхний правый угол под меню»).
+   У текущего раздела всегда видна плашка с названием; у остальных — при наведении */
+.cn4 { right: calc(8 * var(--u)); top: calc(84 * var(--u)); display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u)); }
+html[data-next="e"] .cn4 { top: calc(136 * var(--u)); }   /* под кнопками ← → варианта Д */
+.cn4 a { position: relative; display: flex; align-items: center; gap: calc(4 * var(--u)); }   /* номер с чёрточкой — в поле 40, на картинки не заходит */
 .cn4 a::before { content: ""; width: calc(4 * var(--u)); height: calc(.8 * var(--u)); background: currentColor; transition: width .4s var(--ease); }
 .cn4 a.is-cur::before { width: calc(10 * var(--u)); }
-.cn4__tip { position: absolute; right: calc(100% + 8 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(240, 237, 237, .92); color: var(--ink); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
-.cn4 a:hover .cn4__tip { opacity: 1; transform: translate(0, -50%); }
+.cn4__tip { position: absolute; right: calc(100% + 8 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--dark); color: #fff; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.cn4 a.is-cur .cn4__tip, .cn4 a:hover .cn4__tip { opacity: 1; transform: translate(0, -50%); }
+.cn4:hover a.is-cur:not(:hover) .cn4__tip { opacity: 0; }
+.cn4.is-dark .cn4__tip { background: var(--bg); color: var(--ink); }   /* на тёмном блоке плашка светлая */   /* наводишь на другой номер — плашка одна, у него */
+
+/* ===== Г. Кнопки внизу: две большие кнопки в стиле кнопок сайта — рамка и отдельная плашка со стрелкой ===== */
+.nx-d { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); padding: 0 calc(40 * var(--u)) calc(160 * var(--u)); }
+.nx-d__btn { display: flex; height: calc(160 * var(--u)); }
+.nx-d__label, .nx-d__arrow { display: flex; border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(7 * var(--u)); transition: background-color .4s var(--ease), transform .25s var(--ease); }
+.nx-d__label { flex: 1; flex-direction: column; justify-content: space-between; padding: calc(20 * var(--u)) calc(24 * var(--u)); }
+.nx-d__k { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.nx-d__name { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; }
+.nx-d__btn--prev .nx-d__name { color: rgba(21, 22, 27, .4); }
+.nx-d__arrow { position: relative; flex: 0 0 calc(160 * var(--u)); align-items: center; justify-content: center; overflow: hidden; }
+.nx-d__btn--next .nx-d__arrow { margin-left: calc(-.8 * var(--u)); }
+.nx-d__btn--prev .nx-d__arrow { margin-right: calc(-.8 * var(--u)); }
+.nx-d__arrow img { width: calc(42.6 * var(--u)); height: calc(31.6 * var(--u)); transition: transform .55s var(--ease); }
+.nx-d__arrow img + img { position: absolute; left: calc(50% - 21.3 * var(--u)); top: calc(50% - 15.8 * var(--u)); }
+.nx-d__btn--next .nx-d__arrow img + img { transform: translateX(calc(-110 * var(--u))); }
+.nx-d__btn--prev .nx-d__arrow img { transform: scaleX(-1); }
+.nx-d__btn--prev .nx-d__arrow img + img { transform: translateX(calc(110 * var(--u))) scaleX(-1); }
+@media (hover: hover) {
+  .nx-d__btn:hover .nx-d__label, .nx-d__btn:hover .nx-d__arrow { background: var(--yellow); }
+  .nx-d__btn:hover .nx-d__name { color: var(--ink); }
+  .nx-d__btn--next:hover .nx-d__arrow img:first-child { transform: translateX(calc(110 * var(--u))); }
+  .nx-d__btn--next:hover .nx-d__arrow img + img { transform: none; transition-delay: .06s; }
+  .nx-d__btn--prev:hover .nx-d__arrow img:first-child { transform: translateX(calc(-110 * var(--u))) scaleX(-1); }
+  .nx-d__btn--prev:hover .nx-d__arrow img + img { transform: scaleX(-1); transition-delay: .06s; }
+}
+.nx-d__btn:active .nx-d__label, .nx-d__btn:active .nx-d__arrow { transform: scale(.98); }
+
+/* ===== Д. Кнопки в углу: ← → под меню сайта, всегда под рукой; наведение — название кейса в плашке слева ===== */
+.nx-e { height: 0; margin-top: calc(160 * var(--u)); }
+.nx-e__bar { position: fixed; z-index: 25; right: calc(28 * var(--u)); top: calc(84 * var(--u)); display: flex; gap: calc(6 * var(--u)); padding: calc(6 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(240, 237, 237, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s; }
+.nx-e__bar.is-on { opacity: 1; visibility: visible; }
+.nx-e__b { position: relative; display: block; width: calc(34 * var(--u)); height: calc(28 * var(--u)); border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(7 * var(--u)); transition: background-color .3s var(--ease); }
+.nx-e__in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.nx-e__in img { width: calc(14.2 * var(--u)); height: calc(10.53 * var(--u)); transition: transform .55s var(--ease); }
+.nx-e__in img + img { position: absolute; left: calc(50% - 7.1 * var(--u)); top: calc(50% - 5.265 * var(--u)); transform: translateX(calc(-30 * var(--u))); }
+.nx-e__b--prev .nx-e__in img { transform: scaleX(-1); }
+.nx-e__b--prev .nx-e__in img + img { transform: translateX(calc(30 * var(--u))) scaleX(-1); }
+.nx-e__tip { position: absolute; right: calc(100% + 14 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--dark); color: #fff; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.nx-e__b--next .nx-e__tip { right: calc(100% + 54 * var(--u)); }
+@media (hover: hover) {
+  .nx-e__b:hover { background: var(--yellow); }
+  .nx-e__b:hover .nx-e__tip { opacity: 1; transform: translate(0, -50%); }
+  .nx-e__b--next:hover .nx-e__in img:first-child { transform: translateX(calc(30 * var(--u))); }
+  .nx-e__b--next:hover .nx-e__in img + img { transform: none; transition-delay: .06s; }
+  .nx-e__b--prev:hover .nx-e__in img:first-child { transform: translateX(calc(-30 * var(--u))) scaleX(-1); }
+  .nx-e__b--prev:hover .nx-e__in img + img { transform: scaleX(-1); transition-delay: .06s; }
+}

@@ -46,6 +46,13 @@ function caseNext() {
     box.querySelectorAll('.nx-b__item.is-next a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); growOpen(box.querySelector('.nx-b__frame'), pics[1], a.href); }));
     return;
   }
+  if (box.classList.contains('nx-d')) return;   // Г — обычные ссылки
+  if (box.classList.contains('nx-e')) {          // Д — кнопки в углу: видны после первого экрана, прячутся, когда открывается подвал
+    const bar = box.querySelector('.nx-e__bar'), head = document.querySelector('.ch');
+    const upd = () => bar.classList.toggle('is-on', head.getBoundingClientRect().bottom < innerHeight * .3 && box.getBoundingClientRect().top > innerHeight * .5);
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: upd, onRefresh: upd }); upd();
+    return;
+  }
   const pic = box.querySelector('[data-grow]');
   const go = box.matches('a') ? box : box.querySelector('.nx-c__card--next');
   go.addEventListener('click', (e) => { e.preventDefault(); growOpen(pic, pic.querySelector('img'), go.href); });
