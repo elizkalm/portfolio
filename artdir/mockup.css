@@ -259,8 +259,10 @@ img { display: block; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* подпись: 6 от слова + 1.2 — Figma не срезает трекинг после последней буквы, CSS срезает */
 .contact__sup { margin: calc(9 * var(--u)) 0 0 calc(7.2 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); color: rgba(255, 255, 255, .45); white-space: nowrap; }
-.foot__text { left: calc(100% - 560 * var(--u)); top: calc(100% - 344 * var(--u)); width: calc(520 * var(--u)); font-weight: 400; font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); color: rgba(255, 255, 255, .45); }
-.foot__status { left: calc(100% - 560 * var(--u)); top: calc(100% - 195 * var(--u)); display: flex; gap: calc(8 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+/* текст в подвале чуть крупнее макета: 22/27.5 вместо 20/25 (Лиза 14.12: «сказали, чутка побольше»), остаётся в 5 строк;
+   верх по-прежнему по крупным контактам, статус ниже на 12.5 — зазор под текстом прежний, 24 */
+.foot__text { left: calc(100% - 560 * var(--u)); top: calc(100% - 344 * var(--u)); width: calc(520 * var(--u)); font-weight: 400; font-size: calc(22 * var(--u)); line-height: calc(27.5 * var(--u)); color: rgba(255, 255, 255, .45); }
+.foot__status { left: calc(100% - 560 * var(--u)); top: calc(100% - 182.5 * var(--u)); display: flex; gap: calc(8 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
 .foot__dot { position: relative; flex: none; width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin-top: calc(4 * var(--u)); border-radius: 50%; background: var(--red); }
 /* у статуса в подвале кружок не пульсирует (Лиза 07.12) */
 .foot a:focus-visible { outline: calc(1.5 * var(--u)) solid #fff; outline-offset: calc(2 * var(--u)); }
