@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Избранные работы — варианты для телефона</title>
+<link rel="icon" href="../assets/mockup/favicon.svg" type="image/svg+xml">
+<!-- единица как на сайте (телефон): ширина / 390, но не меньше .9 и не больше 1.15; на компьютере страница — колонка шириной телефона -->
+<script>(function (d) { var w = Math.min(d.clientWidth, 430); d.style.setProperty("--u", Math.min(Math.max(w / 390, .9), 1.15) + "px"); d.classList.add("js"); })(document.documentElement);</script>
+<link rel="preload" href="../assets/concept/OverusedGrotesk-Medium.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="../assets/concept/OverusedGrotesk-Roman.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="test.css?v=1">
+</head>
+<body>
+<!-- Тест для Лизы (14.12): четыре мобильных варианта блока «Избранные работы». Вариант — в адресе: ?v=1 … ?v=4. Основной сайт не трогает -->
+<header class="vhead">
+  <nav class="vhead__nav" aria-label="Варианты"><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a><a href="?v=4">4</a></nav>
+  <h1 class="vhead__title" data-title></h1>
+  <p class="vhead__text" data-text></p>
+  <p class="vhead__hint">Листай вниз ↓</p>
+</header>
+
+<section class="works" data-works>
+  <div class="works__stage">
+    <h2 class="works__label">Избранные работы</h2>
+    <p class="works__count" data-count><span class="works__zero">0</span><span class="works__cur"><span class="works__digits" data-digits><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></span></span><span class="works__all"> / 06</span></p>
+    <div class="col">
+      <div class="head" data-head></div>
+      <div class="descs" data-descs></div>
+      <div class="works__frame"><div class="works__box" data-gallery></div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="vend">
+  <p class="vend__t" data-end></p>
+  <p class="vend__links"><a class="vend__next" data-next></a><a href="#" class="vend__top">Наверх ↑</a></p>
+</footer>
+
+<a class="cta" href="https://disk.yandex.ru/i/ZXY9bWQLJoEFKQ" target="_blank" rel="noopener">Резюме</a>
+
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/SplitText.min.js"></script>
+<script src="../vendor/CustomEase.min.js"></script>
+<script src="test.js?v=1"></script>
+</body>
+</html>

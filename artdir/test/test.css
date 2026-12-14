@@ -1,0 +1,89 @@
+/* Тест (Лиза 14.12): «Избранные работы» на телефоне — 4 варианта. Цвета, кегли подписей и стопка картинок — как на сайте (mockup.css, «Узкие экраны») */
+@font-face { font-family: "Overused Grotesk"; src: url("../assets/concept/OverusedGrotesk-Roman.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Overused Grotesk"; src: url("../assets/concept/OverusedGrotesk-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+:root { --bg: #f0eded; --ink: #15161b; --text: #4e4f54; --grey: #6a6b6f; --dark: #15161b; --plate: #2a2b30; --yellow: #f7ff9e; --ease: cubic-bezier(.23, 1, .32, 1); }
+* { box-sizing: border-box; }
+html { background: #c9c6c6; }
+body { position: relative; max-width: 430px; margin: 0 auto; background: var(--bg); color: var(--ink); font: 500 calc(16 * var(--u)) / 1.3 "Overused Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+p, h1, h2, figure { margin: 0; padding: 0; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+.sw-mask { padding: .12em .06em .3em; margin: -.12em -.06em -.3em; vertical-align: top; }
+.js:not(.is-ready) .works__stage { visibility: hidden; }
+
+/* шапка варианта */
+.vhead { padding: calc(40 * var(--u)) calc(20 * var(--u)) calc(48 * var(--u)); }
+.vhead__nav { display: flex; gap: calc(8 * var(--u)); }
+.vhead__nav a { display: flex; align-items: center; justify-content: center; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(10 * var(--u)); font-size: calc(18 * var(--u)); }
+.vhead__nav a.is-on { background: var(--ink); color: #fff; }
+.vhead__title { margin-top: calc(32 * var(--u)); font-size: calc(40 * var(--u)); line-height: calc(38 * var(--u)); letter-spacing: -0.02em; font-weight: 500; }
+.vhead__text { margin-top: calc(14 * var(--u)); font-weight: 400; font-size: calc(17 * var(--u)); line-height: calc(22 * var(--u)); color: var(--text); }
+.vhead__hint { margin-top: calc(20 * var(--u)); font-size: calc(14 * var(--u)); color: var(--grey); }
+
+/* блок — как на сайте: сцена закреплена на экран, картинки въезжают снизу и ложатся стопкой */
+.works { position: relative; height: calc(100vh + var(--run, 1500px) + 200 * var(--u)); height: calc(100svh + var(--run, 1500px) + 200 * var(--u)); background: var(--dark); color: #fff; }
+.works__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.works__label { position: absolute; left: calc(20 * var(--u)); top: calc(40 * var(--u)); font-weight: 500; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.works__count { position: absolute; right: calc(20 * var(--u)); top: calc(36 * var(--u)); display: flex; font-size: calc(25 * var(--u)); line-height: calc(25 * var(--u)); letter-spacing: calc(-.5 * var(--u)); white-space: pre; }
+.works__cur { width: calc(13.7 * var(--u)); height: calc(25 * var(--u)); margin-left: calc(2 * var(--u)); overflow: hidden; }
+.works__digits { display: block; }
+.works__digits span { display: block; height: calc(25 * var(--u)); }
+.works__all { color: rgba(255, 255, 255, .45); }
+
+/* колонка: [строка проекта] + описание + картинка; группа стоит по центру между подписью сверху и кнопкой «Резюме» снизу.
+   Высоты всех частей заданы заранее — при смене проекта ничего не сдвигается */
+.col { position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(84 * var(--u)); bottom: calc(76 * var(--u)); display: flex; flex-direction: column; justify-content: center; }
+.head { position: relative; flex: none; }
+.descs { position: relative; flex: none; height: calc(40 * var(--u)); margin-top: calc(10 * var(--u)); }
+.desc { position: absolute; left: 0; right: 0; top: 0; font-weight: 400; font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); color: rgba(255, 255, 255, .6); visibility: hidden; }
+.desc b { font-weight: 500; color: rgba(255, 255, 255, .9); }
+.desc.is-on { visibility: visible; }
+/* картинка 520 : 420, как на сайте; на низком экране уменьшается, чтобы группа влезла. Отступ над ней 46 = 16 + 30: стопка поднимает края прошлых картинок на 3 × 10 и не должна задевать описание */
+.works__frame { position: relative; flex: none; margin-top: calc(46 * var(--u)); width: min(100%, (100vh - 160 * var(--u) - var(--rest)) * 520 / 420); width: min(100%, (100svh - 160 * var(--u) - var(--rest)) * 520 / 420); }
+.works__box { position: relative; width: 100%; aspect-ratio: 520 / 420; }
+.shot { position: absolute; left: 0; right: 0; top: 0; height: 100%; margin: 0; transform-origin: 50% 0; will-change: transform; }
+.shot__img { position: absolute; inset: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--plate); }
+.shot__img img { width: 100%; height: 100%; object-fit: cover; }
+.shot__dim { position: absolute; inset: 0; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--dark); opacity: 0; pointer-events: none; }
+
+/* название проекта — общие куски */
+.nm { display: flex; align-items: flex-start; white-space: nowrap; font-size: calc(40 * var(--u)); line-height: calc(42 * var(--u)); letter-spacing: -0.02em; }
+.yr { margin: calc(5 * var(--u)) 0 0 calc(6 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(11 * var(--u)); letter-spacing: 0; color: rgba(255, 255, 255, .45); }
+
+/* 1 — одна строка: видно только текущий проект, название сменяется «барабаном» */
+.v1 { --rest: calc(42 * var(--u) + 96 * var(--u)); }
+.one { position: relative; height: calc(42 * var(--u)); overflow: hidden; }
+.one .nm { position: absolute; left: 0; top: 0; }
+
+/* 2 — барабан: текущее крупно в середине, соседние сверху и снизу мелко и бледно; крутится вместе с прокруткой */
+.v2 { --rest: calc(132 * var(--u) + 96 * var(--u)); }
+.wheel { position: relative; height: calc(132 * var(--u)); overflow: hidden; }
+.wheel .nm { position: absolute; left: 0; top: calc(45 * var(--u)); transform-origin: 0 50%; will-change: transform, opacity; }
+
+/* 3 — подпись на карточке: название и описание приезжают снизу вместе со своей картинкой и закрываются следующей */
+.v3 { --rest: calc(146 * var(--u)); }   /* подпись 116 + 30 над карточкой под края стопки */
+.v3 .descs { display: none; }
+.v3 .works__frame { margin-top: calc(30 * var(--u)); }
+.v3 .works__box { aspect-ratio: auto; height: auto; }
+.v3 .works__box::before { content: ""; display: block; aspect-ratio: 520 / 420; }   /* место под картинку */
+.v3 .works__box::after { content: ""; display: block; height: calc(116 * var(--u)); }   /* место под подпись */
+.v3 .shot__img { bottom: calc(116 * var(--u)); }
+.cap { position: absolute; left: 0; right: 0; bottom: 0; height: calc(116 * var(--u)); padding-top: calc(16 * var(--u)); background: var(--dark); }
+.cap .desc { position: static; visibility: visible; margin-top: calc(8 * var(--u)); }
+
+/* 4 — оглавление: все проекты мелким списком (нажал — переход), под ним крупно текущий */
+.v4 { --rest: calc(66 * var(--u) + 24 * var(--u) + 42 * var(--u) + 96 * var(--u)); }
+.toc { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, calc(22 * var(--u))); column-gap: calc(12 * var(--u)); }
+.toc a { display: flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); text-transform: uppercase; color: rgba(255, 255, 255, .35); transition: color .4s var(--ease); white-space: nowrap; }
+.toc a i { font-style: normal; }
+.toc a.is-on { color: #fff; }
+.big { position: relative; height: calc(42 * var(--u)); margin-top: calc(24 * var(--u)); overflow: hidden; }
+.big .nm { position: absolute; left: 0; top: 0; }
+
+/* конец варианта и жёлтая кнопка — как на сайте */
+.vend { padding: calc(64 * var(--u)) calc(20 * var(--u)) calc(140 * var(--u)); }
+.vend__t { font-size: calc(17 * var(--u)); line-height: calc(22 * var(--u)); font-weight: 400; color: var(--text); }
+.vend__links { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)); margin-top: calc(20 * var(--u)); }
+.vend__links a { display: flex; align-items: center; height: calc(44 * var(--u)); padding: 0 calc(14 * var(--u)); border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(10 * var(--u)); font-size: calc(14 * var(--u)); text-transform: uppercase; }
+.vend__next { background: var(--ink); color: #fff; }
+.cta { position: fixed; z-index: 20; right: max(0px, (100vw - 430px) / 2); bottom: 0; width: calc(140 * var(--u)); height: calc(52 * var(--u)); background: var(--yellow); border-radius: calc(20 * var(--u)) 0 0 0; font-weight: 400; font-size: calc(32 * var(--u)); line-height: calc(52 * var(--u)); letter-spacing: -0.02em; text-align: center; color: var(--ink); }
