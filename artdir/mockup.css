@@ -181,7 +181,10 @@ img { display: block; }
 /* закраска абзаца: строки текста идут как одна лента; заливка цвета текста ползёт по ней, край мягкий (160 px), остальное — 12 % */
 .paint { --p: 0; --edge: calc(160 * var(--u)); color: transparent; -webkit-box-decoration-break: slice; box-decoration-break: slice; background: linear-gradient(90deg, var(--ink) calc(var(--p) * (100% + var(--edge)) - var(--edge)), rgba(21, 22, 27, .12) calc(var(--p) * (100% + var(--edge)))); -webkit-background-clip: text; background-clip: text; }
 /* маска всплывающего слова: окно шире строки вниз и вверх, чтобы не срезать хвосты букв (g, у, д); раскладку не меняет — паддинг гасится отрицательным отступом */
-.sw-mask { padding: .12em .06em .3em; margin: -.12em -.06em -.3em; }
+.sw-mask { padding: .12em .06em .3em; margin: -.12em -.06em -.3em; vertical-align: top; }
+/* по верху строки, а не по базовой линии: пока слово всплывает, маска обрезает (overflow: clip), и Safari тогда ставит её
+   нижним краем на базовую линию — строки раздвигались, а после анимации (маску открываем) сжимались обратно, текст прыгал (Лиза 14.12, iPhone).
+   Маска ровно в строку (поля погашены отступами), поэтому по верху — то же место, что и по базовой линии, в обоих состояниях */
 
 /* ===== Опыт: карточки встают стопкой — каждая следующая наезжает на предыдущую, от неё остаётся шапка 96 ===== */
 /* «Опыт» лежит над «Навыками»: падающие плашки выпадают из-под нижней карточки, а не летят поверх неё */
@@ -277,11 +280,14 @@ img { display: block; }
 
 /* ===== Узкие экраны (уже 1100): телефон и планшет. Макетов нет — раскладка своя (Лиза 14.12: «на твоё усмотрение, исправлю если что»).
    --u здесь другая: на телефоне ≈ 1 px при ширине 390 (0,9…1,15), на планшете 1,25 (ставят mockup.html и mockup.js).
-   Всё идёт потоком, а не по координатам кадра. Движение то же, кроме двух мест: карточки «Опыта» идут списком, без стопки
-   (на телефоне карточка выше экрана — в стопке её низ было бы не увидеть), подвал стоит в потоке, а не выезжает из-под страницы ===== */
+   Всё идёт потоком, а не по координатам кадра. Движение то же. Карточки «Опыта» — стопкой; карточка на телефоне выше экрана, поэтому прилипает низом (её видно целиком),
+   и следующая наезжает на неё целиком. Подвал стоит в потоке, а не выезжает из-под страницы ===== */
 @media (max-width: 1099.98px) {
   /* первый экран: лого в углу, меню столбиком справа, композиция фото + слов по центру, имя и описание внизу */
-  .hero { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 0 calc(20 * var(--u)) calc(88 * var(--u)); }
+  .hero { height: auto; min-height: 100vh; display: flex; flex-direction: column; padding: 0 calc(20 * var(--u)) calc(88 * var(--u)); }
+  /* высота — полное окно: новый Safari рисует страницу и под своей панелью, и при окне «без панели» под первым экраном
+     была видна полоса тёмных «Работ» (Лиза 14.12). Низ текста — над панелью: поле снизу больше на разницу окон */
+  @supports (height: 100lvh) { .hero { min-height: 100lvh; padding-bottom: calc(88 * var(--u) + 100lvh - 100svh); } }
   .hero__stage { position: relative; left: auto; top: auto; flex: none; align-self: center; width: calc(390 * var(--u)); height: calc(300 * var(--u)); margin-top: calc(40 * var(--u)); }
   .hero__photo { left: calc(95 * var(--u)); top: 0; width: calc(200 * var(--u)); height: calc(225.4 * var(--u)); }
   .hero__photo img { left: calc(-63.2 * var(--u)); top: calc(6 * var(--u)); width: calc(326.4 * var(--u)); height: calc(243.8 * var(--u)); }
@@ -320,11 +326,11 @@ img { display: block; }
      на низком телефоне она меньше. Низ рамки — над жёлтой кнопкой, чтобы та не закрывала угол картинки */
   .works { height: calc(100vh + var(--works-run, calc(1500 * var(--u))) + 200 * var(--u)); height: calc(100svh + var(--works-run, calc(1500 * var(--u))) + 200 * var(--u)); }
   .works__stage { height: 100vh; height: 100svh; }
-  .works__label { left: calc(20 * var(--u)); top: calc(22 * var(--u)); }
-  .works__count { left: auto; right: calc(20 * var(--u)); top: calc(18 * var(--u)); bottom: auto; }
-  .works__frame { left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(342 * var(--u)); bottom: calc(76 * var(--u)); align-items: flex-end; justify-content: flex-start; container-type: size; }
+  .works__label { left: calc(20 * var(--u)); top: calc(40 * var(--u)); }
+  .works__count { left: auto; right: calc(20 * var(--u)); top: calc(36 * var(--u)); bottom: auto; }
+  .works__frame { left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(360 * var(--u)); bottom: calc(76 * var(--u)); align-items: flex-end; justify-content: flex-start; container-type: size; }
   .works__box { width: 100%; width: min(100cqw, 100cqh * 520 / 420); }
-  .works__list { left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(56 * var(--u)); width: auto; }
+  .works__list { left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(74 * var(--u)); width: auto; }
   .work__name { font-size: calc(30 * var(--u)); line-height: calc(32 * var(--u)); }
   .work__years { left: calc(100% + 5 * var(--u)); top: calc(4 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(11 * var(--u)); }
   .work__desc { width: auto; padding: calc(4 * var(--u)) 0 calc(14 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
@@ -333,8 +339,8 @@ img { display: block; }
   .sec-title { position: static; font-size: calc(40 * var(--u)); line-height: calc(38 * var(--u)); }
 
   /* обо мне: заголовок, «70+» с подписью в строку, абзац, кнопка */
-  .about { height: auto; margin-top: 0; padding: calc(96 * var(--u)) calc(20 * var(--u)) 0; }
-  .about__side { position: static; display: flex; align-items: flex-end; gap: calc(14 * var(--u)); margin-top: calc(36 * var(--u)); }
+  .about { height: auto; margin-top: 0; padding: calc(64 * var(--u)) calc(20 * var(--u)) 0; }
+  .about__side { position: static; display: flex; align-items: flex-end; gap: calc(14 * var(--u)); margin-top: calc(32 * var(--u)); }
   .about__num, .about__cap { position: static; }
   .about__num { font-size: calc(72 * var(--u)); line-height: calc(66 * var(--u)); }
   .about__cap { width: calc(150 * var(--u)); padding-bottom: calc(4 * var(--u)); font-size: calc(18 * var(--u)); line-height: calc(20 * var(--u)); letter-spacing: -0.03em; }
@@ -342,10 +348,10 @@ img { display: block; }
   .about__tg { position: static; width: max-content; margin-top: calc(20 * var(--u)); }
 
   /* опыт: карточки списком; внутри — шапка (название, годы, роль), линия, текст, плашки, три цифры столбиком */
-  .exp { margin-top: 0; padding-top: calc(110 * var(--u)); }
+  .exp { margin-top: 0; padding-top: calc(64 * var(--u)); }
   .exp > .sec-title { margin-left: calc(20 * var(--u)); }
-  .exp__stack { display: flex; flex-direction: column; gap: calc(12 * var(--u)); padding: calc(32 * var(--u)) calc(20 * var(--u)) calc(24 * var(--u)); }
-  .card { position: relative; top: auto; height: auto; margin: 0; display: grid; grid-template-columns: 1fr auto; column-gap: calc(12 * var(--u)); align-items: baseline; padding: calc(22 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u)); }
+  .exp__stack { display: flow-root; padding: calc(32 * var(--u)) calc(20 * var(--u)) 0; }   /* flow-root: нижний отступ последней карточки остаётся внутри — стопка уходит ровно, без полосок сверху */
+  .card { position: sticky; height: auto; margin: 0; display: grid; grid-template-columns: 1fr auto; column-gap: calc(12 * var(--u)); align-items: baseline; padding: calc(22 * var(--u)) calc(20 * var(--u)) calc(64 * var(--u)); }
   .card > * { position: static; grid-column: 1 / -1; }
   .card__name { grid-column: 1; grid-row: 1; font-size: calc(28 * var(--u)); line-height: calc(28 * var(--u)); }
   .card__years { grid-column: 2; grid-row: 1; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
@@ -357,17 +363,17 @@ img { display: block; }
   .card__res--1 { margin-top: calc(28 * var(--u)); }
   .card__num { font-size: calc(44 * var(--u)); line-height: calc(44 * var(--u)); }
   .card__cap { margin-top: calc(6 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
-  .card__dot { position: absolute; }
-  .card__dim { display: none; }
+  .card__dot { display: none; }   /* на телефоне без мигающей точки у ELKAM (Лиза 14.12) */
+  .card__dim { position: absolute; grid-area: auto; }   /* auto — на всю карточку с полями, а не по сетке внутри */
 
   /* навыки: плашки потоком, падают так же */
-  .skills { height: auto; margin-bottom: 0; padding: calc(96 * var(--u)) calc(20 * var(--u)) calc(110 * var(--u)); }
+  .skills { height: auto; margin-bottom: 0; padding: calc(52 * var(--u)) calc(20 * var(--u)) calc(64 * var(--u)); }   /* сверху 52 + 12 под последней карточкой = 64 */
   .skills__list { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(6 * var(--u)); margin-top: calc(32 * var(--u)); }
   .chip { position: static; height: calc(32 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(16 * var(--u)); }
 
   /* подвал — в потоке: верхняя строка, меню, крупные ссылки, текст, статус; снизу место под жёлтую кнопку */
   .foot-wrap { height: auto; clip-path: none; }
-  .foot { position: relative; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: calc(24 * var(--u)) calc(20 * var(--u)) calc(96 * var(--u)); }
+  .foot { position: relative; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: calc(40 * var(--u)) calc(20 * var(--u)) calc(96 * var(--u)); }
   .foot > * { position: static; grid-column: 1 / -1; }
   .foot__label { grid-column: 1; }
   .foot__top { grid-column: 2; grid-row: 1; width: auto; }
@@ -376,8 +382,8 @@ img { display: block; }
   .contacts { margin-top: calc(44 * var(--u)); }
   .contact__name { font-size: calc(40 * var(--u)); line-height: calc(44 * var(--u)); }
   .contact__sup { margin: calc(5 * var(--u)) 0 0 calc(5 * var(--u)); font-size: calc(12 * var(--u)); line-height: calc(12 * var(--u)); }
-  .foot__text { width: auto; max-width: calc(520 * var(--u)); margin-top: calc(36 * var(--u)); font-size: calc(17 * var(--u)); line-height: calc(22 * var(--u)); }
-  .foot__status { margin-top: calc(20 * var(--u)); }
+  .foot__text { order: 2; width: auto; max-width: calc(520 * var(--u)); margin-top: calc(14 * var(--u)); font-size: calc(17 * var(--u)); line-height: calc(22 * var(--u)); }
+  .foot__status { order: 1; margin-top: calc(36 * var(--u)); }   /* на телефоне статус над текстом (Лиза 14.12) */
 }
 /* планшет: композиция первого экрана крупнее — по ширине, пока хватает высоты (иначе 1,25, как всё остальное);
    три цифры в карточке опыта — в строку */

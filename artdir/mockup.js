@@ -243,11 +243,23 @@ function experience() {
       .from(c.querySelectorAll('.card__chips li'), { y: 16, autoAlpha: 0, duration: 1.1, ease: 'float', stagger: .04 }, .25)
       .from(c.querySelectorAll('.card__cap'), { y: FLOAT.y, autoAlpha: 0, duration: 1.2, ease: 'float', stagger: .06 }, .35);
   });
+  // узкий экран (Лиза 14.12: стопку вернуть): карточки разной высоты и часто выше экрана. Все делаем одной высоты (по самой высокой).
+  // Влезают со шапками (планшет) — встают как на компьютере: сверху 20, шапки по 64, нижние отступы растут к первой, чтобы стопка уходила целиком.
+  // Не влезают (телефон) — прилипают низом к низу окна (12 над ним): карточку видно целиком, следующая наезжает на неё полностью
+  const stack = () => {
+    if (!compact.matches) { cards.forEach((c) => { c.style.top = c.style.minHeight = c.style.marginBottom = ''; }); return; }
+    cards.forEach((c) => { c.style.minHeight = ''; });
+    const u = unit(), H = Math.max(...cards.map((c) => c.offsetHeight)), vh = document.querySelector('.works__stage').clientHeight;   // высота окна без панелей браузера (100svh)
+    const top0 = 20 * u, peek = 64 * u, gap = 12 * u, fits = top0 + (cards.length - 1) * peek + H + gap <= vh;
+    cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = (fits ? top0 + i * peek : vh - H - gap) + 'px'; c.style.marginBottom = gap + (fits ? (cards.length - 1 - i) * peek : 0) + 'px'; });
+  };
+  stack();
+  ScrollTrigger.addEventListener('refreshInit', stack);
   const update = () => {
-    if (compact.matches) return;   // на узком экране карточки идут списком, без стопки — притенять нечего (слой скрыт стилями)
-    const u = unit();
-    // c[k] — насколько карточка k уже наехала на своё место (0…1); глубина карточки — сумма наехавших поверх неё
-    const c = cards.map((card, k) => k === 0 ? 0 : Math.min(1, Math.max(0, 1 - (card.getBoundingClientRect().top - (40 + k * 96) * u) / (448 * u))));
+    const u = unit(), narrow = compact.matches;
+    // c[k] — насколько карточка k уже наехала на своё место (0…1); глубина карточки — сумма наехавших поверх неё.
+    // Место и путь: на компьютере — 40 + k·96 и высота 448; на узком — верх, поставленный stack(), и высота карточки
+    const c = cards.map((card, k) => k === 0 ? 0 : Math.min(1, Math.max(0, 1 - (card.getBoundingClientRect().top - (narrow ? parseFloat(card.style.top) : (40 + k * 96) * u)) / (narrow ? card.offsetHeight : 448 * u))));
     for (let i = 0; i < cards.length - 1; i++) {
       const depth = c.slice(i + 1).reduce((s, v) => s + v, 0);
       // одна сверху — 45 % (как в Figma у E2), две — 57 %, три — 67 % (глубже — текст уже не читается)
