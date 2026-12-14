@@ -15,7 +15,7 @@
 <!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
 <script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
 <link rel="stylesheet" href="mockup.css?v=35">
-<link rel="stylesheet" href="case.css?v=4">
+<link rel="stylesheet" href="case.css?v=5">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
@@ -128,22 +128,11 @@
     <p class="cs-row__text" data-float>Заглушка: что изменилось для клиента — цифрами, если они есть.</p>
   </section>
 
-  <!-- следующий кейс — как начало его страницы: жёлтая шторка с названием и кнопкой, под ней обложка выглядывает так же,
-       как на его первом экране (Лиза 14.12: «даже не поняла, что это оно», «даже кнопку не сделал»).
-       Страницы MOBY пока нет — ведёт к «Работам» на главной -->
-  <a class="cs-next" href="./#works" aria-label="Следующий кейс — MOBY Robotics">
-    <div class="cs-next__curtain">
-      <p class="cs-next__label" data-float>Следующий кейс</p>
-      <p class="cs-next__num" data-float>Кейс 02 / 06</p>
-      <p class="cs-next__what" data-float>Главная с 3D-спуском подводного аппарата</p>
-      <p class="cs-next__name" data-float>MOBY Robotics<sup class="ch__years">2025–2026</sup></p>
-      <span class="btn cs-next__btn" data-rise><span class="btn__label" data-roll>Смотреть кейс</span><span class="btn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span></span>
-    </div>
-    <div class="cs-next__cover">
-      <img class="cs-next__bg" src="assets/mockup/work-moby.webp" alt="" aria-hidden="true">
-      <figure class="cs-next__pic"><img src="assets/mockup/work-moby.webp" alt="MOBY Robotics"></figure>
-    </div>
-  </a>
+  <!-- соседние кейсы (Лиза 14.12: вариант Г, без жёлтой заливки). Страниц MOBY и Web3 пока нет — ведут к «Работам» на главной -->
+  <section class="cs-pn" aria-label="Соседние кейсы">
+    <a class="cs-pn__btn cs-pn__btn--prev" href="./#works"><span class="cs-pn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span><span class="cs-pn__label"><span class="cs-pn__k">Предыдущий кейс · 06 / 06</span><span class="cs-pn__name" data-roll>Web3 projects</span></span></a>
+    <a class="cs-pn__btn cs-pn__btn--next" href="./#works"><span class="cs-pn__label"><span class="cs-pn__k">Следующий кейс · 02 / 06</span><span class="cs-pn__name" data-roll>MOBY Robotics</span></span><span class="cs-pn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span></a>
+  </section>
 </main>
 
 <div class="foot-wrap" id="contacts">

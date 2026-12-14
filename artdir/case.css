@@ -77,25 +77,28 @@
 .cs-screens__list li.is-on { color: #fff; }
 .cs-screens__frame { position: absolute; left: calc(100% - 560 * var(--u)); top: 50%; width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin-top: calc(-210 * var(--u)); }
 
-/* следующий кейс — как начало его страницы: жёлтая шторка (62,5 % экрана) и полоса обложки под ней, где выглядывает
-   низ маленькой картинки — так же, как на первом экране кейса. Весь блок — ссылка; наведение: стрелка кнопки и текст уезжают,
-   обложка чуть крупнее. На жёлтом только чёрный текст — серый на жёлтом не ставим (Лиза) */
-.cs-next { position: relative; display: block; margin-top: calc(200 * var(--u)); }
-.cs-next__curtain { position: relative; height: calc(max(100vh, 600px) * .625); background: var(--yellow); }
-.cs-next__curtain > * { position: absolute; margin: 0; }
-.cs-next__label, .cs-next__num, .cs-next__what { top: calc(40 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
-.cs-next__label { left: calc(40 * var(--u)); }
-.cs-next__num { left: calc(50% - 240 * var(--u)); }
-.cs-next__what { left: calc(100% - 560 * var(--u)); }
-.cs-next__name { left: calc(40 * var(--u)); bottom: calc(34 * var(--u)); font-weight: 500; font-size: calc(96 * var(--u)); line-height: calc(86.4 * var(--u)); letter-spacing: -0.03em; white-space: nowrap; }
-.cs-next__btn { left: calc(100% - 560 * var(--u)); bottom: calc(40 * var(--u)); }
+/* ===== Соседние кейсы (Лиза 14.12: вариант Г, без жёлтой заливки) — две большие кнопки в стиле кнопок сайта:
+   рамка и отдельная плашка со стрелкой; при наведении бежит стрелка и прокручивается название ===== */
+.cs-pn { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); margin-top: calc(200 * var(--u)); padding: 0 calc(40 * var(--u)) calc(160 * var(--u)); }
+.cs-pn__btn { display: flex; height: calc(160 * var(--u)); }
+.cs-pn__label, .cs-pn__arrow { display: flex; border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(7 * var(--u)); transition: background-color .4s var(--ease), transform .25s var(--ease); }
+.cs-pn__label { flex: 1; flex-direction: column; justify-content: space-between; padding: calc(20 * var(--u)) calc(24 * var(--u)); }
+.cs-pn__k { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+.cs-pn__name { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; transition: color .4s var(--ease); }
+.cs-pn__btn--prev .cs-pn__name { color: rgba(21, 22, 27, .4); }
+.cs-pn__arrow { position: relative; flex: 0 0 calc(160 * var(--u)); align-items: center; justify-content: center; overflow: hidden; }
+.cs-pn__btn--next .cs-pn__arrow { margin-left: calc(-.8 * var(--u)); }
+.cs-pn__btn--prev .cs-pn__arrow { margin-right: calc(-.8 * var(--u)); }
+.cs-pn__arrow img { width: calc(42.6 * var(--u)); height: calc(31.6 * var(--u)); transition: transform .55s var(--ease); }
+.cs-pn__arrow img + img { position: absolute; left: calc(50% - 21.3 * var(--u)); top: calc(50% - 15.8 * var(--u)); }
+.cs-pn__btn--next .cs-pn__arrow img + img { transform: translateX(calc(-110 * var(--u))); }
+.cs-pn__btn--prev .cs-pn__arrow img { transform: scaleX(-1); }
+.cs-pn__btn--prev .cs-pn__arrow img + img { transform: translateX(calc(110 * var(--u))) scaleX(-1); }
 @media (hover: hover) {
-  .cs-next:hover .btn__arrow img:first-child { transform: translateX(calc(26 * var(--u))); }
-  .cs-next:hover .btn__arrow img + img { transform: none; transition-delay: .06s; }
-  .cs-next:hover .cs-next__bg, .cs-next:hover .cs-next__pic img { transform: scale(1.04); }
+  .cs-pn__btn:hover .cs-pn__name { color: var(--ink); }
+  .cs-pn__btn--next:hover .cs-pn__arrow img:first-child { transform: translateX(calc(110 * var(--u))); }
+  .cs-pn__btn--next:hover .cs-pn__arrow img + img { transform: none; transition-delay: .06s; }
+  .cs-pn__btn--prev:hover .cs-pn__arrow img:first-child { transform: translateX(calc(-110 * var(--u))) scaleX(-1); }
+  .cs-pn__btn--prev:hover .cs-pn__arrow img + img { transform: scaleX(-1); transition-delay: .06s; }
 }
-.cs-next__cover { position: relative; height: calc(max(100vh, 600px) * .375); overflow: hidden; background: var(--dark); }
-.cs-next__bg { position: absolute; left: calc(-80 * var(--u)); top: calc(-80 * var(--u)); width: calc(100% + 160 * var(--u)); height: calc(100% + 160 * var(--u)); object-fit: cover; filter: blur(calc(40 * var(--u))) brightness(.75); transition: transform 1s var(--ease); }
-/* маленькая картинка стоит, как на первом экране: центр — на середине экрана от верха шторки, видна её нижняя часть */
-.cs-next__pic { position: absolute; left: 50%; top: calc(max(100vh, 600px) * -.125 - 210 * var(--u)); width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin: 0 0 0 calc(-260 * var(--u)); overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; }
-.cs-next__pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.cs-pn__btn:active .cs-pn__label, .cs-pn__btn:active .cs-pn__arrow { transform: scale(.98); }

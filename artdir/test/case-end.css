@@ -101,7 +101,7 @@ html[data-next="e"] .cn4 { top: calc(136 * var(--u)); }   /* под кнопка
 .nx-d__label, .nx-d__arrow { display: flex; border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(7 * var(--u)); transition: background-color .4s var(--ease), transform .25s var(--ease); }
 .nx-d__label { flex: 1; flex-direction: column; justify-content: space-between; padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 .nx-d__k { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
-.nx-d__name { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; }
+.nx-d__name { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; transition: color .4s var(--ease); }
 .nx-d__btn--prev .nx-d__name { color: rgba(21, 22, 27, .4); }
 .nx-d__arrow { position: relative; flex: 0 0 calc(160 * var(--u)); align-items: center; justify-content: center; overflow: hidden; }
 .nx-d__btn--next .nx-d__arrow { margin-left: calc(-.8 * var(--u)); }
@@ -112,7 +112,6 @@ html[data-next="e"] .cn4 { top: calc(136 * var(--u)); }   /* под кнопка
 .nx-d__btn--prev .nx-d__arrow img { transform: scaleX(-1); }
 .nx-d__btn--prev .nx-d__arrow img + img { transform: translateX(calc(110 * var(--u))) scaleX(-1); }
 @media (hover: hover) {
-  .nx-d__btn:hover .nx-d__label, .nx-d__btn:hover .nx-d__arrow { background: var(--yellow); }
   .nx-d__btn:hover .nx-d__name { color: var(--ink); }
   .nx-d__btn--next:hover .nx-d__arrow img:first-child { transform: translateX(calc(110 * var(--u))); }
   .nx-d__btn--next:hover .nx-d__arrow img + img { transform: none; transition-delay: .06s; }
