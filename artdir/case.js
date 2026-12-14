@@ -1,10 +1,10 @@
-/* Страница кейса — черновик с заглушками (Лиза 14.12), пока только компьютер.
+/* Страница кейса — черновик с заглушками (Лиза 14.12): компьютер, планшет и телефон.
    Общее — меню и меню при прокрутке, «Резюме», подвал, всплытие слов ([data-float]), барабан цифр ([data-odo]), Lenis — делает mockup.js:
    его константы и функции (FLOAT, STACK, root, reduce, unit, floatWords, unmask) видны отсюда в момент запуска.
    Этот файл подключён раньше mockup.js — чтобы успеть подписаться на page-init
    Здесь только своё: интро первого экрана, шторки картинок, стопка экранов. Запуск — по событию page-init из mockup.js
    (после шрифтов, до общих анимаций прокрутки) */
-addEventListener('page-init', () => { caseIntro(); caseImages(); caseScreens(); });
+addEventListener('page-init', () => { caseIntro(); caseImages(); caseScreens(); caseNav(); });
 
 /* ===== Интро первого экрана: обложка открывается шторкой снизу (как фото на главной), плашка выезжает снизу, как «Резюме»,
    название и сведения всплывают. Пришли с главной (from-works) — обложка уже на экране, сразу выезжает плашка ===== */
@@ -42,7 +42,9 @@ function caseCover() {
   const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
   const measure = () => {
     W = stage.clientWidth; H = stage.clientHeight; u = unit(); ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
-    A = { x: 0, y: 0, w: W, h: H }; B = { x: 40 * u, y: 120 * u, w: W - 80 * u, h: H - 160 * u };
+    A = { x: 0, y: 0, w: W, h: H };
+    // на узком экране поля 20, сверху 72 — под уменьшенным логотипом
+    B = compact.matches ? { x: 20 * u, y: 72 * u, w: W - 40 * u, h: H - 92 * u } : { x: 40 * u, y: 120 * u, w: W - 80 * u, h: H - 160 * u };
     BW = cover(A).w; Object.assign(box.style, { right: 'auto', bottom: 'auto', width: BW + 'px', height: BW / ratio + 'px' });
   };
   const ease = gsap.parseEase('power2.inOut');
@@ -84,13 +86,13 @@ function caseScreens() {
   ScrollTrigger.addEventListener('refreshInit', fit);
   let active = 0;
   const update = () => {
-    const u = unit(), from = travel();
+    const u = unit(), from = travel(), lift = compact.matches ? 10 : STACK.lift;   // на узком экране список над картинкой — стопка поднимается меньше, как в «Работах»
     const f = clamp(-sec.getBoundingClientRect().top / ((n - 1) * from)) * (n - 1);
     const e = shots.map((s, k) => (k === 0 ? 1 : clamp(f - k + 1)));
     shots.forEach((s, k) => {
       const d = Math.min(e.slice(k + 1).reduce((a, b) => a + b, 0), STACK.depth + 1);
       s.style.zIndex = k;
-      s.style.transform = `translateY(${(1 - e[k]) * from - Math.min(d, STACK.depth) * STACK.lift * u}px) scale(${1 - Math.min(d, STACK.depth) * STACK.shrink})`;
+      s.style.transform = `translateY(${(1 - e[k]) * from - Math.min(d, STACK.depth) * lift * u}px) scale(${1 - Math.min(d, STACK.depth) * STACK.shrink})`;
       s.style.opacity = d > STACK.depth ? STACK.depth + 1 - d : 1;
       dims[k].style.opacity = STACK.dim1 * Math.min(d, 1) + STACK.dimMore * Math.min(Math.max(d - 1, 0), 2);
     });
@@ -103,4 +105,33 @@ function caseScreens() {
   };
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
   update();
+}
+
+/* ===== Навигация по кейсу (Лиза 14.12, вариант 4 из теста): номера разделов в правом поле под меню сайта.
+   Разделы — строки с подписью, цифры и экраны; названия берутся из подписей, так что у продуктового кейса список свой.
+   Видна после первого экрана и до соседних кейсов; на тёмном блоке — светлая. На узком экране спрятана (case.css) ===== */
+function caseNav() {
+  if (document.querySelector('.nx')) return;   // тестовая страница с вариантами — там своя навигация (test/case-end.js)
+  const secs = [...document.querySelectorAll('.cs-row, .cs-stats, .cs-screens')];
+  if (!secs.length) return;
+  const names = secs.map((s) => s.classList.contains('cs-stats') ? 'Цифры' : s.classList.contains('cs-screens') ? 'Экраны' : s.querySelector('.cs-row__label').textContent.trim());
+  const pad = (i) => String(i + 1).padStart(2, '0');
+  const nav = document.createElement('nav');
+  nav.className = 'cnav';
+  nav.setAttribute('aria-label', 'Разделы кейса');
+  nav.innerHTML = names.map((n, i) => `<a href="#" data-i="${i}"><span class="cnav__tip">${n}</span>${pad(i)}</a>`).join('');
+  document.body.append(nav);
+  const links = [...nav.querySelectorAll('a')];
+  links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(secs[+a.dataset.i].getBoundingClientRect().top + scrollY - 120 * unit()); }));
+  const head = document.querySelector('.ch'), end = document.querySelector('.cs-pn') || document.querySelector('.foot-wrap');
+  const darks = [...document.querySelectorAll('.cs-screens, .cs-quote')];
+  const upd = () => {
+    nav.classList.toggle('is-on', head.getBoundingClientRect().bottom < innerHeight * .3 && end.getBoundingClientRect().top > innerHeight * .6);
+    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * .45) cur = i; });
+    links.forEach((a, i) => a.classList.toggle('is-cur', i === cur));
+    const r = nav.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    nav.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.left <= x && w.right >= x && w.top <= y && w.bottom >= y; }));
+  };
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: upd, onRefresh: upd });
+  upd();
 }

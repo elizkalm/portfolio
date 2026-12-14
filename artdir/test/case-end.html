@@ -14,8 +14,8 @@
 <script>window.__bfReady = true</script>
 <!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
 <script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
-<link rel="stylesheet" href="../mockup.css?v=35">
-<link rel="stylesheet" href="../case.css?v=5">
+<link rel="stylesheet" href="../mockup.css?v=36">
+<link rel="stylesheet" href="../case.css?v=6">
 <link rel="stylesheet" href="case-end.css?v=6">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
@@ -213,8 +213,8 @@
 <script src="../vendor/lenis.min.js"></script>
 <!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
      (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
-<script src="../case.js?v=4"></script>
+<script src="../case.js?v=5"></script>
 <script src="case-end.js?v=3"></script>
-<script src="../mockup.js?v=43"></script>
+<script src="../mockup.js?v=44"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* ===== Страница кейса — черновик с заглушками (Лиза 14.12), пока только компьютер.
+/* ===== Страница кейса — черновик с заглушками (Лиза 14.12): компьютер, планшет и телефон.
    Поверх mockup.css: шрифт, цвета, меню, «Резюме», подвал, стопка (.shot), цифры (.card__num) — оттуда.
    Сетка — как на главной: левый край 40, средняя колонка с 50% − 240, правая колонка 520 у правого края (100% − 560).
    Размеры — только те, что уже есть на сайте: 96 (крупные цифры), 60 (заголовки), 36 (абзац «Обо мне»), 24, 20, 16, 14.
@@ -102,3 +102,96 @@
   .cs-pn__btn--prev:hover .cs-pn__arrow img + img { transform: scaleX(-1); transition-delay: .06s; }
 }
 .cs-pn__btn:active .cs-pn__label, .cs-pn__btn:active .cs-pn__arrow { transform: scale(.98); }
+
+/* ===== Навигация по кейсу (Лиза 14.12, вариант 4 из теста): номера разделов в правом поле, в верхнем углу под меню сайта.
+   У текущего раздела всегда видна светлая плашка с названием, у остальных — при наведении. Список собирает case.js (caseNav)
+   из подписей разделов — у продуктового кейса он будет свой сам собой ===== */
+.cnav { position: fixed; z-index: 25; right: calc(8 * var(--u)); top: calc(84 * var(--u)); display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s; }
+.cnav.is-on { opacity: 1; visibility: visible; }
+.cnav a { position: relative; display: flex; align-items: center; gap: calc(4 * var(--u)); color: var(--grey); transition: color .3s var(--ease); }
+.cnav a.is-cur, .cnav a:hover { color: var(--ink); }
+.cnav.is-dark a { color: rgba(255, 255, 255, .45); }
+.cnav.is-dark a.is-cur, .cnav.is-dark a:hover { color: #fff; }
+.cnav a::before { content: ""; width: calc(4 * var(--u)); height: calc(.8 * var(--u)); background: currentColor; transition: width .4s var(--ease); }   /* номер с чёрточкой — в поле 40, на картинки не заходит */
+.cnav a.is-cur::before { width: calc(10 * var(--u)); }
+.cnav__tip { position: absolute; right: calc(100% + 8 * var(--u)); top: 50%; transform: translate(8px, -50%); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(240, 237, 237, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ink); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.cnav a.is-cur .cnav__tip, .cnav a:hover .cnav__tip { opacity: 1; transform: translate(0, -50%); }
+.cnav:hover a.is-cur:not(:hover) .cnav__tip { opacity: 0; }   /* наводишь на другой номер — плашка одна, у него */
+
+/* ===== Узкие экраны (уже 1100): телефон и планшет. Макетов нет — раскладка своя, как у главной (Лиза 14.12: «делай адаптивы»).
+   --u тут другая: на телефоне ≈ 1 px при ширине 390, на планшете 1,25. Всё идёт потоком; движение то же ===== */
+@media (max-width: 1099.98px) {
+  /* первый экран: высота — видимая часть окна (svh), иначе на iPhone низ плашки уходит под панель Safari.
+     Плашка уже, чем на компьютере: справа внизу жёлтая «Резюме», они не должны слипаться */
+  .ch { height: calc(100vh * 1.6); height: calc(100svh * 1.6); }
+  .ch__stage { height: 100vh; height: 100svh; }
+  .ch__plate { width: calc(220 * var(--u)); height: calc(196 * var(--u)); border-radius: calc(20 * var(--u)) 0 0 0; }
+  .ch__back { left: calc(16 * var(--u)); top: calc(16 * var(--u)); }
+  .ch__num { left: auto; right: calc(16 * var(--u)); top: calc(16 * var(--u)); }
+  .ch__title { left: calc(16 * var(--u)); bottom: calc(14 * var(--u)); font-size: calc(60 * var(--u)); line-height: calc(54 * var(--u)); }
+  .ch__what { left: calc(16 * var(--u)); bottom: calc(80 * var(--u)); width: calc(188 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
+
+  /* строки «подпись — абзац»: подпись над абзацем */
+  .cs-row { margin-top: calc(64 * var(--u)); padding: 0 calc(20 * var(--u)); }
+  .cs-row__label { position: static; margin-bottom: calc(12 * var(--u)); }
+  .cs-row__text { max-width: calc(560 * var(--u)); font-size: calc(24 * var(--u)); line-height: calc(29 * var(--u)); }
+  .cs-facts { grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)) calc(20 * var(--u)); max-width: calc(560 * var(--u)); margin-top: calc(32 * var(--u)); padding-top: calc(16 * var(--u)); }
+  .cs-facts dd { font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
+
+  /* цифры: плашка по высоте содержимого, цифры столбиком (размеры цифр — общие с «Опытом») */
+  .cs-stats { display: grid; gap: calc(24 * var(--u)); height: auto; margin: calc(40 * var(--u)) calc(20 * var(--u)) 0; padding: calc(28 * var(--u)) calc(20 * var(--u)); border-radius: calc(20 * var(--u)) 0 0 0; }
+  .cs-stat { position: static; width: auto; }
+  .cs-stat .card__cap { display: block; }
+
+  /* мозаика: на телефоне почти всё во всю ширину, мелкие детали — по две в ряд */
+  .cs-grid { grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)); margin-top: calc(32 * var(--u)); padding: 0 calc(20 * var(--u)); }
+  .cs-img, .cs-quote { border-radius: calc(20 * var(--u)) 0 0 0; }
+  .cs-img--wide { grid-column: span 2; }
+  .cs-img--8 { grid-column: span 2; height: auto; aspect-ratio: 4 / 3; }
+  .cs-img--4 { grid-column: span 2; height: auto; aspect-ratio: 4 / 5; }
+  .cs-img--6 { grid-column: span 2; height: auto; aspect-ratio: 4 / 3; }
+  .cs-img--3 { grid-column: span 1; height: auto; aspect-ratio: 1; }
+  .cs-quote { grid-column: span 2; height: auto; gap: calc(48 * var(--u)); padding: calc(24 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u)); }
+  .cs-quote__text { font-size: calc(28 * var(--u)); line-height: calc(30 * var(--u)); }
+
+  /* экраны стопкой: список сверху, картинка под ним — как «Работы» на телефоне; высота — видимая часть окна */
+  .cs-screens { height: calc(100vh + var(--run, 0px)); height: calc(100svh + var(--run, 0px)); margin-top: calc(64 * var(--u)); }
+  .cs-screens__stage { height: 100vh; height: 100svh; }
+  .cs-screens__label { left: calc(20 * var(--u)); top: calc(40 * var(--u)); }
+  .cs-screens__count { right: calc(20 * var(--u)); top: calc(40 * var(--u)); }
+  .cs-screens__list { left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(84 * var(--u)); transform: none; }
+  .cs-screens__list li { font-size: calc(28 * var(--u)); line-height: calc(32 * var(--u)); white-space: normal; }
+  /* картинка — от низа (над «Резюме»), ширина — сколько влезает под список: 4 строки по 32 и зазор 32 */
+  .cs-screens__frame { left: calc(20 * var(--u)); top: auto; bottom: calc(76 * var(--u)); width: min(100% - 40 * var(--u), (100vh - 320 * var(--u)) * 520 / 420); height: auto; aspect-ratio: 520 / 420; margin-top: 0; }
+  @supports (height: 100svh) { .cs-screens__frame { width: min(100% - 40 * var(--u), (100svh - 320 * var(--u)) * 520 / 420); } }
+
+  /* соседние кейсы: кнопки ниже, название мельче, стрелка в квадрате 96 */
+  .cs-pn { grid-template-columns: 1fr; gap: calc(8 * var(--u)); margin-top: calc(64 * var(--u)); padding: 0 calc(20 * var(--u)) calc(64 * var(--u)); }
+  .cs-pn__btn { height: calc(96 * var(--u)); }
+  .cs-pn__label { padding: calc(14 * var(--u)) calc(16 * var(--u)); }
+  .cs-pn__name { font-size: calc(28 * var(--u)); line-height: calc(30 * var(--u)); }
+  .cs-pn__arrow { flex-basis: calc(96 * var(--u)); }
+  .cs-pn__arrow img { width: calc(28.4 * var(--u)); height: calc(21 * var(--u)); }
+  .cs-pn__arrow img + img { left: calc(50% - 14.2 * var(--u)); top: calc(50% - 10.5 * var(--u)); }
+
+  /* номера разделов справа на узком экране лезли бы на текст — здесь их нет */
+  .cnav { display: none; }
+}
+
+/* планшет: мозаика — как на компьютере, 12 колонок; высоты — от ширины экрана. Три цифры — в строку */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .cs-grid { grid-template-columns: repeat(12, 1fr); gap: calc(8 * var(--u)); }
+  .cs-img--wide { grid-column: span 12; }
+  .cs-img--8 { grid-column: span 8; aspect-ratio: auto; height: 46vw; }
+  .cs-img--4 { grid-column: span 4; aspect-ratio: auto; height: 46vw; }
+  .cs-img--6, .cs-quote { grid-column: span 6; aspect-ratio: auto; height: 42vw; }
+  .cs-img--3 { grid-column: span 3; }
+  .cs-stats { grid-template-columns: repeat(3, 1fr); }
+  .cs-facts { grid-template-columns: repeat(4, 1fr); }
+}
+/* планшет лёжа: экраны — список слева, картинка справа, как на компьютере; соседние кейсы — две кнопки рядом */
+@media (min-width: 768px) and (max-width: 1099.98px) and (orientation: landscape) {
+  .cs-screens__list { right: auto; top: 50%; width: calc(50% - 40 * var(--u)); transform: translateY(-50%); }
+  .cs-screens__frame { left: 50%; top: 50%; bottom: auto; width: min(50% - 20 * var(--u), (100vh - 200 * var(--u)) * 520 / 420); transform: translateY(-50%); }
+  .cs-pn { grid-template-columns: 1fr 1fr; }
+}

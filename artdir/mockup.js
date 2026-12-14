@@ -238,7 +238,7 @@ function works() {
 
   // страница кейса (data-case у работы): нажатие на активную работу или на её картинку открывает кейс. Пока только на компьютере —
   // кейс свёрстан под широкий экран (Лиза 14.12: «только пк пока»); остальные работы без кейса — как было
-  const caseOf = (i) => !compact.matches && items[i].dataset.case;
+  const caseOf = (i) => items[i].dataset.case;   // кейс открывается и на телефоне — у страницы кейса есть узкая раскладка (14.12)
   items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   box.addEventListener('click', () => { if (caseOf(active)) openCase(caseOf(active), shots[active].querySelector('.shot__img')); });
   sec.classList.toggle('has-case', !!items[0].dataset.case);
