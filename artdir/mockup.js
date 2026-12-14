@@ -143,14 +143,34 @@ function works() {
   const descWords = items.map((it) => SplitText.create(it.querySelector('.work__desc'), { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false }).words);
   const n = items.length;
   let active = 0;
+  // телефон и планшет стоя — вариант 4 (Лиза 14.12): оглавление, крупное название сменяется «барабаном», своё описание под ним
+  const v4 = matchMedia('(max-width: 767.98px), (max-width: 1099.98px) and (orientation: portrait)');
+  const toc = [...sec.querySelectorAll('.works__toc a')];
+  const big = [...sec.querySelectorAll('.wnm')];
+  const cDescs = [...sec.querySelectorAll('.wds')];
+  const cWords = cDescs.map((d) => SplitText.create(d, { type: 'words', mask: 'words', wordsClass: 'sw', reduceWhiteSpace: false }).words);
+  gsap.set(big, { yPercent: (k) => (k ? 100 : 0) });
+  // старое название уходит, новое выезжает с той стороны, куда листают; если листают быстро — догоняет с того места, где было
+  const roll = (i, prev) => {
+    const dir = i > prev ? 1 : -1, dur = reduce ? 0 : .8;
+    big.forEach((el, k) => {
+      const y = gsap.getProperty(el, 'yPercent');
+      if (k === i) gsap.fromTo(el, { yPercent: Math.abs(y) < 100 ? y : dir * 100 }, { yPercent: 0, duration: dur, ease: 'osmo', overwrite: true });
+      else if (Math.abs(y) < 100) gsap.to(el, { yPercent: -dir * 100, duration: dur, ease: 'osmo', overwrite: true });
+    });
+  };
 
   const setActive = (i) => {
     if (i === active) return;
+    const prev = active;
     active = i;
+    toc.forEach((a, k) => a.classList.toggle('is-on', k === i));
+    cDescs.forEach((d, k) => d.classList.toggle('is-on', k === i));
+    roll(i, prev);
     items.forEach((it, k) => it.classList.toggle('is-active', k === i));
     count.setAttribute('aria-label', `Работа ${i + 1} из ${n}`);
     gsap.to(digits, { y: -i * 25 * unit(), duration: reduce ? 0 : .5, ease: 'power2.out', overwrite: true });
-    if (!reduce) gsap.fromTo(descWords[i], { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'float', stagger: .025, delay: .12, overwrite: true });
+    if (!reduce) gsap.fromTo(v4.matches ? cWords[i] : descWords[i], { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'float', stagger: .025, delay: .12, overwrite: true });
   };
 
   const update = () => {
@@ -169,6 +189,7 @@ function works() {
   };
 
   items.forEach((it, i) => it.addEventListener('click', () => goTo(sec.getBoundingClientRect().top + scrollY + i * travel())));
+  toc.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   fit();
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
   addEventListener('resize', () => gsap.set(digits, { y: -active * 25 * unit() }));

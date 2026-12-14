@@ -396,6 +396,29 @@ img { display: block; }
   .works__list { right: auto; width: calc(50% - 40 * var(--u)); }
   .works__frame { left: 50%; top: calc(60 * var(--u)); bottom: calc(76 * var(--u)); align-items: center; justify-content: center; }
 }
+/* «Работы» на телефоне и планшете стоя — вариант 4 (Лиза 14.12): сверху мелкое оглавление (нажал — переход), под ним крупно текущая работа, описание и картинка.
+   Группа стоит по центру между подписью и кнопкой «Резюме»; высоты частей заданы заранее — при смене работы ничего не сдвигается */
+.works__col { display: contents; }
+.works__toc, .works__big, .works__descs { display: none; }
+@media (max-width: 767.98px), (max-width: 1099.98px) and (orientation: portrait) {
+  .works__list { display: none; }
+  .works__col { position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); top: calc(84 * var(--u)); bottom: calc(76 * var(--u)); display: flex; flex-direction: column; justify-content: center; }
+  .works__toc { display: grid; flex: none; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, calc(22 * var(--u))); column-gap: calc(12 * var(--u)); }
+  .works__toc a { display: flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .35); text-decoration: none; transition: color .4s var(--ease); }
+  .works__toc a i { font-style: normal; }
+  .works__toc a.is-on { color: #fff; }
+  .works__big { display: block; position: relative; flex: none; height: calc(42 * var(--u)); margin-top: calc(24 * var(--u)); overflow: hidden; }
+  .wnm { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; white-space: nowrap; font-size: calc(40 * var(--u)); line-height: calc(42 * var(--u)); letter-spacing: -0.02em; }
+  .wnm__yr { margin: calc(5 * var(--u)) 0 0 calc(6 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(11 * var(--u)); letter-spacing: 0; color: rgba(255, 255, 255, .45); }
+  .works__descs { display: block; position: relative; flex: none; height: calc(40 * var(--u)); margin-top: calc(10 * var(--u)); }
+  .wds { position: absolute; left: 0; right: 0; top: 0; margin: 0; font-weight: 400; font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); color: rgba(255, 255, 255, .6); visibility: hidden; }
+  .wds b { font-weight: 500; color: rgba(255, 255, 255, .9); }
+  .wds.is-on { visibility: visible; }
+  /* картинка 520 : 420; на низком экране уменьшается, чтобы группа влезла. Отступ над ней 46 = 16 + 30: стопка поднимает края прошлых картинок на 3 × 10 */
+  .works__frame { position: relative; left: auto; right: auto; top: auto; bottom: auto; display: block; flex: none; margin-top: calc(46 * var(--u)); container-type: normal;
+    width: min(100%, (100vh - 388 * var(--u)) * 520 / 420); width: min(100%, (100svh - 388 * var(--u)) * 520 / 420); }   /* 388 = 84 + 76 сверху и снизу + 228 оглавление, название, описание и отступы */
+  .works__box { width: 100%; }
+}
 /* без наведения (телефон) подсветка «под пальцем» залипала бы на названии работы */
 @media (hover: none) { .work:hover .work__name { color: rgba(255, 255, 255, .2); } .work.is-active:hover .work__name { color: #fff; } }
 

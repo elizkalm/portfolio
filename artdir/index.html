@@ -19,7 +19,7 @@
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
 <script>window.__pre = {}; if (matchMedia('(min-width: 1100px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
-<link rel="stylesheet" href="mockup.css?v=27">
+<link rel="stylesheet" href="mockup.css?v=28">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
 <!-- уже 1100 — своя раскладка, единица другая (та же формула в mockup.js) -->
@@ -91,7 +91,12 @@
 
     <p class="works__count" aria-label="Работа 1 из 6" data-count><span class="works__zero">0</span><span class="works__cur"><span class="works__digits" data-digits><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></span></span><span class="works__all"> / 06</span></p>
 
-    <div class="works__frame"><div class="works__box" data-gallery>
+    <!-- телефон и планшет стоя: вместо списка — оглавление, крупно текущая работа и описание, под ними картинка (вариант 4, Лиза 14.12). На компьютере и планшете лёжа этой обёртки как бы нет (display: contents) -->
+    <div class="works__col">
+      <nav class="works__toc" aria-label="Работы"><a href="#works" class="is-on"><i>01</i>BRAX</a><a href="#works"><i>02</i>MOBY Robotics</a><a href="#works"><i>03</i>HLCard</a><a href="#works"><i>04</i>DevInbox</a><a href="#works"><i>05</i>Ориона</a><a href="#works"><i>06</i>Web3 projects</a></nav>
+      <div class="works__big" aria-hidden="true"><span class="wnm"><span>BRAX</span><span class="wnm__yr">2024–2025</span></span><span class="wnm"><span>MOBY Robotics</span><span class="wnm__yr">2025–2026</span></span><span class="wnm"><span>HLCard</span><span class="wnm__yr">2024–2025</span></span><span class="wnm"><span>DevInbox</span><span class="wnm__yr">2024–2025</span></span><span class="wnm"><span>Ориона</span><span class="wnm__yr">2025–2026</span></span><span class="wnm"><span>Web3 projects</span></span></div>
+      <div class="works__descs"><p class="wds is-on">Сайт и 3D для смартфона · <b>+34%</b> времени на странице</p><p class="wds">Главная с 3D-спуском подводного аппарата · согласована на живом прототипе</p><p class="wds">Айдентика, приложение и лендинг криптокарты · за <b>1 месяц</b></p><p class="wds">Фирменный стиль и сайт SaaS для разработчиков · <b>+14%</b> к регистрациям</p><p class="wds">Сайт сети салонов красоты · <b>+23%</b> к онлайн-записям</p><p class="wds">11 сайтов для криптопроектов · <b>9 подряд</b> для одного заказчика</p></div>
+      <div class="works__frame"><div class="works__box" data-gallery>
       <figure class="shot"><div class="shot__img"><img fetchpriority="low" src="assets/mockup/work-brax.webp" alt="BRAX — сайт смартфона"></div><i class="shot__dim"></i></figure>
       <figure class="shot"><div class="shot__img"><img fetchpriority="low" src="assets/mockup/work-moby.webp" alt="MOBY Robotics"></div><i class="shot__dim"></i></figure>
       <figure class="shot"><div class="shot__img"><img fetchpriority="low" src="assets/mockup/work-hlcard.webp" alt="HLCard"></div><i class="shot__dim"></i></figure>
@@ -99,6 +104,7 @@
       <figure class="shot"><div class="shot__img"><img fetchpriority="low" src="assets/mockup/work-oriona.webp" alt="Ориона"></div><i class="shot__dim"></i></figure>
       <figure class="shot shot--empty" aria-label="Web3 projects — картинка будет позже"><div class="shot__img"></div><i class="shot__dim"></i></figure>
     </div></div>
+    </div>
   </div>
 </section>
 <!-- длина «Работ» (путь картинки × 5) — сразу, до шрифтов и скриптов. Раньше её ставил mockup.js при запуске, и всё ниже прыгало
@@ -228,7 +234,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=36"></script>
+<script src="mockup.js?v=37"></script>
 <script src="mockup-butterfly.js?v=13"></script>
 </body>
 </html>
