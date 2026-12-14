@@ -429,7 +429,7 @@ document.querySelectorAll('a[href^="https://disk.yandex.ru/"]').forEach((a) => {
 
 // интро ждёт шрифты, потом бабочку: её запуск — кадр 100–130 мс, он не должен попасть на движение интро (Лиза 11.12).
 // Сначала до 0,4 с ждём, пока скачаются её файлы (bf-fetched из mockup-butterfly.js), скачались — до 1 с ждём запуска (bf-ready).
-// Не успела — интро идёт без неё, а бабочка проявляется после интро. Бабочки не будет («уменьшить движение», нет WebGL) — bf-ready сразу
+// Не успела — интро идёт без неё, а бабочка проявляется после интро. Бабочки не будет (телефон, планшет, «уменьшить движение», нет WebGL) — bf-ready сразу
 const bfReady = new Promise((r) => { if (window.__bfReady) r(); else addEventListener('bf-ready', r, { once: true }); });
 const bfFetched = new Promise((r) => { if (window.__bfFetched || window.__bfReady) r(); else { addEventListener('bf-fetched', r, { once: true }); addEventListener('bf-ready', r, { once: true }); } });
 const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => setTimeout(() => r(false), ms))]);

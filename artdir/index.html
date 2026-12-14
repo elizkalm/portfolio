@@ -18,7 +18,7 @@
 <script>if (location.protocol !== 'file:') ['Medium', 'Roman'].forEach((n) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: 'assets/concept/OverusedGrotesk-' + n + '.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); });</script>
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
-<script>window.__pre = {}; if (!matchMedia('(prefers-reduced-motion: reduce), (min-width: 768px) and (max-width: 1099.98px)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
+<script>window.__pre = {}; if (matchMedia('(min-width: 1100px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
 <link rel="stylesheet" href="mockup.css?v=33">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
@@ -252,6 +252,6 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="mockup.js?v=41"></script>
-<script src="mockup-butterfly.js?v=17"></script>
+<script src="mockup-butterfly.js?v=18"></script>
 </body>
 </html>

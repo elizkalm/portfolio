@@ -2,8 +2,8 @@
 // Перенос бабочки черновика draft3-butterfly.js: сидит на первом экране на месте картинки из макета (.hero__sticker),
 // взлетает и сопровождает зрителя по разделам, при возврате наверх садится обратно.
 // Механика и числа полёта — из reference/chande-butterfly/MECHANIC.md (как в черновике, без изменений).
-// Решения Лизы (30.11, в силе): при «меньше движения» бабочки нет; с 14.12 и на телефоне — там она садится на свободные места (SPOTS), на планшете её нет;
-// прежнее «только компьютер» отменено; при «меньше движения» бабочки нет —
+// Решения Лизы (30.11, в силе): только компьютер (окно от 1024 px); при «меньше движения» бабочки нет —
+// 14.12 пробовали на телефоне (садилась на свободные места) — Лиза: «плохого качества и глючит», убрали; та версия — в истории сайта, коммит 9ccd4b5
 // остаётся картинка; размер — по макету (в гнезде и в полёте одинаковый); тень на всех разделах; бабочка под меню и кнопкой.
 // Рисует three.js r185 (vendor/three, MIT). На компьютере картинки-бабочки нет — сразу объёмная (10.12).
 // Обычный скрипт, не модуль (11.12): Лиза открывает mockup.html файлом, а Chrome не грузит модули со страницы-файла.
@@ -72,27 +72,6 @@ const POINTS = {
   experience: { x: 0.54, y: 0.22, w: 0.6 },  // над шапками карточек, посередине (13 %)
   skills:     { x: 0.58, y: 0.88, w: 0.6 },  // под облаком плашек (8 %)
 };
-// Узкий экран (Лиза 14.12, вариант 2): точки разделов не годятся — текст во всю ширину. Бабочка садится на свободные места и едет
-// вместе со страницей, как в гнезде. Места — центр сидящей бабочки в ед. макета (--u) от левого верхнего угла блока; подобраны расчётом
-// на 390: прямоугольник 60×50 (бабочка с тенью) без текста, картинок и плашек с запасом 6 px. a — наклон от «головой вверх», °.
-// Место годится, когда оно на экране и его ничто не накрывает (следующая карточка, кнопка «Резюме», меню, падающая плашка) — проверка касанием точек.
-// Свободного места на экране нет — бабочка улетает за край окна в сторону прокрутки; тёмные блоки — как на компьютере.
-const SPOTS = [
-  { sel: "#about", x: 340, y: 30, a: -16 },      // справа от «Обо мне»
-  { sel: "#about", x: 352, y: 101, a: 12 },      // справа от «70+»
-  { sel: "#about", x: 306, y: 553, a: -10 },     // под кнопкой
-  { sel: ".card", i: 0, x: 314, y: 541, a: 10 },
-  { sel: ".card", i: 1, x: 300, y: 377, a: -12 },
-  { sel: ".card", i: 1, x: 286, y: 645, a: 14 }, // нижнее поле карточки — видно, пока она лежит в стопке
-  { sel: ".card", i: 2, x: 314, y: 389, a: -14 },
-  { sel: ".card", i: 3, x: 314, y: 465, a: 12 },
-  { sel: ".card", i: 3, x: 290, y: 645, a: -10 },
-  { sel: "#skills", x: 330, y: 29, a: -14 },     // справа от «Навыки»
-  { sel: "#skills", x: 354, y: 741, a: 10 },     // у коротких строк плашек
-  { sel: "#skills", x: 354, y: 813, a: -12 },
-];
-const NARROW_SPEED = 2.2;   // узкий экран: полёт быстрее (места в сотнях px друг от друга по прокрутке), ×2,2 к единице оригинала
-const NARROW_STEER = 1.7;   // … и подруливание резче: садится за ~1 с, а не плавает над текстом по 2–2,5 с
 const SECTIONS = ["top", "works", "about", "experience", "skills", "contacts"];
 // Тёмные блоки (Лиза 10.12): в них бабочки нет — тёмный блок как бы ближе к зрителю, бабочка улетает за его край
 // и прячется (холст обрезается ровно по краю блока), на светлом блоке вылетает обратно из-за края
@@ -123,9 +102,7 @@ const loadThree = () => (THREE ? Promise.resolve(THREE) : Promise.all([prefetch(
   .then(() => Promise.all([addScript(THREE_SRC), addScript(TEX_SRC)])).then(() => (THREE = window.THREE)));
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const wide = matchMedia("(min-width: 1100px)");   // с той же ширины, где начинается раскладка компьютера (mockup.css); уже — картинка
-// планшет (768–1099): бабочки нет, как было до 14.12 — места SPOTS подобраны под телефон, на планшете они попадают на текст (замер 14.12)
-const tablet = matchMedia("(min-width: 768px) and (max-width: 1099.98px)");
+const desktop = matchMedia("(min-width: 1100px)");   // с той же ширины, где начинается раскладка компьютера (mockup.css); уже — картинка
 
 // ===== Бабочка: плоская картинка, разрезанная по телу на два крыла, крылья машут вокруг оси тела =====
 // Оси: размах — Y, тело — X (голова к +X), спина — к камере (+Z). Как у оригинала.
@@ -228,7 +205,7 @@ let live = null;
 
 function mount() {
   destroy();
-  if (reduced || tablet.matches) return signalReady();   // бабочки не будет — интро не ждёт
+  if (reduced || !desktop.matches) return signalReady();   // бабочки не будет — интро не ждёт
   const sections = SECTIONS.map((key) => ({ key, el: document.getElementById(key) })).filter((o) => o.el);
   const sticker = document.querySelector(NEST.sel);
   if (!sticker || !sections.length) return signalReady();
@@ -236,39 +213,15 @@ function mount() {
   // на компьютере картинки нет совсем (Лиза 10.12: «без картинки», как в продуктовом) — сразу объёмная;
   // картинка возвращается, только если объёмная не смогла запуститься (нет WebGL) или окно стало узким
   sticker.style.visibility = "hidden";
-  // метка центра бабочки внутри повёрнутой рамки картинки — в долях рамки: на узком экране рамка меньше (макет 318:2), метка едет с ней
+  // метка центра бабочки внутри повёрнутой рамки картинки
   const mark = document.createElement("i");
-  mark.style.cssText = `position:absolute;left:${(NEST.x / 134.652) * 100}%;top:${(NEST.y / 93.671) * 100}%;width:0;height:0;pointer-events:none`;
+  mark.style.cssText = `position:absolute;left:calc(${NEST.x} * var(--u));top:calc(${NEST.y} * var(--u));width:0;height:0;pointer-events:none`;
   sticker.append(mark);
 
   const root = document.documentElement;
-  const narrow = !wide.matches;                                                                    // телефон — садится на места SPOTS
-  const steer = MOTION.steer * (narrow ? NARROW_STEER : 1);
-  const u = () => (innerWidth / MOTION.base) * (narrow ? NARROW_SPEED : 1);                       // единица полёта — как у оригинала
+  const u = () => innerWidth / MOTION.base;                                                        // единица полёта — как у оригинала
   const fu = () => parseFloat(root.style.getPropertyValue("--u")) || root.clientWidth / 1440;     // единица макета — --u страницы
-  let stW = 0;                                                                                     // ширина рамки картинки, px
-  const measure = () => (stW = parseFloat(getComputedStyle(sticker).width) || 134.652 * fu());
-  measure();
-  const wing = () => (NEST.span / 134.652) * stW;                                                  // размах — как картинка в макете (на компьютере = NEST.span ед.)
-  const spots = narrow ? SPOTS.map((o) => ({ ...o, host: o.i === undefined ? document.querySelector(o.sel) : document.querySelectorAll(o.sel)[o.i], h: -Math.PI / 2 + (o.a * Math.PI) / 180 })).filter((o) => o.host) : [];
-  const spotXY = (o) => { const r = o.host.getBoundingClientRect(), f = fu(); return { x: r.left + o.x * f, y: r.top + o.y * f }; };
-  // место годится: целиком на экране (ниже меню, выше низа) и все пять точек под бабочкой принадлежат своему блоку
-  const inBounds = (o) => { const { x, y } = spotXY(o), H = innerHeight; return y >= H * 0.1 && y <= H - P.s * 1.2 && x >= 0 && x <= innerWidth; };
-  const isFree = (o) => {
-    if (!inBounds(o)) return false;
-    const { x, y } = spotXY(o), w = P.s;
-    return [[0, 0], [-0.45, 0], [0.45, 0], [0, -0.3], [0, 0.35]].every(([a, b]) => { const e = document.elementFromPoint(x + a * w, y + b * w); return e && o.host.contains(e) && !e.closest(".chip"); });   // падающая плашка «Навыков» — вспархивает
-  };
-  let spot = null, pickAt = -1, sitting = null, lastDir = 1;
-  // выбор места не чаще раза в 0,12 с: прежнее, пока годится, иначе ближайшее к бабочке. Ушло за край окна — выбор сразу,
-  // иначе при быстрой прокрутке бабочка уезжала бы с ним за экран (проверка касанием дороже — она раз в 0,12 с)
-  const pick = () => {
-    if (t - pickAt < 0.12 && (!spot || inBounds(spot))) return spot;
-    pickAt = t;
-    if (spot && isFree(spot)) return spot;
-    const ok = spots.filter(isFree), d = (o) => { const q = spotXY(o); return Math.hypot(q.x - P.x, q.y - P.y); };
-    return (spot = ok.length ? ok.reduce((a, b) => (d(a) < d(b) ? a : b)) : null);
-  };
+  const wing = () => NEST.span * fu();                                                             // размах — по макету, всегда
   const nest = () => {
     const m = mark.getBoundingClientRect(), r = sticker.getBoundingClientRect();
     return { x: m.left, y: m.top, top: r.top, bottom: r.bottom };
@@ -302,7 +255,6 @@ function mount() {
     released = true;
     returning = false;
     perched = false;
-    sitting = null;
     shownFor = 0;
     const N = nest();            // вылетает из гнезда — там, где оно сейчас на экране
     P.x = N.x;
@@ -326,22 +278,15 @@ function mount() {
     const H = innerHeight, m = P.s * 1.1;   // m — запас: бабочка с тенью целиком за краем блока
     const bands = Object.values(dark).map((el) => el.getBoundingClientRect());
     let tx, ty;
-    const sp0 = narrow && !perched && !returning ? pick() : null;
     if (perched || returning) {
       tx = N.x;
       ty = N.y;
-    } else if (sp0) {
-      ({ x: tx, y: ty } = spotXY(sp0));
     } else if (dark[key]) {
       // тёмный блок посередине окна: летит за ближний его край и прячется; пока блок во весь экран — ждёт за краем окна
       const r = dark[key].getBoundingClientRect();
       tx = P.x;
       ty = Math.abs(P.y - r.top) < Math.abs(P.y - r.bottom) ? r.top + m : r.bottom - m;
       ty = Math.max(-m * 1.5, Math.min(H + m * 1.5, ty));
-    } else if (narrow) {
-      // свободного места на экране нет — улетает за край окна в сторону прокрутки
-      tx = innerWidth * 0.8;
-      ty = lastDir < 0 ? -m * 1.5 : H + m * 1.5;
     } else {
       const p = POINTS[key] || POINTS.top;
       const W = MOTION.wander * U * (p.w ?? 1);
@@ -356,30 +301,23 @@ function mount() {
     }
 
     const vmax = MOTION.speed * U;
-    // узкий экран: долетела до свободного места — садится; место пропало (уехало, накрыла карточка) — вспархивает
-    if (narrow && !perched) {
-      if (sitting && sitting !== sp0) { sitting = null; P.vy = -MOTION.kickY * U * 0.5; }
-      if (!sitting && sp0 && Math.hypot(tx - P.x, ty - P.y) < MOTION.perchSnap * U) sitting = sp0;
-    }
-    if (perched || sitting) {
-      // сидит: стоит ровно в гнезде (или на месте) и едет вместе со страницей; курс доворачивается к курсу гнезда (места)
+    if (perched) {
+      // сидит: стоит ровно в гнезде и едет вместе со страницей; курс доворачивается к курсу гнезда
       P.x = tx; P.y = ty; P.vx = 0; P.vy = 0;
-      let dh = (perched ? NEST.heading : sitting.h) - P.heading;
+      let dh = NEST.heading - P.heading;
       dh = Math.atan2(Math.sin(dh), Math.cos(dh));
       P.heading += dh * (1 - Math.exp(-dt * MOTION.perchHeadingRate));
       // на виду (проявилась и гнездо целиком в окне) — копит время до вылета
-      if (perched && !narrow) {   // узкий экран: из гнезда — только прокруткой (на первом экране свободных мест нет)
-        const inView = N.top >= 0 && N.bottom <= innerHeight;
-        shownFor = ready && P.a > 0.85 && inView ? shownFor + dt : 0;
-        if (shownFor >= MOTION.holdIn) release();
-      }
+      const inView = N.top >= 0 && N.bottom <= innerHeight;
+      shownFor = ready && P.a > 0.85 && inView ? shownFor + dt : 0;
+      if (shownFor >= MOTION.holdIn) release();
     } else {
       // подруливание с торможением у цели
       const dx = tx - P.x, dy = ty - P.y;
       const d = Math.hypot(dx, dy) || 1;
-      const want = Math.min(vmax, d * steer);
-      P.vx += ((dx / d) * want - P.vx) * steer * dt;
-      P.vy += ((dy / d) * want - P.vy) * steer * dt;
+      const want = Math.min(vmax, d * MOTION.steer);
+      P.vx += ((dx / d) * want - P.vx) * MOTION.steer * dt;
+      P.vy += ((dy / d) * want - P.vy) * MOTION.steer * dt;
       P.x += P.vx * dt;
       P.y += P.vy * dt;
       // вернулась к гнезду — садится
@@ -401,7 +339,7 @@ function mount() {
       }
       P.roll += (Math.max(-MOTION.rollMax, Math.min(MOTION.rollMax, -turn * MOTION.rollGain)) - P.roll) * (1 - Math.exp(-dt * MOTION.rollRate));
     }
-    if (perched || sitting) P.roll += (0 - P.roll) * (1 - Math.exp(-dt * MOTION.rollRate));
+    if (perched) P.roll += (0 - P.roll) * (1 - Math.exp(-dt * MOTION.rollRate));
     P.s = wing();
     if (ready) P.a += (1 - P.a) * (1 - Math.exp(-dt * MOTION.fadeRate));
 
@@ -409,7 +347,7 @@ function mount() {
     const sp = Math.hypot(P.vx, P.vy);
     let rate = MOTION.flap * (1 + Math.min(1, sp / Math.max(1, vmax)) * MOTION.flapBoost);
     let ampT = 1;
-    if (perched || sitting) {
+    if (perched) {
       if (!P.flapEnd && t >= P.nextFlap) {
         const n = Math.random() < MOTION.perchTwoFlaps ? 2 : 1;
         bf.setPhase(0);
@@ -466,16 +404,15 @@ function mount() {
   const onScroll = (first) => {
     const dir = Math.sign(scrollY - lastScroll);
     lastScroll = scrollY;
-    if (dir) lastDir = dir;
     const N = nest(), H = innerHeight;
     if (!released) {
       if ((dir > 0 && N.bottom < H * MOTION.releaseAt) || (first === true && N.bottom < 0)) release();
       return;
     }
-    if (!returning && dir < 0 && N.bottom > 0) { returning = true; sitting = null; }
+    if (!returning && dir < 0 && N.bottom > 0) returning = true;
     else if (returning && dir > 0 && N.bottom < H * MOTION.releaseAt) returning = false;
   };
-  const onResize = () => { measure(); if (st) st.view.S = 0; };
+  const onResize = () => st && (st.view.S = 0);
 
   const me = {
     stop() {
@@ -529,6 +466,5 @@ function destroy() {
 }
 
 mount();
-wide.addEventListener("change", mount);
-tablet.addEventListener("change", mount);   // раскладка сменилась (поворот планшета) — бабочка заново, со своими местами
+desktop.addEventListener("change", mount);
 })();

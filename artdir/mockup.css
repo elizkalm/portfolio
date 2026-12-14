@@ -80,7 +80,7 @@ img { display: block; }
 .sticker img { position: absolute; left: 0; top: calc(-109.934 * var(--u)); width: calc(134.652 * var(--u)); height: calc(203.604 * var(--u)); }
 .hero__sticker { left: calc(1131 * var(--u)); top: calc(234.611 * var(--u)); }
 /* объёмная бабочка (mockup-butterfly.js, Лиза 09.12): маленький холст едет за ней поверх страницы,
-   под кнопкой «Резюме» (20) и меню при прокрутке (30); мышь не ловит. Картинка выше — запасная: планшет, «меньше движения» или нет WebGL */
+   под кнопкой «Резюме» (20) и меню при прокрутке (30); мышь не ловит. Картинка выше — запасная: телефон, планшет, «меньше движения» или нет WebGL */
 .bfly { position: fixed; left: 0; top: 0; z-index: 15; pointer-events: none; will-change: transform; }
 
 .hero__in { left: calc(530.7 * var(--u)); top: calc(512 * var(--u)); }
