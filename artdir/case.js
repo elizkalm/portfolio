@@ -4,7 +4,7 @@
    Этот файл подключён раньше mockup.js — чтобы успеть подписаться на page-init
    Здесь только своё: интро первого экрана, шторки картинок, стопка экранов. Запуск — по событию page-init из mockup.js
    (после шрифтов, до общих анимаций прокрутки) */
-addEventListener('page-init', () => { caseIntro(); caseImages(); caseScreens(); caseNav(); });
+addEventListener('page-init', () => { caseIntro(); caseImages(); caseScreens(); caseNav(); caseCta(); });
 
 /* ===== Интро первого экрана: обложка открывается шторкой снизу (как фото на главной), плашка выезжает снизу, как «Резюме»,
    название и сведения всплывают. Пришли с главной (from-works) — обложка уже на экране, сразу выезжает плашка ===== */
@@ -107,9 +107,10 @@ function caseScreens() {
   update();
 }
 
-/* ===== Навигация по кейсу (Лиза 14.12, вариант 4 из теста): номера разделов в правом поле под меню сайта.
+/* ===== Навигация по кейсу (Лиза 14.12, вариант 4 из теста; телефон и планшет — 15.12).
    Разделы — строки с подписью, цифры и экраны; названия берутся из подписей, так что у продуктового кейса список свой.
-   Видна после первого экрана и до соседних кейсов; на тёмном блоке — светлая. На узком экране спрятана (case.css) ===== */
+   Видна после первого экрана и до соседних кейсов. На компьютере — номера справа под меню, на тёмном блоке светлые.
+   На узком экране — плашка с текущим разделом внизу слева, по нажатию — список (вид — case.css) ===== */
 function caseNav() {
   if (document.querySelector('.nx')) return;   // тестовая страница с вариантами — там своя навигация (test/case-end.js)
   const secs = [...document.querySelectorAll('.cs-row, .cs-stats, .cs-screens')];
@@ -119,18 +120,54 @@ function caseNav() {
   const nav = document.createElement('nav');
   nav.className = 'cnav';
   nav.setAttribute('aria-label', 'Разделы кейса');
-  nav.innerHTML = names.map((n, i) => `<a href="#" data-i="${i}"><span class="cnav__tip">${n}</span>${pad(i)}</a>`).join('');
+  nav.innerHTML = `<div class="cnav__list" id="cnav-list" data-lenis-prevent>${names.map((n, i) => `<a href="#" data-i="${i}"><span class="cnav__tip">${n}</span><span class="cnav__n">${pad(i)}</span></a>`).join('')}</div>
+    <button class="cnav__now" type="button" aria-expanded="false" aria-controls="cnav-list"><span class="cnav__name"><span class="cnav__win"><span class="cnav__tape">${names.map((n, i) => `<span class="cnav__row">${pad(i)}&ensp;${n}</span>`).join('')}</span></span></span><span class="cnav__arrow"><img src="assets/mockup/arrow.svg" alt=""></span></button>`;
   document.body.append(nav);
-  const links = [...nav.querySelectorAll('a')];
-  links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(secs[+a.dataset.i].getBoundingClientRect().top + scrollY - 120 * unit()); }));
+  const links = [...nav.querySelectorAll('a')], btn = nav.querySelector('.cnav__now'), win = nav.querySelector('.cnav__win'), tape = nav.querySelector('.cnav__tape'), rows = [...tape.children];
+  const open = (on) => { nav.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on); };
+  btn.addEventListener('click', () => open(!nav.classList.contains('is-open')));
+  document.addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+  // на узком экране сверху меньше воздуха, а «Экраны» встают ровно в начало — там сцена закреплена на весь экран
+  links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); open(false); const s = secs[+a.dataset.i];
+    goTo(s.getBoundingClientRect().top + scrollY - (compact.matches ? (s.matches('.cs-screens') ? 0 : 64) : 120) * unit()); }));
   const head = document.querySelector('.ch'), end = document.querySelector('.cs-pn') || document.querySelector('.foot-wrap');
   const darks = [...document.querySelectorAll('.cs-screens, .cs-quote')];
+  let cur = -1;
   const upd = () => {
-    nav.classList.toggle('is-on', head.getBoundingClientRect().bottom < innerHeight * .3 && end.getBoundingClientRect().top > innerHeight * .6);
-    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * .45) cur = i; });
-    links.forEach((a, i) => a.classList.toggle('is-cur', i === cur));
+    const on = head.getBoundingClientRect().bottom < innerHeight * .3 && end.getBoundingClientRect().top > innerHeight * .6;
+    nav.classList.toggle('is-on', on);
+    if (!on) open(false);
+    // раздел — текущий, когда его начало дошло до верхней четверти окна. Ниже нельзя: после короткого раздела («Что сделала») подсвечивался бы следующий
+    let i = 0; secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= innerHeight * .25) i = k; });
+    if (i !== cur) {
+      cur = i;
+      links.forEach((a, k) => { a.classList.toggle('is-cur', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      btn.setAttribute('aria-label', 'Разделы кейса, сейчас: ' + names[i]);
+      tape.style.transform = `translateY(${-100 * i / rows.length}%)`;
+      fit();
+    }
     const r = nav.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     nav.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.left <= x && w.right >= x && w.top <= y && w.bottom >= y; }));
+  };
+  // ширина плашки — по текущему названию
+  function fit() { win.style.width = compact.matches ? Math.ceil(rows[cur].getBoundingClientRect().width) + 'px' : ''; }
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: upd, onRefresh: () => { upd(); fit(); } });
+  upd();
+}
+
+/* ===== Жёлтая кнопка в конце кейса (Лиза 15.12): у соседних кейсов «Резюме» прокручивается в «Дальше →» и ведёт на следующий кейс,
+   назад — снова «Резюме». Это отдельная ссылка поверх: на «Резюме» висит скачивание файла (mockup.js). Адрес — у кнопки «Следующий кейс» ===== */
+function caseCta() {
+  const cta = document.querySelector('.cta'), next = document.querySelector('.cta-next'), btn = document.querySelector('.cs-pn__btn--next');
+  if (!cta || !next || !btn) return;
+  next.href = btn.getAttribute('href');
+  next.setAttribute('aria-label', 'Следующий кейс — ' + btn.querySelector('.cs-pn__name .roll__in, .cs-pn__name').textContent.trim());
+  const block = document.querySelector('.cs-pn');
+  const upd = () => {
+    const on = block.getBoundingClientRect().top <= innerHeight * .6;   // та же граница, на которой прячется навигация по кейсу
+    root.classList.toggle('is-next', on);
+    cta.tabIndex = on ? -1 : 0;
   };
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: upd, onRefresh: upd });
   upd();
