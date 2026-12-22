@@ -166,7 +166,9 @@ img { display: block; }
 .works__box { position: relative; width: 100%; aspect-ratio: 520 / 420; }
 /* у работы есть страница кейса — активная работа и её картинка нажимаются (только компьютер, см. works() в mockup.js) */
 /* рамка картинок не ловит нажатия (pointer-events: none — не закрывает список); у работы с кейсом картинка нажимается */
-.works.has-case .works__box { pointer-events: auto; cursor: pointer; }
+/* У каждой картинки своя область, включая видимый край под следующей работой. */
+.works__box .shot__img { pointer-events: auto; }
+.works__box a.shot__img:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
 .shot { position: absolute; inset: 0; margin: 0; transform-origin: 50% 0; will-change: transform; }
 .shot__img { position: absolute; inset: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--plate); }
 .shot__img img { display: block; width: 100%; height: 100%; object-fit: cover; }

@@ -6,6 +6,12 @@ gsap.registerPlugin(CustomEase, ScrollTrigger, SplitText);
 CustomEase.create('float', '.25,1,.5,1');
 CustomEase.create('osmo', '0.625, 0.05, 0, 1');
 
+// При открытии исходников двойным кликом папок опубликованного сайта нет.
+if (location.protocol === 'file:' && !location.pathname.endsWith('/index.html')) {
+  document.querySelectorAll('a[href^="case-"][href$="/"]').forEach(a => a.href = a.getAttribute('href').slice(0, -1) + '.html');
+  document.querySelectorAll('a[href^="./"]').forEach(a => a.href = a.getAttribute('href').replace('./', 'mockup.html'));
+}
+
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FLOAT = { y: 20, rot: 3, dur: 1.6, step: .03 };
@@ -191,7 +197,6 @@ function works() {
   const sec = document.querySelector('[data-works]');
   const items = [...sec.querySelectorAll('.work')];
   const shots = [...sec.querySelectorAll('.shot')];
-  const box = sec.querySelector('[data-gallery]');
   const stage = sec.querySelector('.works__stage');
   const dims = shots.map((s) => s.querySelector('.shot__dim'));
   const clamp = gsap.utils.clamp(0, 1);
@@ -227,7 +232,6 @@ function works() {
     cDescs.forEach((d, k) => d.classList.toggle('is-on', k === i));
     roll(i);
     items.forEach((it, k) => it.classList.toggle('is-active', k === i));
-    sec.classList.toggle('has-case', !!items[i].dataset.case);
     count.setAttribute('aria-label', `Работа ${i + 1} из ${n}`);
     gsap.to(digits, { y: -i * 25 * unit(), duration: reduce ? 0 : .5, ease: 'power2.out', overwrite: true });
     if (!reduce) gsap.fromTo(v4.matches ? cWords[i] : descWords[i], { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'float', stagger: .025, delay: .12, overwrite: true });
@@ -241,6 +245,8 @@ function works() {
     shots.forEach((s, k) => {
       const d = Math.min(e.slice(k + 1).reduce((a, b) => a + b, 0), STACK.depth + 1);
       s.style.zIndex = k;
+      const hidden = d >= STACK.depth + 1 || e[k] === 0;
+      if (s.inert !== hidden) s.inert = hidden;
       s.style.transform = `translateY(${(1 - e[k]) * from - Math.min(d, STACK.depth) * lift * u}px) scale(${1 - Math.min(d, STACK.depth) * STACK.shrink})`;
       s.style.opacity = d > STACK.depth ? STACK.depth + 1 - d : 1;
       dims[k].style.opacity = STACK.dim1 * Math.min(d, 1) + STACK.dimMore * Math.min(Math.max(d - 1, 0), 2);
@@ -248,10 +254,17 @@ function works() {
     setActive(Math.round(f));
   };
 
-  const caseOf = (i) => items[i].dataset.case;
+  const caseOf = (i) => shots[i].querySelector('a.shot__img')?.href;
   items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
-  box.addEventListener('click', () => { if (caseOf(active)) openCase(caseOf(active), shots[active].querySelector('.shot__img')); });
-  sec.classList.toggle('has-case', !!items[0].dataset.case);
+  shots.forEach((shot, i) => {
+    const link = shot.querySelector('a.shot__img');
+    if (!link) return;
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!document.querySelector('.case-open')) openCase(caseOf(i), link);
+    });
+  });
   toc.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   fit();
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });

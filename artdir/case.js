@@ -13,7 +13,7 @@ function caseReturn() {
   back.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const remember = () => {
-      try { sessionStorage.setItem('return-to-works', location.pathname.split('/').pop()); } catch (e) {}
+      try { sessionStorage.setItem('return-to-works', location.pathname.split('/').filter(Boolean).pop().replace(/\.html$/, '') + '/'); } catch (e) {}
     };
     if (reduce) { remember(); return; }
     e.preventDefault();
@@ -163,7 +163,7 @@ function caseNav() {
   nav.className = 'cnav';
   nav.setAttribute('aria-label', 'Разделы кейса');
   nav.innerHTML = `<div class="cnav__list" id="cnav-list" data-lenis-prevent>${names.map((n, i) => `<a href="#" data-i="${i}"><span class="cnav__tip">${n}</span><span class="cnav__n">${pad(i)}</span></a>`).join('')}</div>
-    <button class="cnav__now" type="button" aria-expanded="false" aria-controls="cnav-list"><span class="cnav__name"><span class="cnav__win"><span class="cnav__tape">${names.map((n, i) => `<span class="cnav__row">${pad(i)}&ensp;${n}</span>`).join('')}</span></span></span><span class="cnav__arrow"><img src="assets/mockup/arrow.svg" alt=""></span></button>`;
+    <button class="cnav__now" type="button" aria-expanded="false" aria-controls="cnav-list"><span class="cnav__name"><span class="cnav__win"><span class="cnav__tape">${names.map((n, i) => `<span class="cnav__row">${pad(i)}&ensp;${n}</span>`).join('')}</span></span></span><span class="cnav__arrow"><img src="${new URL("assets/mockup/arrow.svg", document.querySelector(".logo").href).href}" alt=""></span></button>`;
   document.body.append(nav);
   const links = [...nav.querySelectorAll('a')], btn = nav.querySelector('.cnav__now'), win = nav.querySelector('.cnav__win'), tape = nav.querySelector('.cnav__tape'), rows = [...tape.children];
   const open = (on) => { nav.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on); };
