@@ -208,6 +208,7 @@ function mount() {
   if (reduced || !desktop.matches) return signalReady();   // бабочки не будет — интро не ждёт
   const sections = SECTIONS.map((key) => ({ key, el: document.getElementById(key) })).filter((o) => o.el);
   const sticker = document.querySelector(NEST.sel);
+  const digits = document.querySelector("[data-flight-digits]");
   if (!sticker || !sections.length) return signalReady();
   const dark = Object.fromEntries(DARK.map((id) => [id, document.getElementById(id)]).filter(([, el]) => el));
   // на компьютере картинки нет совсем (Лиза 10.12: «без картинки», как в продуктовом) — сразу объёмная;
@@ -292,6 +293,11 @@ function mount() {
       const W = MOTION.wander * U * (p.w ?? 1);
       tx = p.x * innerWidth + Math.sin(t * 0.53) * W + Math.sin(t * 1.31) * W * 0.35;
       ty = p.y * H + Math.sin(t * 0.71 + 1.3) * W * 0.6 + Math.cos(t * 1.7) * W * 0.25;
+      if (digits && key === "top") {
+        const box = digits.getBoundingClientRect();
+        tx = box.left + box.width * (.5 + .31 * Math.sin(t * .79));
+        ty = box.top + box.height * (.36 + .29 * Math.sin(t * 1.58));
+      }
       // точка ещё под уходящим тёмным блоком — бабочка вылетает из-за его края и держится у края со светлой стороны
       const r = bands.find((b) => ty > b.top - m && ty < b.bottom + m);
       if (r) {
