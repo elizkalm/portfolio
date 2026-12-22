@@ -4,31 +4,69 @@
    Этот файл подключён раньше mockup.js — чтобы успеть подписаться на page-init
    Здесь только своё: интро первого экрана, шторки картинок, стопка экранов. Запуск — по событию page-init из mockup.js
    (после шрифтов, до общих анимаций прокрутки) */
-addEventListener('page-init', () => { caseIntro(); caseReturn(); caseImages(); caseScreens(); caseNav(); caseCta(); });
+const host = window.frameElement?.classList.contains('case-layer') ? window.frameElement : null;
+addEventListener('page-init', async () => {
+  await document.querySelector('.ch__box img').decode().catch(() => {});
+  if (host) {
+    root.classList.add('from-works');
+    const show = new Promise(resolve => addEventListener('cover-show', resolve, { once: true }));
+    caseCover();
+    host.dispatchEvent(new Event('cover-ready'));
+    await show;
+  }
+  caseIntro(); caseReturn(); caseImages(); caseScreens(); caseNav(); caseCta();
+});
 
 function caseReturn() {
   const back = document.querySelector('.ch__back');
+  // Прямая ссылка: сохраняем в браузере последний кадр при смене документов.
+  if (!host && !reduce) {
+    addEventListener('pageswap', event => { if (!exit) event.viewTransition?.skipTransition(); });
+  }
   if (!back) return;
-  let exit;
+  let exit, leaving = false;
+  const requestClose = () => {
+    if (leaving || exit) return;
+    leaving = true;
+    parent.history.back();
+  };
+  if (host) {
+    document.querySelectorAll('a[href]').forEach(a => {
+      if (a.origin !== location.origin || a.getAttribute('href').startsWith('#') || a === back) return;
+      if (a.matches('.cs-pn__btn, .cta-next')) {
+        a.addEventListener('click', e => {
+          if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          parent.dispatchEvent(new CustomEvent('case-link', { detail: a.href }));
+        });
+      } else a.target = '_top';
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape') requestClose(); });
+    addEventListener('cover-hide', () => leave());
+  }
   back.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (exit) return;
+    if (host) requestClose();
+    else leave();
+  });
+  function leave() {
     const remember = () => {
       try { sessionStorage.setItem('return-to-works', location.pathname.split('/').filter(Boolean).pop().replace(/\.html$/, '') + '/'); } catch (e) {}
     };
-    if (reduce) { remember(); return; }
-    e.preventDefault();
-    if (exit) return;
+    if (reduce) { remember(); location.assign(back.href); return; }
     lenis?.stop();
     const pos = { y: scrollY };
     exit = gsap.timeline({ onComplete: () => {
-      remember();
-      location.assign(back.href);
+      if (host) host.dispatchEvent(new Event('cover-exit'));
+      else { remember(); location.assign(back.href); }
     } });
     // caseCover уже управляет transform при прокрутке. Сдвигаем плашку отдельно.
     const plate = document.querySelector('.ch__plate');
     const move = { percent: 0 };
     exit.to('.ch__plate > *', { y: 20, opacity: 0, duration: .28, ease: 'power2.in', overwrite: 'auto' }, 0)
-      .to('.logo, .cta, .nav--float', { opacity: 0, duration: .3, overwrite: 'auto' }, 0)
+      .to('.logo, .cta, .cta-next, .nav--float, .cs', { opacity: 0, duration: .3, overwrite: 'auto' }, 0)
       .to(move, { percent: 100, duration: .55, ease: 'osmo', onUpdate: () => {
         plate.style.translate = '0 ' + move.percent + '%';
       } }, .08)
@@ -36,14 +74,14 @@ function caseReturn() {
         if (lenis) lenis.scrollTo(pos.y, { immediate: true, force: true });
         else window.scrollTo(0, pos.y);
       } }, 0);
-  });
+  }
   addEventListener('pageshow', (e) => {
     if (!e.persisted || !exit) return;
     exit.kill();
     exit = null;
     document.querySelector('.ch__plate').style.translate = '';
     gsap.set('.ch__plate > *, .logo, .cta', { clearProps: 'opacity,visibility,transform' });
-    gsap.set('.nav--float', { clearProps: 'opacity' });
+    gsap.set('.nav--float, .cs, .cta-next', { clearProps: 'opacity' });
     lenis?.start();
   });
 }
@@ -52,7 +90,7 @@ function caseReturn() {
    название и сведения всплывают. Пришли с главной (from-works) — обложка уже на экране, сразу выезжает плашка ===== */
 function caseIntro() {
   root.classList.add('is-ready');
-  caseCover();
+  if (!host) caseCover();
   if (reduce) return;
   const from = root.classList.contains('from-works'), t = from ? -.35 : 0;
   const tl = gsap.timeline({ paused: true });

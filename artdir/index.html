@@ -19,7 +19,7 @@
 <!-- файлы объёмной бабочки (three и текстура) — тоже сразу, вместе со шрифтами: интро ждёт её запуска, чтобы тяжёлый кадр запуска
      не попал на движение (Лиза 11.12). Только на компьютере и без «уменьшить движение» — те же условия, что в mockup-butterfly.js -->
 <script>window.__pre = {}; if (matchMedia('(min-width: 1100px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) ['vendor/three/three.classic.min.js', 'assets/mockup/butterfly-3d.data.js'].forEach((src) => { window.__pre[src] = new Promise((ok) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', as: 'script', href: src, onload: ok, onerror: ok }); document.head.append(l); }); });</script>
-<link rel="stylesheet" href="mockup.css?v=37">
+<link rel="stylesheet" href="mockup.css?v=38">
 <!-- единица вёрстки — до первой отрисовки и уже без полосы прокрутки (она в стилях всегда на месте), как потом считает mockup.js.
      Иначе первый кадр рисовался по ширине вместе с полосой, а скрипт пересчитывал — вся страница сдвигалась на 1–4 px (Лиза 11.12) -->
 <!-- уже 1100 — своя раскладка, единица другая (та же формула в mockup.js) -->
@@ -34,7 +34,6 @@ try {
   const covers = {
     "case-brax/": "assets/mockup/work-brax.webp",
     "case-devinbox/": "assets/mockup/work-devinbox-full.webp",
-    "case-hlcard/": "assets/mockup/work-hlcard-full.webp",
     "case-pinnacle/": "assets/mockup/work-pinnacle-full.webp"
   };
   if (Object.prototype.hasOwnProperty.call(covers, back) && location.hash === '#works') {
@@ -43,6 +42,10 @@ try {
     cover.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
     cover.className = 'case-open';
     cover.style.cssText = 'width:100%;height:100%;object-fit:cover';
+    if (!cover.hidden) {
+      document.documentElement.classList.add('wait-cover');
+      addEventListener('pagereveal', e => { window.returnTransition = e.viewTransition; }, { once: true });
+    }
     cover.alt = '';
     cover.dataset.case = back;
     cover.src = matchMedia('(max-width: 430px)').matches ? covers[back].replace('-full.', '-800.') : covers[back];
@@ -105,7 +108,7 @@ try {
         <span class="work__name">Smart Home<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Брендинг для устройств умного дома</p></div></div>
       </li>
-      <li class="work" data-case="case-hlcard/">
+      <li class="work">
         <span class="work__name">HLCard<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Айдентика, приложение и лендинг криптокарты · за <b>1 месяц</b></p></div></div>
       </li>
@@ -129,10 +132,10 @@ try {
       <div class="works__frame"><div class="works__box" data-gallery>
       <figure class="shot"><a class="shot__img" href="case-brax/"><img fetchpriority="low" src="assets/mockup/work-brax.webp" alt="BRAX — сайт смартфона"></a><i class="shot__dim"></i></figure>
       <figure class="shot"><a class="shot__img" href="case-devinbox/"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-devinbox-800.webp"><img fetchpriority="low" src="assets/mockup/work-devinbox-full.webp" alt="DevInbox"></picture></a><i class="shot__dim"></i></figure>
-      <figure class="shot"><div class="shot__img"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-smart-home-800.webp"><img fetchpriority="low" src="assets/mockup/work-smart-home-full.webp" alt="Smart Home"></picture></div><i class="shot__dim"></i></figure>
-      <figure class="shot"><a class="shot__img" href="case-hlcard/"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-hlcard-800.webp"><img fetchpriority="low" src="assets/mockup/work-hlcard-full.webp" alt="HLCard"></picture></a><i class="shot__dim"></i></figure>
+      <figure class="shot"><div class="shot__img shot__img--locked" aria-disabled="true"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-smart-home-800.webp"><img fetchpriority="low" src="assets/mockup/work-smart-home-full.webp" alt="Smart Home"></picture><span class="shot__lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Кейс скоро</span></div><i class="shot__dim"></i></figure>
+      <figure class="shot"><div class="shot__img shot__img--locked" aria-disabled="true"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-hlcard-800.webp"><img fetchpriority="low" src="assets/mockup/work-hlcard-full.webp" alt="HLCard"></picture><span class="shot__lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Кейс скоро</span></div><i class="shot__dim"></i></figure>
       <figure class="shot"><a class="shot__img" href="case-pinnacle/"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-pinnacle-800.webp"><img fetchpriority="low" src="assets/mockup/work-pinnacle-full.webp" alt="Pinnacle"></picture></a><i class="shot__dim"></i></figure>
-      <figure class="shot"><div class="shot__img"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-web3-800.webp"><img fetchpriority="low" src="assets/mockup/work-web3-full.webp" alt="Web3 projects"></picture></div><i class="shot__dim"></i></figure>
+      <figure class="shot"><div class="shot__img shot__img--locked" aria-disabled="true"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-web3-800.webp"><img fetchpriority="low" src="assets/mockup/work-web3-full.webp" alt="Web3 projects"></picture><span class="shot__lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Кейс скоро</span></div><i class="shot__dim"></i></figure>
     </div></div>
     </div>
   </div>
@@ -271,7 +274,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=47"></script>
+<script src="mockup.js?v=48"></script>
 <script src="mockup-butterfly.js?v=19"></script>
 </body>
 </html>

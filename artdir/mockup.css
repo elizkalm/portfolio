@@ -446,3 +446,21 @@ img { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
 }
+
+/* Закрытые кейсы остаются в стопке и не пропускают нажатия на нижнюю карточку. */
+.shot__img--locked img { opacity: .36; }
+.shot__lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); color: white; font-size: calc(20 * var(--u)); letter-spacing: -.02em; }
+.shot__lock svg { width: 1.15em; height: 1.15em; }
+.case-layer { position: fixed; inset: 0; border: 0; width: 100vw; height: 100%; z-index: 59; background: var(--bg); opacity: 0; }
+.case-open { pointer-events: auto; }
+
+/* При возврате из отдельной вкладки старый кадр остаётся поверх главной
+   вплоть до готовности обложки. Остальные переходы не меняются. */
+@view-transition { navigation: auto; }
+::view-transition-group(root), ::view-transition-new(root), ::view-transition-old(root) { animation: none; }
+@keyframes hold-cover { from, to { opacity: 1; } }
+html.wait-cover::view-transition-new(root) { opacity: 0; }
+html.wait-cover::view-transition-old(root) { animation: hold-cover 5s linear; mix-blend-mode: normal; }
+html:has(iframe.case-layer) { overflow-y: hidden; }
+html.case-gutter { scrollbar-gutter: stable; }
+.work.is-active:not([data-case]) { cursor: default; }

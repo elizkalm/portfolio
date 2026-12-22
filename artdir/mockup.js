@@ -92,19 +92,114 @@ function floatNav() {
   } });
 }
 
-/* ===== Открытие кейса (Лиза 14.12): картинка работы вырастает из рамки на весь экран, и кейс открывается с того же кадра —
-   его первый экран начинается с обложки во весь экран (case.js). Картинка растёт в своих пропорциях, лишнее срезается по рамке.
-   Флаг в sessionStorage говорит странице кейса, что картинка уже на экране — её не нужно открывать заново ===== */
-function openCase(url, from) {
-  if (reduce || !from || document.querySelector('.case-open')) { location.href = url; return; }
-  animateCover(from, false, () => {
-    try { sessionStorage.setItem('case-from-works', '1'); } catch (e) {}
-    location.href = url;
-  });
+/* Пока открыт кейс, главная и её изображения остаются в памяти.
+   Слой показываем только после декодирования обложки, а убираем за обратной анимацией. */
+const homeURL = new URL('./', location.href);
+const homeTitle = document.title;
+let currentCase = null;
+const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+function positionWork(link) {
+  const section = link.closest('[data-works]');
+  const index = [...section.querySelectorAll('.shot__img')].indexOf(link);
+  const y = section.getBoundingClientRect().top + scrollY + index * window.__worksTravel();
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else scrollTo(0, y);
+  ScrollTrigger.update();
 }
 
+async function openCase(url, link, mode = 'open') {
+  if (!link || location.protocol === 'file:' || !history.pushState) {
+    location.assign(url);
+    return;
+  }
+  const prev = currentCase;
+  if (prev && (prev.busy || mode !== 'next')) return;
+  const layer = document.createElement('iframe');
+  layer.className = 'case-layer';
+  layer.title = link.querySelector('img').alt;
+  layer.tabIndex = -1;
+  const state = currentCase = { layer, link, busy: true };
+  const ready = new Promise(resolve => layer.addEventListener('cover-ready', resolve, { once: true }));
+  const timer = setTimeout(() => {
+    if (state === currentCase && state.busy) location.assign(url);
+  }, 10000);
+  if (!prev && innerWidth > root.clientWidth) root.classList.add('case-gutter');
+  layer.src = url;
+  document.body.append(layer);
+  lenis?.stop();
+  const grow = mode === 'open' && !reduce
+    ? new Promise(done => animateCover(link, false, done)) : Promise.resolve();
+  await Promise.all([ready, grow]);
+  clearTimeout(timer);
+  if (state !== currentCase) return;
+  // Не меняем адреса картинок и ссылок главной при pushState.
+  if (!document.querySelector('base')) {
+    const base = document.createElement('base');
+    base.href = homeURL.href;
+    document.head.prepend(base);
+  }
+  if (mode === 'open') {
+    history.scrollRestoration = 'manual';
+    history.replaceState(history.state, '', homeURL.href + '#works');
+    history.pushState({ work: url }, '', url);
+  } else if (mode === 'next') history.replaceState({ work: url }, '', url);
+  document.title = layer.contentDocument.title;
+  layer.style.opacity = '1';
+  await nextPaint();
+  if (state !== currentCase) return;
+  prev?.layer.remove();
+  positionWork(link);
+  document.querySelector('.case-open')?.remove();
+  layer.contentWindow.dispatchEvent(new Event('cover-show'));
+  layer.focus({ preventScroll: true });
+  state.busy = false;
+  if (state.closeRequested) returnFromLayer();
+}
+
+function returnFromLayer() {
+  const state = currentCase;
+  if (!state || state.closing) return;
+  if (state.busy) { state.closeRequested = true; return; }
+  state.closing = true;
+  state.busy = true;
+  positionWork(state.link);
+  const finish = () => {
+    state.layer.remove();
+    root.classList.remove('case-gutter');
+    document.title = homeTitle;
+    currentCase = null;
+    lenis?.start();
+    state.link.focus({ preventScroll: true });
+    history.scrollRestoration = 'auto';
+  };
+  if (reduce) { nextPaint().then(() => { positionWork(state.link); finish(); }); return; }
+  const shrink = async () => {
+    await state.link.querySelector('img').decode().catch(() => {});
+    if (state !== currentCase) return;
+    positionWork(state.link);
+    await nextPaint();
+    animateCover(state.link, true, finish, () => state.layer.style.visibility = 'hidden');
+  };
+  state.layer.addEventListener('cover-exit', shrink, { once: true });
+  state.layer.contentWindow.dispatchEvent(new Event('cover-hide'));
+}
+
+addEventListener('popstate', e => {
+  if (currentCase && !e.state?.work) returnFromLayer();
+  else if (!currentCase && e.state?.work) {
+    const link = [...document.querySelectorAll('a.shot__img')].find(a => a.href === e.state.work);
+    if (link) openCase(link.href, link, 'forward');
+  }
+});
+addEventListener('case-link', e => {
+  if (currentCase?.busy) return;
+  const link = [...document.querySelectorAll('a.shot__img')].find(a => a.href === e.detail);
+  if (link) openCase(link.href, link, 'next');
+});
+
 // Одна геометрия кадра в обе стороны.
-function animateCover(from, reverse, done) {
+async function animateCover(from, reverse, done, onPaint) {
   const img = from.querySelector('img'), a0 = from.getBoundingClientRect(), u = unit();
   const W = document.documentElement.clientWidth, H = innerHeight, ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
   const ov = document.createElement('div');
@@ -123,8 +218,11 @@ function animateCover(from, reverse, done) {
   };
   paint(reverse ? 1 : 0);
   if (reverse) ov.style.pointerEvents = 'auto';
-  document.body.append(ov);
   if (lenis) lenis.stop();
+  await pic.decode().catch(() => {});
+  document.body.append(ov);
+  await nextPaint();
+  onPaint?.();
   const st = { p: reverse ? 1 : 0 }, ease = gsap.parseEase('osmo');
   gsap.to(st, { p: reverse ? 0 : 1, duration: .9, ease: reverse ? (t) => 1 - ease(1 - t) : ease,
     onUpdate: () => paint(st.p), onComplete: () => {
@@ -255,7 +353,7 @@ function works() {
   };
 
   const caseOf = (i) => shots[i].querySelector('a.shot__img')?.href;
-  items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
+  items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && !caseOf(i)) return; if (i === active) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   shots.forEach((shot, i) => {
     const link = shot.querySelector('a.shot__img');
     if (!link) return;
@@ -513,6 +611,11 @@ const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => set
 const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img:not(.hero__wink)')].map((i) => i.decode().catch(() => {})));
 const returnCover = document.getElementById('return-cover');
 function returnToWorks() {
+  const uncover = () => {
+    window.returnTransition?.skipTransition();
+    root.classList.remove('wait-cover');
+    returnCover.remove();
+  };
   const sec = document.querySelector('[data-works]');
   const index = [...sec.querySelectorAll('.work')].findIndex(item => item.dataset.case === returnCover.dataset.case);
   const frame = sec.querySelectorAll('.shot__img')[index];
@@ -527,9 +630,8 @@ function returnToWorks() {
   else window.scrollTo(0, y);
   ScrollTrigger.refresh();
   requestAnimationFrame(() => {
-    if (!reduce && frame && frame.querySelector('img').naturalWidth) animateCover(frame, true, finish);
-    else finish();
-    returnCover.remove();
+    if (!reduce && frame && frame.querySelector('img').naturalWidth) animateCover(frame, true, finish, uncover);
+    else { uncover(); finish(); }
   });
 }
 const ready = returnCover ? returnCover.decode().catch(() => {}) : document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000));
