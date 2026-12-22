@@ -26,6 +26,23 @@
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body>
+<script>
+// Сохраняем кадр кейса до загрузки главной.
+try {
+  const back = sessionStorage.getItem('return-to-works');
+  sessionStorage.removeItem('return-to-works');
+  if (back === 'case-brax.html' && location.hash === '#works' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cover = new Image();
+    cover.id = 'return-cover';
+    cover.className = 'case-open';
+    cover.style.cssText = 'width:100%;height:100%;object-fit:cover';
+    cover.alt = '';
+    cover.src = 'assets/mockup/work-brax.webp';
+    document.body.append(cover);
+    window.__intro = { end: Infinity };
+  }
+} catch (e) {}
+</script>
 <!-- Перенос макета Figma «Container — tidy copy 07.12» (243:323). Компьютер — по макету; уже 1100 (телефон, планшет) — своя раскладка, макетов нет (14.12, mockup.css «Узкие экраны»). -->
 
 <section class="hero" id="top">
@@ -246,7 +263,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=44"></script>
+<script src="mockup.js?v=45"></script>
 <script src="mockup-butterfly.js?v=19"></script>
 </body>
 </html>

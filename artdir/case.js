@@ -4,7 +4,45 @@
    Этот файл подключён раньше mockup.js — чтобы успеть подписаться на page-init
    Здесь только своё: интро первого экрана, шторки картинок, стопка экранов. Запуск — по событию page-init из mockup.js
    (после шрифтов, до общих анимаций прокрутки) */
-addEventListener('page-init', () => { caseIntro(); caseImages(); caseScreens(); caseNav(); caseCta(); });
+addEventListener('page-init', () => { caseIntro(); caseReturn(); caseImages(); caseScreens(); caseNav(); caseCta(); });
+
+function caseReturn() {
+  const back = document.querySelector('.ch__back');
+  if (!back || reduce) return;
+  let exit;
+  back.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (exit) return;
+    lenis?.stop();
+    const pos = { y: scrollY };
+    exit = gsap.timeline({ onComplete: () => {
+      try { sessionStorage.setItem('return-to-works', location.pathname.split('/').pop()); } catch (e) {}
+      location.assign(back.href);
+    } });
+    // caseCover уже управляет transform при прокрутке. Сдвигаем плашку отдельно.
+    const plate = document.querySelector('.ch__plate');
+    const move = { percent: 0 };
+    exit.to('.ch__plate > *', { y: 20, opacity: 0, duration: .28, ease: 'power2.in', overwrite: 'auto' }, 0)
+      .to('.logo, .cta, .nav--float', { opacity: 0, duration: .3, overwrite: 'auto' }, 0)
+      .to(move, { percent: 100, duration: .55, ease: 'osmo', onUpdate: () => {
+        plate.style.translate = '0 ' + move.percent + '%';
+      } }, .08)
+      .to(pos, { y: 0, duration: .55, ease: 'osmo', onUpdate: () => {
+        if (lenis) lenis.scrollTo(pos.y, { immediate: true, force: true });
+        else window.scrollTo(0, pos.y);
+      } }, 0);
+  });
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || !exit) return;
+    exit.kill();
+    exit = null;
+    document.querySelector('.ch__plate').style.translate = '';
+    gsap.set('.ch__plate > *, .logo, .cta', { clearProps: 'opacity,visibility,transform' });
+    gsap.set('.nav--float', { clearProps: 'opacity' });
+    lenis?.start();
+  });
+}
 
 /* ===== Интро первого экрана: обложка открывается шторкой снизу (как фото на главной), плашка выезжает снизу, как «Резюме»,
    название и сведения всплывают. Пришли с главной (from-works) — обложка уже на экране, сразу выезжает плашка ===== */

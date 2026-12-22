@@ -91,6 +91,14 @@ function floatNav() {
    Флаг в sessionStorage говорит странице кейса, что картинка уже на экране — её не нужно открывать заново ===== */
 function openCase(url, from) {
   if (reduce || !from || document.querySelector('.case-open')) { location.href = url; return; }
+  animateCover(from, false, () => {
+    try { sessionStorage.setItem('case-from-works', '1'); } catch (e) {}
+    location.href = url;
+  });
+}
+
+// Одна геометрия кадра в обе стороны.
+function animateCover(from, reverse, done) {
   const img = from.querySelector('img'), a0 = from.getBoundingClientRect(), u = unit();
   const W = document.documentElement.clientWidth, H = innerHeight, ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
   const ov = document.createElement('div');
@@ -107,14 +115,16 @@ function openCase(url, from) {
     ov.style.clipPath = `inset(${c.y}px ${W - c.x - c.w}px ${H - c.y - c.h}px ${c.x}px round ${L(30 * u, 0, p)}px 0px 0px 0px)`;
     box.style.transform = `translate(${i.x}px, ${i.y}px) scale(${i.w / BW})`;
   };
-  paint(0);
+  paint(reverse ? 1 : 0);
+  if (reverse) ov.style.pointerEvents = 'auto';
   document.body.append(ov);
   if (lenis) lenis.stop();
-  const st = { p: 0 };
-  gsap.to(st, { p: 1, duration: .9, ease: 'osmo', onUpdate: () => paint(st.p), onComplete: () => {
-    try { sessionStorage.setItem('case-from-works', '1'); } catch (e) {}
-    location.href = url;
-  } });
+  const st = { p: reverse ? 1 : 0 }, ease = gsap.parseEase('osmo');
+  gsap.to(st, { p: reverse ? 0 : 1, duration: .9, ease: reverse ? (t) => 1 - ease(1 - t) : ease,
+    onUpdate: () => paint(st.p), onComplete: () => {
+      if (reverse) { ov.remove(); lenis?.start(); }
+      done();
+    } });
 }
 // «Назад» из кейса: браузер может вернуть главную из памяти как была — с картинкой во весь экран. Убираем её
 addEventListener('pageshow', (e) => { if (!e.persisted) return; document.querySelectorAll('.case-open').forEach((n) => n.remove()); if (lenis) lenis.start(); });
@@ -134,6 +144,9 @@ function floatWords(el, trigger = true) {
 function intro() {
   root.classList.add('is-ready');
   if (reduce) return;
+  // при прокрутке композиция первого экрана чуть уезжает вверх
+  gsap.to('[data-hero-stage]', { y: () => -50 * unit(), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } });
+  if (returnCover) return;
   // первый кадр с открытым первым экраном браузер рисует долго — 0,1–0,15 с (картинки и тексты впервые уходят в видеокарту).
   // Если часы интро уже идут, начало движения проглатывается рывком. Поэтому начальные положения ставим сразу,
   // а запускаем интро через кадр после этого тяжёлого кадра (замер 09.12)
@@ -166,8 +179,7 @@ function intro() {
   // а при выезде отставал от анимации. На время интро переход выключаем; после — убираем след, иначе не сработает нажатие (scale)
   gsap.set('.cta', { transition: 'none' });
   tl.from('.cta', { yPercent: 100, duration: 1, ease: 'osmo', clearProps: 'transform,transition' }, 1.1);
-  // при прокрутке композиция первого экрана чуть уезжает вверх
-  gsap.to('[data-hero-stage]', { y: () => -50 * unit(), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } });
+
 }
 
 /* ===== Работы: сцена закреплена; картинки лежат стопкой (Лиза 09.12, вариант «Стопка» без эха): следующая выезжает снизу
@@ -488,7 +500,27 @@ const upTo = (p, ms) => Promise.race([p.then(() => true), new Promise((r) => set
 // фото первого экрана распаковываем до старта: иначе браузер распаковывает его в кадре, где шторка начинает открываться,
 // и этот кадр длится ~0,1 с — всё, что уже едет, перескакивает (замер 11.12)
 const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img:not(.hero__wink)')].map((i) => i.decode().catch(() => {})));
-document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000)).then(() => {
+const returnCover = document.getElementById('return-cover');
+function returnToWorks() {
+  const sec = document.querySelector('[data-works]');
+  const frame = sec.querySelector('.shot__img');
+  const finish = () => {
+    window.__intro.end = performance.now();
+    window.__heroBf = true;
+    dispatchEvent(new Event('hero-bf'));
+    dispatchEvent(new Event('intro-done'));
+  };
+  if (lenis) lenis.scrollTo(sec, { immediate: true, force: true });
+  else sec.scrollIntoView();
+  ScrollTrigger.refresh();
+  requestAnimationFrame(() => {
+    if (frame && frame.querySelector('img').naturalWidth) animateCover(frame, true, finish);
+    else finish();
+    returnCover.remove();
+  });
+}
+const ready = returnCover ? returnCover.decode().catch(() => {}) : document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).then((got) => got && upTo(bfReady, 1000));
+Promise.all([document.fonts.ready, ready]).then(() => {
   setU();
   const has = (sel) => document.querySelector(sel);
   if (has('.hero')) intro(); else dispatchEvent(new Event('page-init'));   // страница кейса: своё интро и свои блоки — case.js
@@ -510,5 +542,6 @@ document.fonts.ready.then(() => heroDecoded).then(() => upTo(bfFetched, 400)).th
   };
   if (reduce) loadRest();
   else { addEventListener('intro-done', loadRest, { once: true }); addEventListener('scroll', loadRest, { once: true, passive: true }); setTimeout(loadRest, 6000); }
-  requestAnimationFrame(() => ScrollTrigger.refresh());
+  if (returnCover) returnToWorks();
+  else requestAnimationFrame(() => ScrollTrigger.refresh());
 });
