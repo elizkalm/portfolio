@@ -248,9 +248,7 @@ function works() {
     setActive(Math.round(f));
   };
 
-  // страница кейса (data-case у работы): нажатие на активную работу или на её картинку открывает кейс. Пока только на компьютере —
-  // кейс свёрстан под широкий экран (Лиза 14.12: «только пк пока»); остальные работы без кейса — как было
-  const caseOf = (i) => items[i].dataset.case;   // кейс открывается и на телефоне — у страницы кейса есть узкая раскладка (14.12)
+  const caseOf = (i) => items[i].dataset.case;
   items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && caseOf(i)) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   box.addEventListener('click', () => { if (caseOf(active)) openCase(caseOf(active), shots[active].querySelector('.shot__img')); });
   sec.classList.toggle('has-case', !!items[0].dataset.case);
@@ -503,18 +501,20 @@ const heroDecoded = Promise.all([...document.querySelectorAll('.hero__photo img:
 const returnCover = document.getElementById('return-cover');
 function returnToWorks() {
   const sec = document.querySelector('[data-works]');
-  const frame = sec.querySelector('.shot__img');
+  const index = [...sec.querySelectorAll('.work')].findIndex(item => item.dataset.case === returnCover.dataset.case);
+  const frame = sec.querySelectorAll('.shot__img')[index];
   const finish = () => {
     window.__intro.end = performance.now();
     window.__heroBf = true;
     dispatchEvent(new Event('hero-bf'));
     dispatchEvent(new Event('intro-done'));
   };
-  if (lenis) lenis.scrollTo(sec, { immediate: true, force: true });
-  else sec.scrollIntoView();
+  const y = sec.getBoundingClientRect().top + scrollY + Math.max(0, index) * window.__worksTravel();
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo(0, y);
   ScrollTrigger.refresh();
   requestAnimationFrame(() => {
-    if (frame && frame.querySelector('img').naturalWidth) animateCover(frame, true, finish);
+    if (!reduce && frame && frame.querySelector('img').naturalWidth) animateCover(frame, true, finish);
     else finish();
     returnCover.remove();
   });

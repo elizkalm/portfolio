@@ -31,13 +31,21 @@
 try {
   const back = sessionStorage.getItem('return-to-works');
   sessionStorage.removeItem('return-to-works');
-  if (back === 'case-brax.html' && location.hash === '#works' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const covers = {
+    "case-brax.html": "assets/mockup/work-brax.webp",
+    "case-devinbox.html": "assets/mockup/work-devinbox-full.webp",
+    "case-hlcard.html": "assets/mockup/work-hlcard-full.webp",
+    "case-pinnacle.html": "assets/mockup/work-pinnacle-full.webp"
+  };
+  if (Object.prototype.hasOwnProperty.call(covers, back) && location.hash === '#works') {
     const cover = new Image();
     cover.id = 'return-cover';
+    cover.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
     cover.className = 'case-open';
     cover.style.cssText = 'width:100%;height:100%;object-fit:cover';
     cover.alt = '';
-    cover.src = 'assets/mockup/work-brax.webp';
+    cover.dataset.case = back;
+    cover.src = matchMedia('(max-width: 430px)').matches ? covers[back].replace('-full.', '-800.') : covers[back];
     document.body.append(cover);
     window.__intro = { end: Infinity };
   }
@@ -89,7 +97,7 @@ try {
         <span class="work__name">BRAX<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Сайт и 3D для смартфона · <b>+34%</b> времени на странице</p></div></div>
       </li>
-      <li class="work">
+      <li class="work" data-case="case-devinbox.html">
         <span class="work__name">DevInbox<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Фирменный стиль и сайт SaaS для разработчиков · <b>+14%</b> к регистрациям</p></div></div>
       </li>
@@ -97,11 +105,11 @@ try {
         <span class="work__name">Smart Home<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Брендинг для устройств умного дома</p></div></div>
       </li>
-      <li class="work">
+      <li class="work" data-case="case-hlcard.html">
         <span class="work__name">HLCard<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Айдентика, приложение и лендинг криптокарты · за <b>1 месяц</b></p></div></div>
       </li>
-      <li class="work">
+      <li class="work" data-case="case-pinnacle.html">
         <span class="work__name">Pinnacle<sup class="work__years">2024</sup></span>
         <div class="work__more"><div><p class="work__desc">Брендинг, моушн, иллюстрации и лендинг · <b>за 1 месяц</b></p></div></div>
       </li>
@@ -263,7 +271,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=45"></script>
+<script src="mockup.js?v=46"></script>
 <script src="mockup-butterfly.js?v=19"></script>
 </body>
 </html>

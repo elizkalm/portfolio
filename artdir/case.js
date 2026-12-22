@@ -1,4 +1,4 @@
-/* Страница кейса — черновик с заглушками (Лиза 14.12): компьютер, планшет и телефон.
+/* Страница кейса (Лиза 14.12): компьютер, планшет и телефон.
    Общее — меню и меню при прокрутке, «Резюме», подвал, всплытие слов ([data-float]), барабан цифр ([data-odo]), Lenis — делает mockup.js:
    его константы и функции (FLOAT, STACK, root, reduce, unit, floatWords, unmask) видны отсюда в момент запуска.
    Этот файл подключён раньше mockup.js — чтобы успеть подписаться на page-init
@@ -8,16 +8,20 @@ addEventListener('page-init', () => { caseIntro(); caseReturn(); caseImages(); c
 
 function caseReturn() {
   const back = document.querySelector('.ch__back');
-  if (!back || reduce) return;
+  if (!back) return;
   let exit;
   back.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const remember = () => {
+      try { sessionStorage.setItem('return-to-works', location.pathname.split('/').pop()); } catch (e) {}
+    };
+    if (reduce) { remember(); return; }
     e.preventDefault();
     if (exit) return;
     lenis?.stop();
     const pos = { y: scrollY };
     exit = gsap.timeline({ onComplete: () => {
-      try { sessionStorage.setItem('return-to-works', location.pathname.split('/').pop()); } catch (e) {}
+      remember();
       location.assign(back.href);
     } });
     // caseCover уже управляет transform при прокрутке. Сдвигаем плашку отдельно.

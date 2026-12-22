@@ -1,4 +1,4 @@
-/* ===== Страница кейса — черновик с заглушками (Лиза 14.12): компьютер, планшет и телефон.
+/* ===== Страница кейса (Лиза 14.12): компьютер, планшет и телефон.
    Поверх mockup.css: шрифт, цвета, меню, «Резюме», подвал, стопка (.shot), цифры (.card__num) — оттуда.
    Сетка — как на главной: левый край 40, средняя колонка с 50% − 240, правая колонка 520 у правого края (100% − 560).
    Размеры — только те, что уже есть на сайте: 96 (крупные цифры), 60 (заголовки), 36 (абзац «Обо мне»), 24, 20, 16, 14.
@@ -236,4 +236,26 @@
   .cs-screens__list { right: auto; top: 50%; width: calc(50% - 40 * var(--u)); transform: translateY(-50%); }
   .cs-screens__frame { left: 50%; top: 50%; bottom: auto; width: min(50% - 20 * var(--u), (100vh - 200 * var(--u)) * 520 / 420); transform: translateY(-50%); }
   .cs-pn { grid-template-columns: 1fr 1fr; }
+}
+
+/* Ссылка на полный кейс и галерея брендбука */
+.ch__external { top: calc(30 * var(--u)); right: calc(40 * var(--u)); }
+.ch__what { left: calc(464 * var(--u)); width: calc(272 * var(--u)); }
+.brand { padding: 0; margin-top: calc(100 * var(--u)); }
+.brand .cs-row__label { position: static; margin: 0 calc(40 * var(--u)) calc(20 * var(--u)); font-weight: 500; }
+.brand .cs-grid { margin-top: 0; }
+.brand .cs-img { cursor: zoom-in; min-width: 0; }
+.brand .cs-img:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.brand__pair { grid-column: span 6; aspect-ratio: 16 / 9; }
+@media (max-width: 1099.98px) {
+  .ch__plate { width: calc(284 * var(--u)); height: calc(278 * var(--u)); }
+  .ch__plate--brand { height: calc(220 * var(--u)); }
+  .ch__title { top: calc(47 * var(--u)); bottom: auto; }
+  .ch__what { left: calc(16 * var(--u)); top: calc(110 * var(--u)); bottom: auto; width: calc(252 * var(--u)); }
+  .ch__external { top: calc(180 * var(--u)); left: calc(16 * var(--u)); right: auto; }
+  .brand { margin-top: calc(56 * var(--u)); }
+  .brand .cs-row__label { margin: 0 calc(20 * var(--u)) calc(12 * var(--u)); }
+}
+@media (max-width: 767.98px) {
+  .brand__pair { grid-column: span 2; }
 }

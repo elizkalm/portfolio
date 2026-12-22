@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLCard — кейс · Елизавета Калмыкова</title>
+<meta name="robots" content="noindex"><!-- не показывать в поиске, как и главную; убрать вместе с главной -->
+<link rel="icon" href="assets/mockup/favicon-32.png" sizes="32x32">
+<link rel="icon" href="assets/mockup/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/mockup/apple-touch-icon.png">
+<script>document.documentElement.classList.add('js')</script>
+<script>if (location.protocol !== 'file:') ['Medium', 'Roman'].forEach((n) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: 'assets/concept/OverusedGrotesk-' + n + '.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); });</script>
+<!-- бабочки на странице кейса нет — общий скрипт (mockup.js) её не ждёт -->
+<script>window.__bfReady = true</script>
+<!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
+<script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
+<link rel="stylesheet" href="mockup.css?v=36">
+<link rel="stylesheet" href="case.css?v=8">
+<script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
+</head>
+<body class="case">
+
+
+<header class="ch" id="top" data-intro>
+  <!-- первый экран — вариант 3 из теста (Лиза 14.12): обложка во весь экран, жёлтая плашка с названием.
+       При прокрутке кадр сжимается в рамку, плашка едет вместе с его углом (case.js, caseCover) -->
+  <div class="ch__stage">
+    <div class="ch__pic"><div class="ch__box"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-hlcard-800.webp"><img fetchpriority="high" src="assets/mockup/work-hlcard-full.webp" alt="HLCard"></picture></div></div>
+    <div class="ch__plate ch__plate--brand">
+      <a class="ch__back" href="./#works" data-ch-up><span data-roll>← Все работы</span></a>
+      <p class="ch__num" data-ch-up>Кейс 04 / 06</p>
+      <h1 class="ch__title"><span data-ch-word>HLCard</span></h1>
+      <p class="ch__what" data-ch-float>Айдентика для криптокарты<br>2025</p>
+    </div>
+  </div>
+
+  <a class="logo" href="./" aria-label="ELKAM — на главную" data-intro>
+    <span class="logo__copy" style="--i: 0"><img src="assets/concept/logo-el-1.svg" alt=""><img src="assets/concept/logo-kam-1.svg" alt=""></span>
+    <span class="logo__copy" style="--i: 1"><img src="assets/concept/logo-el-2.svg" alt=""><img src="assets/concept/logo-kam-2.svg" alt=""></span>
+    <span class="logo__copy" style="--i: 2"><img src="assets/concept/logo-el-3.svg" alt=""><img src="assets/concept/logo-kam-3.svg" alt=""></span>
+  </a>
+  <!-- меню на шторке не показываем (Лиза 14.12: серое на жёлтом — «ужасно», «я бы здесь убрала»); в разметке оно нужно —
+       с него снимается меню при прокрутке (mockup.js) -->
+  <nav class="nav" aria-label="Разделы" data-intro>
+    <a href="./#works" data-roll>Работы</a><a href="./#about" data-roll>Обо мне</a><a href="./#experience" data-roll>Опыт</a><a href="./#skills" data-roll>Навыки</a><a href="#contacts" data-roll>Контакты</a>
+  </nav>
+</header>
+
+<main class="cs">
+  <section class="cs-row brand">
+    <h2 class="cs-row__label" data-float>Знак и паттерн</h2>
+    <div class="cs-grid">
+      <a class="cs-img cs-img--wide" data-reveal href="assets/mockup/hlcard/4.webp" target="_blank" rel="noopener" aria-label="Логотип HLCard на зелёной фактурной поверхности — открыть в полном размере"><img src="assets/mockup/hlcard/4.webp" alt="Логотип HLCard на зелёной фактурной поверхности" loading="lazy" decoding="async"></a>
+      <a class="cs-img brand__pair" data-reveal href="assets/mockup/hlcard/3.webp" target="_blank" rel="noopener" aria-label="Построение знака HLCard — открыть в полном размере"><img src="assets/mockup/hlcard/3.webp" alt="Построение знака HLCard" loading="lazy" decoding="async"></a>
+      <a class="cs-img brand__pair" data-reveal href="assets/mockup/hlcard/14.webp" target="_blank" rel="noopener" aria-label="Паттерн из элементов знака — открыть в полном размере"><img src="assets/mockup/hlcard/14.webp" alt="Паттерн из элементов знака" loading="lazy" decoding="async"></a>
+    </div>
+  </section>
+  <section class="cs-row brand">
+    <h2 class="cs-row__label" data-float>Цвет и шрифт</h2>
+    <div class="cs-grid">
+      <a class="cs-img cs-img--wide" data-reveal href="assets/mockup/hlcard/8.webp" target="_blank" rel="noopener" aria-label="Фирменная палитра HLCard — открыть в полном размере"><img src="assets/mockup/hlcard/8.webp" alt="Фирменная палитра HLCard" loading="lazy" decoding="async"></a>
+      <a class="cs-img brand__pair" data-reveal href="assets/mockup/hlcard/11.webp" target="_blank" rel="noopener" aria-label="Типографика Manrope — открыть в полном размере"><img src="assets/mockup/hlcard/11.webp" alt="Типографика Manrope" loading="lazy" decoding="async"></a>
+      <a class="cs-img brand__pair" data-reveal href="assets/mockup/hlcard/12.webp" target="_blank" rel="noopener" aria-label="Типографика Inter — открыть в полном размере"><img src="assets/mockup/hlcard/12.webp" alt="Типографика Inter" loading="lazy" decoding="async"></a>
+    </div>
+  </section>
+  <section class="cs-row brand">
+    <h2 class="cs-row__label" data-float>Носители</h2>
+    <div class="cs-grid">
+      <a class="cs-img cs-img--wide" data-reveal href="assets/mockup/hlcard/16.webp" target="_blank" rel="noopener" aria-label="Дизайн платёжных карт HLCard — открыть в полном размере"><img src="assets/mockup/hlcard/16.webp" alt="Дизайн платёжных карт HLCard" loading="lazy" decoding="async"></a>
+      <a class="cs-img brand__pair" data-reveal href="assets/mockup/hlcard/17.webp" target="_blank" rel="noopener" aria-label="Визитки с фирменным паттерном — открыть в полном размере"><img src="assets/mockup/hlcard/17.webp" alt="Визитки с фирменным паттерном" loading="lazy" decoding="async"></a>
+      <a class="cs-img brand__pair" data-reveal href="assets/mockup/hlcard/20.webp" target="_blank" rel="noopener" aria-label="Оформление публикаций для соцсетей — открыть в полном размере"><img src="assets/mockup/hlcard/20.webp" alt="Оформление публикаций для соцсетей" loading="lazy" decoding="async"></a>
+    </div>
+  </section>
+  <section class="cs-pn" aria-label="Соседние кейсы">
+    <a class="cs-pn__btn cs-pn__btn--prev" href="case-devinbox.html"><span class="cs-pn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span><span class="cs-pn__label"><span class="cs-pn__k">Предыдущий кейс · 02 / 06</span><span class="cs-pn__name" data-roll>DevInbox</span></span></a>
+    <a class="cs-pn__btn cs-pn__btn--next" href="case-pinnacle.html"><span class="cs-pn__label"><span class="cs-pn__k">Следующий кейс · 05 / 06</span><span class="cs-pn__name" data-roll>Pinnacle</span></span><span class="cs-pn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span></a>
+  </section>
+</main>
+
+<div class="foot-wrap" id="contacts">
+<footer class="foot">
+  <p class="foot__label" data-float>Контакты</p>
+  <nav class="foot__nav" aria-label="Разделы"><a href="./#works" data-roll>Работы</a><a href="./#about" data-roll>Обо мне</a><a href="./#experience" data-roll>Опыт</a><a href="./#skills" data-roll>Навыки</a></nav>
+  <a class="foot__top" href="#top" data-roll>Наверх ↑</a>
+  <ul class="contacts" data-contacts>
+    <li><a class="contact" href="https://t.me/elizkalm" target="_blank" rel="noopener"><span class="contact__name">Telegram</span><span class="contact__sup">@elizkalm</span></a></li>
+    <li><a class="contact" href="mailto:e.g.holodkova@yandex.ru" data-copy="e.g.holodkova@yandex.ru"><span class="contact__name">Почта</span><span class="contact__sup" data-sup>e.g.holodkova@yandex.ru</span></a></li>
+    <li><a class="contact" href="https://www.linkedin.com/in/elizkalm" target="_blank" rel="noopener"><span class="contact__name">LinkedIn</span><span class="contact__sup">elizkalm</span></a></li>
+    <li><a class="contact" href="https://hh.ru/resume/a50ff88eff115c52e40039ed1f6d673369516e" target="_blank" rel="noopener"><span class="contact__name">hh.ru</span><span class="contact__sup">резюме</span></a></li>
+    <li><a class="contact" href="https://www.behance.net/elkamstudio" target="_blank" rel="noopener"><span class="contact__name">Behance</span><span class="contact__sup">elkamstudio</span></a></li>
+  </ul>
+  <p class="foot__text" data-float>Ищу роль лида или арт-директора, где смогу вести комплексные проекты — задавать визуальное направление, работать с командой и отвечать за то, как бренд и продукт выглядят и работают вместе. Буду рада пообщаться на интервью!</p>
+  <p class="foot__status" data-rise><i class="foot__dot" aria-hidden="true"></i>Открыта к предложениям</p>
+</footer>
+</div>
+
+<a class="cta" href="https://disk.yandex.ru/i/ZXY9bWQLJoEFKQ" target="_blank" rel="noopener" data-intro><span class="cta__t" data-roll>Резюме</span></a>
+<!-- в конце кейса «Резюме» превращается в «Дальше →» (Лиза 15.12). Адрес и подпись case.js берёт у кнопки «Следующий кейс» (.cs-pn) -->
+<a class="cta-next" href="case-pinnacle.html"><span class="cta-next__t" data-roll>Дальше →</span></a>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/CustomEase.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
+     (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
+<script src="case.js?v=8"></script>
+<script src="mockup.js?v=46"></script>
+</body>
+</html>
