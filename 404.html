@@ -13,12 +13,10 @@ main { min-height:100svh; display:flex; flex-direction:column; align-items:cente
 h1 { position:relative; font-size:calc(390 * var(--u)); font-weight:500; line-height:.85; letter-spacing:-.035em; padding-right:.035em; }
 .hero__sticker { position:absolute; left:68%; top:10%; }
 main p { text-align:center; margin:calc(32 * var(--u)) 0; font-size:calc(36 * var(--u)); letter-spacing:-.035em; }
-main .cta { position:relative; z-index:1; width:calc(390 * var(--u)); }
 @media(max-width:1099.98px) {
  main { padding:calc(180 * var(--u)) 0 calc(100 * var(--u)); }
  h1 { font-size:min(49vw, 36svh); }
  main p { font-size:calc(24 * var(--u)); }
- main .cta { width:calc(220 * var(--u)); }
 }
 @media(prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; } }
 </style>
@@ -40,7 +38,7 @@ main .cta { position:relative; z-index:1; width:calc(390 * var(--u)); }
 <main>
 <h1 data-flight-digits>404<span class="hero__sticker" aria-hidden="true"></span></h1>
 <p>Кажется, такой страницы нет</p>
-<a class="cta" href="./"><span class="cta__t" data-roll>На главную →</span></a>
+<a class="btn" href="./"><span class="btn__label" data-roll>На главную</span><span class="btn__arrow"><img src="assets/mockup/arrow.svg" alt=""><img src="assets/mockup/arrow.svg" alt=""></span></a>
 </main></div>
 <div class="foot-wrap" id="contacts">
 <footer class="foot">
@@ -60,10 +58,14 @@ main .cta { position:relative; z-index:1; width:calc(390 * var(--u)); }
 </div>
 
 
+<a class="cta" href="https://disk.yandex.ru/i/ZXY9bWQLJoEFKQ" target="_blank" rel="noopener"><span class="cta__t" data-roll>Резюме</span></a>
 <script>
 window.__heroBf = true;
 const product = !location.pathname.startsWith('/portfolio/artdir/');
 if (product) {
+  const resume = document.querySelector('.cta');
+  resume.href = '/portfolio/assets/kalmykova-product-designer.pdf';
+  resume.download = 'Калмыкова Елизавета Геннадьевна Product Designer.pdf';
   document.querySelectorAll('a[href^="./"]').forEach(a => {
     a.href = a.getAttribute('href').replace('./', '../').replace('#works', '#work');
   });
