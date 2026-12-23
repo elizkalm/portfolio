@@ -64,7 +64,10 @@ function floatNav() {
   const heroNav = document.querySelector('.nav:not(.nav--float)'), darks = [...document.querySelectorAll('.works, [data-dark]')], foot = document.querySelector('.foot-wrap');   // тёмные блоки: «Работы», на странице кейса — [data-dark]
   // показ — только после явной прокрутки вверх (40 ед. подряд), прятанье — после 12 ед. вниз. Раньше хватало любого сдвига вверх:
   // мышь или система, дающие при прокрутке вниз мелкие откаты назад, заставляли меню мигать (Лиза 14.12)
-  let shown = false, want = false, run = 0, lastY = scrollY;
+  // При прокрутке колесом Lenis хранит цель отдельно от промежуточных кадров.
+  // Для нативной прокрутки (жесты, клавиши) берём фактическую позицию.
+  const menuY = () => lenis?.isScrolling === 'smooth' ? lenis.targetScroll : scrollY;
+  let shown = false, want = false, run = 0, lastY = menuY();
   // и ещё защита: после показа или прятанья меню 0,4 с не меняет состояние — мигать «туда-сюда» не может ни при каком вводе (Лиза 14.12, второй раз)
   let wantShow = false, lockUntil = 0, timer = 0;
   const apply = () => {
@@ -75,8 +78,8 @@ function floatNav() {
     shown = wantShow; lockUntil = now + 400;
     navFloat.classList.toggle('is-shown', shown);
   };
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => {
-    const u = unit(), sy = self.scroll(), dy = sy - lastY;
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => {
+    const u = unit(), sy = menuY(), dy = sy - lastY;
     lastY = sy;
     if (dy && Math.sign(dy) !== Math.sign(run)) run = 0;
     run += dy;
@@ -124,7 +127,8 @@ async function openCase(url, link, mode = 'open') {
   const timer = setTimeout(() => {
     if (state === currentCase && state.busy) location.assign(url);
   }, 10000);
-  if (!prev && innerWidth > root.clientWidth) root.classList.add('case-gutter');
+  // Сохраняем ширину главной. У кейса будет собственная полоса прокрутки.
+  if (!prev) root.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
   layer.src = url;
   document.body.append(layer);
   lenis?.stop();
@@ -166,7 +170,7 @@ function returnFromLayer() {
   positionWork(state.link);
   const finish = () => {
     state.layer.remove();
-    root.classList.remove('case-gutter');
+    root.style.paddingRight = '';
     document.title = homeTitle;
     currentCase = null;
     lenis?.start();
@@ -201,9 +205,10 @@ addEventListener('case-link', e => {
 // Одна геометрия кадра в обе стороны.
 async function animateCover(from, reverse, done, onPaint) {
   const img = from.querySelector('img'), a0 = from.getBoundingClientRect(), u = unit();
-  const W = document.documentElement.clientWidth, H = innerHeight, ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
+  const W = document.body.clientWidth, H = innerHeight, ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
   const ov = document.createElement('div');
   ov.className = 'case-open';
+  ov.style.width = W + 'px';
   ov.innerHTML = '<div class="case-open__box"><img alt=""></div>';
   const box = ov.firstChild, pic = box.firstChild;
   pic.src = img.currentSrc || img.src;

@@ -462,5 +462,5 @@ img { display: block; }
 html.wait-cover::view-transition-new(root) { opacity: 0; }
 html.wait-cover::view-transition-old(root) { animation: hold-cover 5s linear; mix-blend-mode: normal; }
 html:has(iframe.case-layer) { overflow-y: hidden; }
-html.case-gutter { scrollbar-gutter: stable; }
+
 .work.is-active:not([data-case]) { cursor: default; }
