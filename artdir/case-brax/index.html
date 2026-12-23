@@ -15,7 +15,7 @@
 <!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
 <script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
 <link rel="stylesheet" href="../mockup.css?v=40">
-<link rel="stylesheet" href="../case.css?v=9">
+<link rel="stylesheet" href="../case.css?v=10">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
@@ -50,8 +50,8 @@
 <main class="cs">
 
   <section class="cs-pn" aria-label="Соседние кейсы">
-    <a class="cs-pn__btn cs-pn__btn--prev" href="../case-pinnacle/"><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="cs-pn__label"><span class="cs-pn__k">Предыдущий кейс · 05 / 06</span><span class="cs-pn__name" data-roll>Pinnacle</span></span></a>
-    <a class="cs-pn__btn cs-pn__btn--next" href="../case-devinbox/"><span class="cs-pn__label"><span class="cs-pn__k">Следующий кейс · 02 / 06</span><span class="cs-pn__name" data-roll>DevInbox</span></span><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span></a>
+    <a class="cs-pn__btn cs-pn__btn--prev" href="../case-pinnacle/"><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="cs-pn__k"><span>Предыдущий кейс</span><span>05 / 06</span></span><span class="cs-pn__name" data-roll>Pinnacle</span></a>
+    <a class="cs-pn__btn cs-pn__btn--next" href="../case-devinbox/"><span class="cs-pn__k"><span>Следующий кейс</span><span>02 / 06</span></span><span class="cs-pn__name" data-roll>DevInbox</span><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span></a>
   </section>
 </main>
 

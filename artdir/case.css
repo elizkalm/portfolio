@@ -79,31 +79,32 @@
 .cs-screens__list li.is-on { color: #fff; }
 .cs-screens__frame { position: absolute; left: calc(100% - 560 * var(--u)); top: 50%; width: calc(520 * var(--u)); height: calc(420 * var(--u)); margin-top: calc(-210 * var(--u)); }
 
-/* ===== Соседние кейсы (Лиза 14.12: вариант Г, без жёлтой заливки) — две большие кнопки в стиле кнопок сайта:
-   рамка и отдельная плашка со стрелкой; при наведении бежит стрелка и прокручивается название ===== */
-.cs-pn { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); margin-top: calc(200 * var(--u)); padding: 0 calc(40 * var(--u)) calc(160 * var(--u)); }
-.cs-pn__btn { display: flex; height: calc(160 * var(--u)); }
-.cs-pn__label, .cs-pn__arrow { display: flex; border: calc(.8 * var(--u)) solid var(--ink); border-radius: calc(7 * var(--u)); transition: background-color .4s var(--ease), transform .25s var(--ease); }
-.cs-pn__label { flex: 1; flex-direction: column; justify-content: space-between; padding: calc(20 * var(--u)) calc(24 * var(--u)); }
-.cs-pn__k { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
-.cs-pn__name { font-size: calc(60 * var(--u)); line-height: calc(63 * var(--u)); letter-spacing: -0.02em; white-space: nowrap; transition: color .4s var(--ease); }
-.cs-pn__btn--prev .cs-pn__name { color: rgba(21, 22, 27, .4); }
-.cs-pn__arrow { position: relative; flex: 0 0 calc(160 * var(--u)); align-items: center; justify-content: center; overflow: hidden; }
-.cs-pn__btn--next .cs-pn__arrow { margin-left: calc(-.8 * var(--u)); }
-.cs-pn__btn--prev .cs-pn__arrow { margin-right: calc(-.8 * var(--u)); }
-.cs-pn__arrow img { width: calc(42.6 * var(--u)); height: calc(31.6 * var(--u)); transition: transform .55s var(--ease); }
-.cs-pn__arrow img + img { position: absolute; left: calc(50% - 21.3 * var(--u)); top: calc(50% - 15.8 * var(--u)); }
-.cs-pn__btn--next .cs-pn__arrow img + img { transform: translateX(calc(-110 * var(--u))); }
-.cs-pn__btn--prev .cs-pn__arrow img { transform: scaleX(-1); }
-.cs-pn__btn--prev .cs-pn__arrow img + img { transform: translateX(calc(110 * var(--u))) scaleX(-1); }
-@media (hover: hover) {
-  .cs-pn__btn:hover .cs-pn__name { color: var(--ink); }
-  .cs-pn__btn--next:hover .cs-pn__arrow img:first-child { transform: translateX(calc(110 * var(--u))); }
-  .cs-pn__btn--next:hover .cs-pn__arrow img + img { transform: none; transition-delay: .06s; }
-  .cs-pn__btn--prev:hover .cs-pn__arrow img:first-child { transform: translateX(calc(-110 * var(--u))) scaleX(-1); }
-  .cs-pn__btn--prev:hover .cs-pn__arrow img + img { transform: scaleX(-1); transition-delay: .06s; }
+/* ===== Соседние кейсы — вариант 03 из test/cases ===== */
+.cs-pn { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10vw; padding:clamp(64px,9vw,180px) clamp(20px,2.78vw,60px) }
+.cs-pn__btn { display:grid; grid-template-columns:1fr auto; align-items:center; row-gap:16px; font-size:clamp(44px,5.6vw,140px); line-height:1; letter-spacing:-.035em }
+.cs-pn__btn--prev { grid-template-columns:auto 1fr; text-align:right }
+.cs-pn__k { grid-column:1 / -1; grid-row:1; display:flex; justify-content:space-between; font-size:max(14px,calc(14 * var(--u))); letter-spacing:0; line-height:1.3 }
+.cs-pn__btn--prev .cs-pn__k { flex-direction:row-reverse }
+.cs-pn__name { white-space:nowrap; transition:color .35s var(--ease) }
+.cs-pn__btn--prev .cs-pn__name { color:var(--grey) }
+.cs-pn__arrow { position:relative; width:.76em; overflow:hidden }
+.cs-pn__arrow img { width:100%; transition:transform .55s var(--ease) }
+.cs-pn__arrow img + img { position:absolute; inset:0; transform:translateX(-105%) }
+.cs-pn__btn--prev .cs-pn__arrow { transform:rotate(180deg) }
+.cs-pn__btn:focus-visible { outline:2px solid currentColor; outline-offset:6px }
+.cs-pn__btn:focus-visible .cs-pn__name { color:var(--ink) }
+@media (hover:hover) {
+  .cs-pn__btn:hover .cs-pn__name { color:var(--ink) }
 }
-.cs-pn__btn:active .cs-pn__label, .cs-pn__btn:active .cs-pn__arrow { transform: scale(.98); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .cs-pn__btn:hover .cs-pn__arrow img:first-child { transform:translateX(105%) }
+  .cs-pn__btn:hover .cs-pn__arrow img + img { transform:none; transition-delay:.06s }
+}
+@media (max-width:1099.98px) { .cs-pn { gap:5vw } }
+@media (max-width:767.98px) {
+  .cs-pn { grid-template-columns:1fr; gap:60px; padding:64px 20px }
+  .cs-pn__btn { font-size:44px }
+}
 
 /* ===== Навигация по кейсу (Лиза 14.12, вариант 4 из теста). Список собирает case.js (caseNav) из подписей разделов —
    у продуктового кейса он будет свой сам собой. На компьютере — номера в правом поле, в верхнем углу под меню сайта: у текущего
@@ -188,14 +189,6 @@
   .cs-screens__frame { left: calc(20 * var(--u)); top: auto; bottom: calc(76 * var(--u)); width: min(100% - 40 * var(--u), (100vh - 320 * var(--u)) * 520 / 420); height: auto; aspect-ratio: 520 / 420; margin-top: 0; }
   @supports (height: 100svh) { .cs-screens__frame { width: min(100% - 40 * var(--u), (100svh - 320 * var(--u)) * 520 / 420); } }
 
-  /* соседние кейсы: кнопки ниже, название мельче, стрелка в квадрате 96 */
-  .cs-pn { grid-template-columns: 1fr; gap: calc(8 * var(--u)); margin-top: calc(64 * var(--u)); padding: 0 calc(20 * var(--u)) calc(64 * var(--u)); }
-  .cs-pn__btn { height: calc(96 * var(--u)); }
-  .cs-pn__label { padding: calc(14 * var(--u)) calc(16 * var(--u)); }
-  .cs-pn__name { font-size: calc(28 * var(--u)); line-height: calc(30 * var(--u)); }
-  .cs-pn__arrow { flex-basis: calc(96 * var(--u)); }
-  .cs-pn__arrow img { width: calc(28.4 * var(--u)); height: calc(21 * var(--u)); }
-  .cs-pn__arrow img + img { left: calc(50% - 14.2 * var(--u)); top: calc(50% - 10.5 * var(--u)); }
 
   /* навигация по кейсу: плашка с текущим разделом внизу слева, в одной полосе с «Резюме»; оформлена как кнопки сайта —
      рамка и отдельная плашка со стрелкой. Названия едут одной лентой, поэтому не накладываются при быстрой прокрутке */
@@ -237,7 +230,7 @@
 @media (min-width: 768px) and (max-width: 1099.98px) and (orientation: landscape) {
   .cs-screens__list { right: auto; top: 50%; width: calc(50% - 40 * var(--u)); transform: translateY(-50%); }
   .cs-screens__frame { left: 50%; top: 50%; bottom: auto; width: min(50% - 20 * var(--u), (100vh - 200 * var(--u)) * 520 / 420); transform: translateY(-50%); }
-  .cs-pn { grid-template-columns: 1fr 1fr; }
+
 }
 
 /* Ссылка на полный кейс и галерея брендбука */
