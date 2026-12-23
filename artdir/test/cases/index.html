@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Кейсы — варианты оформления</title>
+<link rel="stylesheet" href="../../mockup.css?v=40">
+<style>
+:root { --pad:clamp(20px,2.78vw,60px); --corner:calc(30 * var(--u)); }
+body { min-height:100svh; display:flex; flex-direction:column; }
+button { font:inherit; border:0; color:inherit; background:none; padding:0; cursor:pointer }
+button:focus-visible,a:focus-visible { outline:2px solid currentColor; outline-offset:3px }
+header, .bar, .group, .caption, .name, .mark, .choice { display:flex; align-items:center }
+header,.bar { justify-content:space-between; padding:16px var(--pad); gap:12px; font-size:16px }
+header { background:var(--ink); color:var(--bg); position:sticky; top:0; z-index:5; flex-wrap:wrap }
+.group { gap:6px; flex-wrap:wrap }
+button { min-height:42px; padding:0 14px; border-radius:7px; letter-spacing:-.02em }
+header button { border:1px solid var(--grey) }
+header button[aria-pressed=true] { color:var(--ink); background:var(--yellow); border-color:var(--yellow) }
+button:hover { border-color:currentColor }
+.nums button { min-width:46px; font-variant-numeric:tabular-nums }
+.bar { border-bottom:1px solid var(--card); min-height:76px; flex-wrap:wrap }
+.bar button { border:1px solid var(--card) }
+.bar button[aria-pressed=true] { color:var(--bg); background:var(--ink); border-color:var(--ink) }
+main { flex:1; display:grid; align-items:center; padding:clamp(44px,6vw,120px) var(--pad) }
+.pair,.locked { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:calc(20 * var(--u)) }
+.cover { display:block; overflow:hidden; border-radius:var(--corner) 0 0; aspect-ratio:1.75; position:relative }
+.cover img { width:100%; height:100%; object-fit:cover; transition:transform .8s var(--ease) }
+.caption { justify-content:space-between; margin:calc(20 * var(--u)) 0 6px; font-size:max(14px,calc(14 * var(--u))) }
+.name { justify-content:space-between; font-size:calc(60 * var(--u)); line-height:1; letter-spacing:-.035em }
+.arrow { width:.76em; overflow:hidden; flex:none }
+.arrow img { width:100% }
+.prev .arrow { transform:rotate(180deg) }
+.prev .name { flex-direction:row-reverse }
+.prev .caption { flex-direction:row-reverse }
+.single .cover { aspect-ratio:3; min-height:30vw; max-height:56svh }
+@media(min-width:768px) {
+  .single .cover img { object-position:50% 7% }
+  .pair:not(.text) .next .cover img { object-position:50% 22% }
+  .pair:not(.text) .prev .name,.pair:not(.text) .prev .caption { padding-right:calc(18 * var(--u)) }
+  .pair:not(.text) .next .name,.pair:not(.text) .next .caption { padding-left:calc(18 * var(--u)) }
+}
+.single .name { font-size:calc(96 * var(--u)) }
+.single .caption { margin-top:0; margin-bottom:12px }
+.single .cover { margin-top:calc(24 * var(--u)) }
+.text { gap:10vw }
+.text .name { font-size:clamp(44px,5.6vw,140px) }
+.text .caption { margin:0 0 16px }
+.text .prev .name { color:var(--grey); transition:color .35s }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  a:hover .cover img { transform:scale(1.045) }
+  .text a:hover .name { color:var(--ink) }
+  a:hover .arrow img { animation:fly .58s var(--ease) }
+  @keyframes fly { 49%{transform:translateX(110%)}50%{transform:translateX(-110%)} }
+}
+main.dark { background:var(--dark); color:white; padding-block:var(--pad) }
+.locked { align-items:center }
+.locked .cover { aspect-ratio:520/420 }
+.locked .cover img { opacity:.76 }
+.locked .v2 img { opacity:.86 }
+.locked .v3 img { opacity:.6 }
+.mark { position:absolute; gap:8px; background:var(--ink); color:white; width:calc(56 * var(--u)); height:calc(56 * var(--u)); right:0; top:0; justify-content:center }
+.lock { width:calc(24 * var(--u)); height:calc(24 * var(--u)); flex:none }
+.v2 .mark { top:auto; bottom:0; left:0; right:auto; background:var(--yellow); color:var(--ink); border-radius:var(--corner) 0 0; width:auto; padding:0 calc(22 * var(--u)); font-size:calc(20 * var(--u)) }
+.choice { gap:calc(10 * var(--u)); font-size:calc(60 * var(--u)); letter-spacing:-.025em; line-height:1.05 }
+.choice small { font-size:calc(14 * var(--u)); letter-spacing:0; align-self:flex-start; margin-top:.6em; color:rgba(255,255,255,.55) }
+.ghost { color:rgba(255,255,255,.2) }
+.list p { margin:6px 0 calc(48 * var(--u)); max-width:90%; font-size:calc(20 * var(--u)); line-height:1.25; color:rgba(255,255,255,.65) }
+[hidden] { display:none!important }
+@media(max-width:1099px) {
+  :root { --u:clamp(.9px,.2vw,1.15px) }
+  .choice,.name { font-size:clamp(32px,5vw,52px) }
+  .single .name { font-size:clamp(50px,7vw,72px) }
+  .single .cover { aspect-ratio:2 }
+  .text { gap:5vw }
+  .list p { font-size:18px; margin-bottom:22px }
+}
+@media(max-width:767px) {
+  header,.bar { font-size:14px; padding-block:12px; gap:10px }
+  header { position:static }
+  button { padding:0 10px; min-height:44px }
+  .group { width:100%; flex-wrap:nowrap }
+  .group button { flex:auto; padding:0 4px }
+  .bar { min-height:0 }
+  .pair,.locked { grid-template-columns:1fr; gap:36px }
+  main { padding-block:36px }
+  .name,.choice { font-size:clamp(32px,9vw,46px) }
+  .caption { margin-top:12px }
+  .single .cover { aspect-ratio:1.22 }
+  .pair .next .cover img { object-position:50% 22% }
+  .single .name { font-size:clamp(44px,12vw,66px) }
+  .text { gap:60px }
+  .ghost { display:none }
+  .list p { max-width:100%; margin-bottom:0 }
+  .locked { gap:24px }
+  .locked .cover { grid-row:1 }
+  .choice small { font-size:12px }
+}
+@media(max-width:360px) { .choice { font-size:27px; gap:5px } }
+</style>
+<header>
+  <div class="group" role="group" aria-label="Блок">
+    <button data-mode="nav">Соседние кейсы</button><button data-mode="lock">Закрытые кейсы</button>
+  </div>
+  <div class="group nums" role="group" aria-label="Вариант">
+    <button data-n="1">01</button><button data-n="2">02</button><button data-n="3">03</button>
+  </div>
+</header>
+<div class="bar">
+  <span id="label" aria-live="polite"></span>
+  <div class="group" id="covers" role="group" aria-label="Обложка" hidden>
+    <button data-cover="2">Smart Home</button><button data-cover="3">HLCard</button><button data-cover="5">Web3 projects</button>
+  </div>
+</div>
+<main></main>
+<script>
+const main = document.querySelector('main');
+const labels = { nav:['Две обложки','Следующий кейс','Только типографика'], lock:['Замок в углу','Метка «Скоро»','Замок у названия'] };
+const titles = ['BRAX','DevInbox','Smart Home','HLCard','Pinnacle','Web3 projects'];
+const ids = ['brax','devinbox','smart-home','hlcard','pinnacle','web3'];
+const descriptions = {2:'Брендинг для устройств умного дома',3:'Айдентика, приложение и лендинг криптокарты · за 1 месяц',5:'Подборка сайтов для криптопроектов'};
+const icon = '<svg class="lock" role="img" aria-label="Кейс пока недоступен" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>';
+const arrow = '<span class="arrow"><img src="../../assets/mockup/arrow.svg" alt=""></span>';
+function image(i) {
+  const file = '../../assets/mockup/work-'+ids[i];
+  return '<picture><source media="(max-width: 600px)" srcset="'+file+'-800.webp"><img src="'+file+'-full.webp" alt=""></picture>';
+}
+function link(i,n) {
+  const prev = i===4;
+  const caption = '<span class="caption"><span>'+(prev?'Предыдущий':'Следующий')+' кейс</span><span>0'+(i+1)+' / 06</span></span>';
+  const name = '<span class="name">'+titles[i]+arrow+'</span>';
+  const cover = n===3?'':'<span class="cover">'+image(i)+'</span>';
+  return '<a href="../../case-'+ids[i]+'/" class="'+(prev?'prev':'next')+'">'+(n===2?caption+name+cover:cover+caption+name)+'</a>';
+}
+function locked(i,n) {
+  const list = titles.map((title,j)=>{
+    const active = i===j;
+    return '<div class="choice '+(active?'':'ghost')+'">'+title+(n===3 && descriptions[j]?icon:'')+'<small>'+(j===5?'2023–2025':j===4?'2024':'2025')+'</small></div>'+(active?'<p>'+descriptions[i]+'</p>':'');
+  }).join('');
+  const mark = n===3?'':'<span class="mark">'+icon+(n===2?'Скоро':'')+'</span>';
+  return '<div class="locked"><div class="list">'+list+'</div><div class="cover v'+n+'">'+image(i)+mark+'</div></div>';
+}
+const picks = {nav:1,lock:1};
+let mode='nav', cover=3;
+function show() {
+  const match = /^#(nav|lock)-([123])(?:-([235]))?$/.exec(location.hash);
+  mode=match?match[1]:'nav';
+  const n=picks[mode]=match?Number(match[2]):1;
+  if(match?.[3]) cover=Number(match[3]);
+  const dark=mode==='lock';
+  document.querySelectorAll('button').forEach(b=>{
+    const d=b.dataset;
+    b.setAttribute('aria-pressed',String(d.mode===mode || Number(d.n)===n || Number(d.cover)===cover));
+  });
+  document.querySelector('#covers').hidden=!dark;
+  document.querySelector('#label').textContent='0'+n+' / '+labels[mode][n-1];
+  main.classList.toggle('dark',dark);
+  main.innerHTML=dark?locked(cover,n):'<div class="'+['','pair','single','pair text'][n]+'">'+(n===2?'':link(4,n))+link(1,n)+'</div>';
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const d=b.dataset,m=d.mode||mode;
+  location.hash=m+'-'+(d.n||picks[m])+(m==='lock'?'-'+(d.cover||cover):'');
+});
+addEventListener('hashchange',show);
+show();
+</script>
+</html>
