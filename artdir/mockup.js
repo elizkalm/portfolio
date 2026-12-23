@@ -56,7 +56,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
   const el = document.querySelector(a.getAttribute('href'));
   if (!el) return;
   e.preventDefault();
-  goTo(el.getBoundingClientRect().top + scrollY);
+  goTo(el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
 }));
 
 /* показываем, когда меню первого экрана ушло за верх окна и страницу листают вверх; прячем при прокрутке вниз
@@ -658,12 +658,21 @@ const ready = returnCover ? returnCover.decode().catch(() => {}) : document.font
 Promise.all([document.fonts.ready, ready]).then(() => {
   setU();
   const has = (sel) => document.querySelector(sel);
+  // При входе по якорю браузер уже мог пролистать несколько секций.
+  // Создаём все триггеры до того, как одноразовые начнут удаляться.
+  // Обе смены позиции синхронны, между ними нет кадра отрисовки.
+  const anchorY = !returnCover && has('.hero') && location.hash && scrollY;
+  if (anchorY) window.scrollTo(0, 0);
   if (has('.hero')) intro(); else dispatchEvent(new Event('page-init'));   // страница кейса: своё интро и свои блоки — case.js
   if (has('[data-works]')) works();
   odometers(); paint(); reveals();
   if (has('[data-exp]')) experience();
   if (has('[data-skills]')) skills();
   contacts(); floatNav();
+  if (anchorY) {
+    window.scrollTo(0, anchorY);
+    ScrollTrigger.update();
+  }
   // фото с подмигиванием (нужно только при наведении) грузим после интро; начал листать раньше — сразу; страховка — 6 с.
   // Картинки проектов так откладывать нельзя: при быстрой прокрутке сразу после открытия они приходили и распаковывались
   // прямо на ходу — рывки до 110 мс (Лиза 14.12). Они грузятся с начала, но с пометкой «не срочно» (fetchpriority=low в разметке),

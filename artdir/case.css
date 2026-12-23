@@ -17,6 +17,8 @@
 .ch__box img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .from-works .ch__pic { visibility: visible; }   /* пришли с главной: кадр уже на экране, не прячем его до шрифтов */
 .ch__plate { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(760 * var(--u)); height: calc(250 * var(--u)); background: var(--yellow); border-radius: calc(30 * var(--u)) 0 0 0; will-change: transform; }
+/* Общая маска сцены срезает запас плашки по нижнему краю даже при дробном сдвиге. */
+.ch__plate::after { content: ""; position: absolute; inset: auto 0 -2px; height: 4px; background: var(--yellow); pointer-events: none; }
 .ch__plate > * { position: absolute; margin: 0; }
 .ch__back, .ch__num { top: calc(34 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
 .ch__back { left: calc(40 * var(--u)); text-transform: uppercase; letter-spacing: -0.02em; }

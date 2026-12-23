@@ -115,7 +115,7 @@ function caseIntro() {
    Картинка — в своих пропорциях, лишнее срезается по рамке. Плашка привязана к нижнему левому углу рамки каждый кадр —
    они двигаются как одно целое (Лиза 14.12: в тесте плашка отставала и между ними был зазор) ===== */
 function caseCover() {
-  const head = document.querySelector('.ch'), stage = head.querySelector('.ch__stage'), wrap = head.querySelector('.ch__pic'), box = head.querySelector('.ch__box'), img = box.querySelector('img');
+  const head = document.querySelector('.ch'), stage = head.querySelector('.ch__stage'), box = head.querySelector('.ch__box'), img = box.querySelector('img');
   const plate = head.querySelector('.ch__plate'), setX = gsap.quickSetter(plate, 'x', 'px'), setY = gsap.quickSetter(plate, 'y', 'px');
   const L = (a, b, p) => a + (b - a) * p, LR = (a, b, p) => ({ x: L(a.x, b.x, p), y: L(a.y, b.y, p), w: L(a.w, b.w, p), h: L(a.h, b.h, p) });
   let W, H, u, ratio, BW, A, B;
@@ -130,9 +130,11 @@ function caseCover() {
   const ease = gsap.parseEase('power2.inOut');
   const paint = (q) => {
     const p = ease(q), c = LR(A, B, p), i = LR(cover(A), cover(B), p);
-    wrap.style.clipPath = `inset(${c.y}px ${W - c.x - c.w}px ${H - c.y - c.h}px ${c.x}px round ${30 * u * p}px 0px 0px 0px)`;
+    // Край маски между физическими пикселями просвечивает при наложении слоёв.
+    const bottom = Math.round((H - c.y - c.h) * devicePixelRatio) / devicePixelRatio;
+    stage.style.clipPath = `inset(${c.y}px ${W - c.x - c.w}px ${bottom}px ${c.x}px round ${30 * u * p}px 0px 0px 0px)`;
     box.style.transform = `translate(${i.x}px, ${i.y}px) scale(${i.w / BW})`;
-    setX(c.x); setY(c.y + c.h - H);   // низ-лево плашки = низ-лево рамки
+    setX(c.x); setY(-bottom);   // низ-лево плашки = низ-лево рамки
   };
   measure(); paint(0);
   if (!img.complete) img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });

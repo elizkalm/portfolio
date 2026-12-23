@@ -179,6 +179,11 @@ img { display: block; }
 .shot__dim { position: absolute; inset: 0; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--dark); opacity: 0; pointer-events: none; }
 
 /* ===== Заголовки разделов ===== */
+/* На широком экране заголовки стоят на верхней границе секций.
+   На узком экране отступ уже входит в секцию. */
+@media (min-width: 1100px) {
+  #about, #experience, #skills { scroll-margin-top: calc(100 * var(--u)); }
+}
 .sec-title { position: absolute; left: calc(40 * var(--u)); top: 0; font-weight: 500; font-size: calc(60 * var(--u)); line-height: calc(54 * var(--u)); letter-spacing: -0.02em; }
 
 /* ===== Обо мне (кадр: заголовок 1798, кнопка кончается на 2236; до него 100 от «Работ») ===== */
