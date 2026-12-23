@@ -43,7 +43,10 @@ document.body.append(navFloat);
 /* ===== Плавная прокрутка ===== */
 let lenis = null;
 if (!reduce && window.Lenis) {
-  lenis = new Lenis({ duration: 1.2, wheelMultiplier: .9 });
+  // На компьютере колесо и тачпад ведёт браузер. Lenis не перезаписывает
+  // позицию на каждом кадре, но по-прежнему анимирует переходы по ссылкам.
+  lenis = new Lenis({ duration: 1.2, smoothWheel: compact.matches, wheelMultiplier: .9 });
+  compact.addEventListener('change', () => { lenis.options.smoothWheel = compact.matches; });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -64,9 +67,19 @@ function floatNav() {
   const heroNav = document.querySelector('.nav:not(.nav--float)'), darks = [...document.querySelectorAll('.works, [data-dark]')], foot = document.querySelector('.foot-wrap');   // тёмные блоки: «Работы», на странице кейса — [data-dark]
   // показ — только после явной прокрутки вверх (40 ед. подряд), прятанье — после 12 ед. вниз. Раньше хватало любого сдвига вверх:
   // мышь или система, дающие при прокрутке вниз мелкие откаты назад, заставляли меню мигать (Лиза 14.12)
-  // При прокрутке колесом Lenis хранит цель отдельно от промежуточных кадров.
+  // При плавном переходе Lenis хранит цель отдельно от промежуточных кадров.
   // Для нативной прокрутки (жесты, клавиши) берём фактическую позицию.
   const menuY = () => lenis?.isScrolling === 'smooth' ? lenis.targetScroll : scrollY;
+  // Короткий откат страницы во время одного жеста не меняет направление меню.
+  let wheelDir = 0, wheelUntil = 0;
+  addEventListener('wheel', (e) => {
+    if (compact.matches || !e.deltaY || e.ctrlKey) return;
+    wheelDir = Math.sign(e.deltaY);
+    wheelUntil = performance.now() + 180;
+  }, { passive: true });
+  for (const type of ['pointerdown', 'keydown']) {
+    addEventListener(type, () => { wheelUntil = 0; });
+  }
   let shown = false, want = false, run = 0, lastY = menuY();
   // и ещё защита: после показа или прятанья меню 0,4 с не меняет состояние — мигать «туда-сюда» не может ни при каком вводе (Лиза 14.12, второй раз)
   let wantShow = false, lockUntil = 0, timer = 0;
@@ -81,8 +94,10 @@ function floatNav() {
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => {
     const u = unit(), sy = menuY(), dy = sy - lastY;
     lastY = sy;
-    if (dy && Math.sign(dy) !== Math.sign(run)) run = 0;
-    run += dy;
+    if (dy && !(dy * wheelDir < 0 && Math.abs(dy) < 40 * u && performance.now() < wheelUntil)) {
+      if (Math.sign(dy) !== Math.sign(run)) run = 0;
+      run += dy;
+    }
     if (run < -40 * u) want = true; else if (run > 12 * u) want = false;
     const y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
     const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && want;   // меню подвала ещё не видно
