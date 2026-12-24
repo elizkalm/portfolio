@@ -1,5 +1,6 @@
 /* Композиции HLCard, Figma 912:2508. Размеры внутри иллюстраций — от ширины 1440. */
-.hl { background: white; overflow: clip; }
+.ch, .hl { background: white; }
+.hl { overflow: clip; }
 .hl img { width: 100%; height: auto; }
 .hl__row { display: grid; align-items: center; }
 .hl__identity { grid-template-columns: 720fr 660fr; padding: 5% 0 6.25% 4.166667%; }
