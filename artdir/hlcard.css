@@ -18,6 +18,21 @@
 .hl__payments { padding-block: 8.055556%; }
 .hl__security { margin-bottom: 6.25%; }
 @media (prefers-reduced-motion: no-preference) {
-  .hl .hl__waiting { opacity: 0; transform: translateY(calc(24 * var(--u))); }
-  .hl [data-piece] { transition: opacity .65s var(--ease), transform 1s var(--ease); transition-delay: var(--delay, 0s); }
+  .hl__waiting { opacity: 0; }
+  .hl [data-piece].hl__enter {
+    animation: hl-fade .65s var(--ease) backwards, hl-rise 1s var(--ease) backwards;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes hl-fade { from { opacity: 0; } }
+  @keyframes hl-rise { from { transform: translateY(calc(24 * var(--u))); } }
+
+  /* Белая шторка и фото движутся отдельно, без пересчёта маски в каждом кадре. */
+  .hl [data-hl-reveal] { position: relative; overflow: hidden; }
+  .hl [data-hl-reveal].hl__enter::after {
+    content: ""; position: absolute; inset: 0; background: white; pointer-events: none;
+    animation: hl-wipe 1s var(--ease) forwards;
+  }
+  .hl [data-hl-reveal].hl__enter img { animation: hl-zoom 1.35s var(--ease); }
+  @keyframes hl-wipe { to { transform: translateY(100%); } }
+  @keyframes hl-zoom { from { transform: scale(1.055); } }
 }

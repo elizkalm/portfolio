@@ -1,20 +1,56 @@
-// Показываем каждый ряд по очереди. Наложенные макеты на длинном фото
-// появляются отдельно, когда до них долистали.
+// Начинаем загрузку заранее. До показа декодируем только ближайшие картинки.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const el = entry.target;
-      const pieces = el.matches('[data-piece]') ? [el] : el.querySelectorAll('[data-piece]');
-      pieces.forEach((piece, i) => {
-        piece.style.setProperty('--delay', i * .14 + 's');
-        piece.classList.remove('hl__waiting');
-      });
-      observer.unobserve(el);
+  const article = document.querySelector('.hl');
+  const prepared = new WeakMap();
+  function prepare(img) {
+    if (!prepared.has(img)) {
+      img.loading = 'eager';
+      prepared.set(img, img.decode().catch(() => {}));
     }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.hl [data-piece]').forEach(piece => {
+    return prepared.get(img);
+  }
+
+  function onceNear(margin, callback) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        callback(entry.target);
+      }
+    }, { rootMargin: margin + 'px 0px' });
+    return observer;
+  }
+
+  const preload = onceNear(innerHeight * 3, img => { img.loading = 'eager'; });
+  const decode = onceNear(innerHeight, prepare);
+  const reveal = onceNear(-Math.round(innerHeight * .08), async block => {
+    const images = block.matches('img') ? [block] : [...block.querySelectorAll('img')];
+    const pieces = block.hasAttribute('data-sequence') ? images : [block];
+    // У маленькой публикации фон может загружаться дольше неё самой.
+    const photo = block.classList.contains('hl__post') && block.parentElement.firstElementChild;
+    await Promise.all((photo ? [photo, block] : images).map(prepare));
+    const rect = block.getBoundingClientRect();
+    const visible = rect.bottom > 0 && rect.top < innerHeight;
+    pieces.forEach((piece, i) => {
+      piece.classList.remove('hl__waiting');
+      if (!visible) return;
+      if (i || photo) piece.style.setProperty('--delay', photo ? '.14s' : i * .14 + 's');
+      piece.classList.add('hl__enter');
+    });
+  });
+
+  article.querySelectorAll('img').forEach(img => {
+    preload.observe(img);
+    decode.observe(img);
+    const piece = img.closest('[data-hl-reveal]') || img;
     piece.classList.add('hl__waiting');
-    observer.observe(piece.closest('[data-sequence]') || piece);
+    reveal.observe(piece.closest('[data-sequence]') || piece);
+  });
+
+  // Освобождаем слои после завершения самой длинной анимации.
+  article.addEventListener('animationend', e => {
+    if (e.animationName === 'hl-rise' || e.animationName === 'hl-zoom') {
+      e.target.closest('.hl__enter')?.classList.remove('hl__enter');
+    }
   });
 }
