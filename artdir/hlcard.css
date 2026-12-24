@@ -14,6 +14,8 @@
 .hl__pair { grid-template-columns: 1fr 1fr; gap: 1.111111%; margin-bottom: 6.25%; }
 .hl__pair .hl__post { width: 38.483146%; left: 30.337079%; top: 26.569507%; }
 .hl__phones { grid-template-columns: repeat(3, 1fr); gap: 2.083333%; padding: 10.972222% 10%; }
+/* Под фото девушки сдвигаем только средний телефон на 40 из 368 единиц его колонки. */
+.hl__phones:not(.hl__payments) > img:nth-child(2) { position: relative; left: 10.869565%; }
 .hl__mobile { grid-template-columns: 1fr 1fr; margin-bottom: 2.777778%; }
 .hl__payments { padding-block: 8.055556%; }
 .hl__security { margin-bottom: 6.25%; }
