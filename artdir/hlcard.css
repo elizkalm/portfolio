@@ -1,0 +1,23 @@
+/* Композиции HLCard, Figma 912:2508. Размеры внутри иллюстраций — от ширины 1440. */
+.hl { background: white; overflow: clip; }
+.hl img { width: 100%; height: auto; }
+.hl__row { display: grid; align-items: center; }
+.hl__identity { grid-template-columns: 720fr 660fr; padding: 5% 0 6.25% 4.166667%; }
+.hl__patterns { grid-template-columns: 674fr 331fr 379fr; gap: 1.944444%; margin-bottom: 1.944444%; }
+.hl__patterns img { height: 100%; }
+.hl__photo { position: relative; overflow: hidden; }
+.hl__photo .hl__post { position: absolute; width: 19.027778%; border-radius: 5.33% / 3.49%; box-shadow: 0 0 1.12vw .187vw rgb(0 0 0 / 5%); }
+.hl__post--one { left: 4.30556%; top: 9.5556%; }
+.hl__post--two { left: 72.291667%; top: 31.2778%; }
+.hl__post--three { left: 10.277778%; top: 70.8889%; }
+.hl__type { padding: 12.708333% 4.166667%; }
+.hl__pair { grid-template-columns: 1fr 1fr; gap: 1.111111%; margin-bottom: 6.25%; }
+.hl__pair .hl__post { width: 38.483146%; left: 30.337079%; top: 26.569507%; }
+.hl__phones { grid-template-columns: repeat(3, 1fr); gap: 2.083333%; padding: 10.972222% 10%; }
+.hl__mobile { grid-template-columns: 1fr 1fr; margin-bottom: 2.777778%; }
+.hl__payments { padding-block: 8.055556%; }
+.hl__security { margin-bottom: 6.25%; }
+@media (prefers-reduced-motion: no-preference) {
+  .hl .hl__waiting { opacity: 0; transform: translateY(calc(24 * var(--u))); }
+  .hl [data-piece] { transition: opacity .65s var(--ease), transform 1s var(--ease); transition-delay: var(--delay, 0s); }
+}

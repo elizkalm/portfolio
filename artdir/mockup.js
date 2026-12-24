@@ -372,13 +372,34 @@ function works() {
     setActive(Math.round(f));
   };
 
-  const caseOf = (i) => shots[i].querySelector('a.shot__img')?.href;
+  // Пока у HLCard готова только широкая версия, на узкой обложка остаётся закрытой.
+  shots.forEach((shot, i) => {
+    const link = shot.querySelector('[data-desktop-case]');
+    if (!link) return;
+    const href = link.getAttribute('href'), route = items[i].dataset.case;
+    const sync = () => {
+      link.classList.toggle('shot__img--locked', compact.matches);
+      link.querySelector('.shot__lock').style.display = compact.matches ? 'flex' : 'none';
+      if (compact.matches) {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        delete items[i].dataset.case;
+      } else {
+        link.setAttribute('href', href);
+        link.removeAttribute('aria-disabled');
+        items[i].dataset.case = route;
+      }
+    };
+    sync();
+    compact.addEventListener('change', sync);
+  });
+  const caseOf = (i) => shots[i].querySelector('a.shot__img[href]')?.href;
   items.forEach((it, i) => it.addEventListener('click', () => { if (i === active && !caseOf(i)) return; if (i === active) openCase(caseOf(i), shots[i].querySelector('.shot__img')); else goTo(sec.getBoundingClientRect().top + scrollY + i * travel()); }));
   shots.forEach((shot, i) => {
     const link = shot.querySelector('a.shot__img');
     if (!link) return;
     link.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!link.hasAttribute('href') || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (!document.querySelector('.case-open')) openCase(caseOf(i), link);
     });

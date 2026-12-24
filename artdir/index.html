@@ -34,6 +34,7 @@ try {
   const covers = {
     "case-brax/": "assets/mockup/work-brax.webp",
     "case-devinbox/": "assets/mockup/work-devinbox-full.webp",
+    "case-hlcard/": "assets/mockup/work-hlcard-full.webp",
     "case-pinnacle/": "assets/mockup/work-pinnacle-full.webp"
   };
   if (Object.prototype.hasOwnProperty.call(covers, back) && location.hash === '#works') {
@@ -108,7 +109,7 @@ try {
         <span class="work__name">Smart Home<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Брендинг для устройств умного дома</p></div></div>
       </li>
-      <li class="work">
+      <li class="work" data-case="case-hlcard/">
         <span class="work__name">HLCard<sup class="work__years">2025</sup></span>
         <div class="work__more"><div><p class="work__desc">Айдентика, приложение и лендинг криптокарты · за <b>1 месяц</b></p></div></div>
       </li>
@@ -133,7 +134,7 @@ try {
       <figure class="shot"><a class="shot__img" href="case-brax/"><img fetchpriority="low" src="assets/mockup/work-brax.webp" alt="BRAX — сайт смартфона"></a><i class="shot__dim"></i></figure>
       <figure class="shot"><a class="shot__img" href="case-devinbox/"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-devinbox-800.webp"><img fetchpriority="low" src="assets/mockup/work-devinbox-full.webp" alt="DevInbox"></picture></a><i class="shot__dim"></i></figure>
       <figure class="shot"><div class="shot__img shot__img--locked" aria-disabled="true"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-smart-home-800.webp"><img fetchpriority="low" src="assets/mockup/work-smart-home-full.webp" alt="Smart Home"></picture><span class="shot__lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Скоро</span></div><i class="shot__dim"></i></figure>
-      <figure class="shot"><div class="shot__img shot__img--locked" aria-disabled="true"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-hlcard-800.webp"><img fetchpriority="low" src="assets/mockup/work-hlcard-full.webp" alt="HLCard"></picture><span class="shot__lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Скоро</span></div><i class="shot__dim"></i></figure>
+      <figure class="shot"><a class="shot__img" data-desktop-case href="case-hlcard/"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-hlcard-800.webp"><img fetchpriority="low" src="assets/mockup/work-hlcard-full.webp" alt="HLCard"></picture><span class="shot__lock" style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Скоро</span></a><i class="shot__dim"></i></figure>
       <figure class="shot"><a class="shot__img" href="case-pinnacle/"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-pinnacle-800.webp"><img fetchpriority="low" src="assets/mockup/work-pinnacle-full.webp" alt="Pinnacle"></picture></a><i class="shot__dim"></i></figure>
       <figure class="shot"><div class="shot__img shot__img--locked" aria-disabled="true"><picture><source media="(max-width: 430px)" srcset="assets/mockup/work-web3-800.webp"><img fetchpriority="low" src="assets/mockup/work-web3-full.webp" alt="Web3 projects"></picture><span class="shot__lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>Скоро</span></div><i class="shot__dim"></i></figure>
     </div></div>
@@ -274,7 +275,7 @@ document.querySelector("[data-works]").style.setProperty("--works-run", (documen
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="mockup.js?v=51"></script>
+<script src="mockup.js?v=52"></script>
 <script src="mockup-butterfly.js?v=19"></script>
 </body>
 </html>

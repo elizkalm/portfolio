@@ -1,1 +1,139 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../#works"><title>Все работы</title><a href="../#works">Все работы</a></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (matchMedia("(max-width: 1099.98px)").matches && window === top) location.replace(location.protocol === "file:" ? "mockup.html#works" : "../#works");</script>
+<title>HLCard — кейс · Елизавета Калмыкова</title>
+<meta name="robots" content="noindex"><!-- не показывать в поиске, как и главную; убрать вместе с главной -->
+<link rel="icon" href="../assets/mockup/favicon-32.png" sizes="32x32">
+<link rel="icon" href="../assets/mockup/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/mockup/apple-touch-icon.png">
+<script>document.documentElement.classList.add('js')</script>
+<script>if (location.protocol !== 'file:') ['Medium', 'Roman'].forEach((n) => { const l = document.createElement('link'); Object.assign(l, { rel: 'preload', href: '../assets/concept/OverusedGrotesk-' + n + '.otf', as: 'font', type: 'font/otf', crossOrigin: '' }); document.head.append(l); });</script>
+<!-- бабочки на странице кейса нет — общий скрипт (mockup.js) её не ждёт -->
+<script>window.__bfReady = true</script>
+<!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
+<script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
+<link rel="stylesheet" href="../mockup.css?v=42">
+<link rel="stylesheet" href="../case.css?v=10">
+<link rel="stylesheet" href="../hlcard.css?v=1">
+<script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
+</head>
+<body class="case">
+
+
+<header class="ch" id="top" data-intro>
+  <!-- первый экран — вариант 3 из теста (Лиза 14.12): обложка во весь экран, жёлтая плашка с названием.
+       При прокрутке кадр сжимается в рамку, плашка едет вместе с его углом (case.js, caseCover) -->
+  <div class="ch__stage">
+    <div class="ch__pic"><div class="ch__box"><picture><source media="(max-width: 430px)" srcset="../assets/mockup/work-hlcard-800.webp"><img fetchpriority="high" src="../assets/mockup/work-hlcard-full.webp" alt="HLCard"></picture></div></div>
+    <div class="ch__plate ch__plate--brand">
+      <a class="ch__back" href="../#works" data-ch-up><span data-roll>← Все работы</span></a>
+      <p class="ch__num" data-ch-up>Кейс 04 / 06</p>
+      <h1 class="ch__title"><span data-ch-word>HLCard</span></h1>
+      <p class="ch__what" data-ch-float>Айдентика для криптокарты<br>2025</p>
+    </div>
+  </div>
+
+  <a class="logo" href="../" aria-label="ELKAM — на главную" data-intro>
+    <span class="logo__copy" style="--i: 0"><img src="../assets/concept/logo-el-1.svg" alt=""><img src="../assets/concept/logo-kam-1.svg" alt=""></span>
+    <span class="logo__copy" style="--i: 1"><img src="../assets/concept/logo-el-2.svg" alt=""><img src="../assets/concept/logo-kam-2.svg" alt=""></span>
+    <span class="logo__copy" style="--i: 2"><img src="../assets/concept/logo-el-3.svg" alt=""><img src="../assets/concept/logo-kam-3.svg" alt=""></span>
+  </a>
+  <!-- меню на шторке не показываем (Лиза 14.12: серое на жёлтом — «ужасно», «я бы здесь убрала»); в разметке оно нужно —
+       с него снимается меню при прокрутке (mockup.js) -->
+  <nav class="nav" aria-label="Разделы" data-intro>
+    <a href="../#works" data-roll>Работы</a><a href="../#about" data-roll>Обо мне</a><a href="../#experience" data-roll>Опыт</a><a href="../#skills" data-roll>Навыки</a><a href="#contacts" data-roll>Контакты</a>
+  </nav>
+</header>
+
+<main class="cs">
+  <article class="hl" aria-label="HLCard — айдентика, сайт и приложение">
+    <div class="hl__row hl__identity" data-sequence>
+      <img data-piece src="../assets/mockup/hlcard-case/logo.svg" width="727" height="625" alt="Построение знака HLCard" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/cards.webp" width="660" height="623" alt="Три варианта платёжной карты HLCard" loading="lazy" decoding="async">
+    </div>
+    <div class="hl__row hl__patterns" data-sequence>
+      <img data-piece src="../assets/mockup/hlcard-case/pattern1.svg" width="674" height="379" alt="Фирменный паттерн крупным планом" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/pattern2.svg" width="332" height="379" alt="Мелкий паттерн из элементов знака" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/pattern3.svg" width="379" height="379" alt="Сетка из знаков HLCard" loading="lazy" decoding="async">
+    </div>
+    <div class="hl__photo">
+      <img data-piece src="../assets/mockup/hlcard-case/bag.webp" width="1440" height="1800" alt="Зелёная сумка с фирменным паттерном на улице города" loading="lazy" decoding="async">
+      <img class="hl__post hl__post--one" data-piece src="../assets/mockup/hlcard-case/post1.webp" width="274" height="418" alt="Публикация с платёжной картой" loading="lazy" decoding="async">
+      <img class="hl__post hl__post--two" data-piece src="../assets/mockup/hlcard-case/post2.webp" width="274" height="418" alt="Публикация со значком приложения" loading="lazy" decoding="async">
+      <img class="hl__post hl__post--three" data-piece src="../assets/mockup/hlcard-case/post3.webp" width="274" height="418" alt="Публикация с фирменной графикой" loading="lazy" decoding="async">
+    </div>
+    <div data-reveal><img src="../assets/mockup/hlcard-case/badges.webp" width="1440" height="1112" alt="Бейджи и ленты HLCard" loading="lazy" decoding="async"></div>
+    <div class="hl__type">
+      <img data-piece src="../assets/mockup/hlcard-case/type.svg" width="1320" height="546" alt="Типографика и фирменная палитра HLCard" loading="lazy" decoding="async">
+    </div>
+    <div class="hl__row hl__pair">
+      <div class="hl__photo">
+        <img data-piece src="../assets/mockup/hlcard-case/cart.webp" width="712" height="892" alt="Фирменная сумка в тележке" loading="lazy" decoding="async">
+        <img class="hl__post" data-piece src="../assets/mockup/hlcard-case/post4.webp" width="274" height="418" alt="Макет публикации для социальных сетей" loading="lazy" decoding="async">
+      </div>
+      <img data-piece src="../assets/mockup/hlcard-case/payment.webp" width="712" height="892" alt="Оплата картой HLCard в кафе" loading="lazy" decoding="async">
+    </div>
+    <div data-reveal><img src="../assets/mockup/hlcard-case/website.webp" width="1440" height="842" alt="Главный экран сайта HLCard на мониторе" loading="lazy" decoding="async"></div>
+    <div data-reveal><img src="../assets/mockup/hlcard-case/street.webp" width="1440" height="960" alt="Девушка с телефоном на городской улице" loading="lazy" decoding="async"></div>
+    <div class="hl__row hl__phones" data-sequence>
+      <img data-piece src="../assets/mockup/hlcard-case/phone1.webp" width="368" height="704" alt="Обзор криптокарты" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/phone2.webp" width="368" height="704" alt="Подключение кошелька" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/phone3.webp" width="368" height="704" alt="Доходность баланса" loading="lazy" decoding="async">
+    </div>
+    <div class="hl__row hl__mobile" data-sequence>
+      <img data-piece src="../assets/mockup/hlcard-case/pocket.webp" width="720" height="901" alt="Карта HLCard в кармане джинсов" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/app.webp" width="720" height="901" alt="Два экрана мобильного приложения" loading="lazy" decoding="async">
+    </div>
+    <div data-reveal><img src="../assets/mockup/hlcard-case/world.webp" width="1440" height="1047" alt="Международные платежи на карте мира" loading="lazy" decoding="async"></div>
+    <div class="hl__row hl__phones hl__payments" data-sequence>
+      <img data-piece src="../assets/mockup/hlcard-case/phone4.webp" width="368" height="739" alt="Управление безопасностью" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/phone5.webp" width="368" height="739" alt="Платежи по всему миру" loading="lazy" decoding="async">
+      <img data-piece src="../assets/mockup/hlcard-case/phone6.webp" width="368" height="739" alt="Начало работы с картой" loading="lazy" decoding="async">
+    </div>
+    <div data-reveal class="hl__security"><img src="../assets/mockup/hlcard-case/security.webp" width="1440" height="800" alt="Раздел сайта о безопасности карты" loading="lazy" decoding="async"></div>
+    <div data-reveal><img src="../assets/mockup/hlcard-case/balance.webp" width="1440" height="842" alt="Раздел сайта о доходности баланса на мониторе" loading="lazy" decoding="async"></div>
+    <div data-reveal><img src="../assets/mockup/hlcard-case/outdoor.webp" width="1440" height="790" alt="Три рекламных плаката HLCard на улице" loading="lazy" decoding="async"></div>
+  </article>
+
+  <section class="cs-pn" aria-label="Соседние кейсы">
+    <a class="cs-pn__btn cs-pn__btn--prev" href="../case-devinbox/"><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="cs-pn__k"><span>Предыдущий кейс</span><span>02 / 06</span></span><span class="cs-pn__name" data-roll>DevInbox</span></a>
+    <a class="cs-pn__btn cs-pn__btn--next" href="../case-pinnacle/"><span class="cs-pn__k"><span>Следующий кейс</span><span>05 / 06</span></span><span class="cs-pn__name" data-roll>Pinnacle</span><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span></a>
+  </section>
+</main>
+
+<div class="foot-wrap" id="contacts">
+<footer class="foot">
+  <p class="foot__label" data-float>Контакты</p>
+  <nav class="foot__nav" aria-label="Разделы"><a href="../#works" data-roll>Работы</a><a href="../#about" data-roll>Обо мне</a><a href="../#experience" data-roll>Опыт</a><a href="../#skills" data-roll>Навыки</a></nav>
+  <a class="foot__top" href="#top" data-roll>Наверх ↑</a>
+  <ul class="contacts" data-contacts>
+    <li><a class="contact" href="https://t.me/elizkalm" target="_blank" rel="noopener"><span class="contact__name">Telegram</span><span class="contact__sup">@elizkalm</span></a></li>
+    <li><a class="contact" href="mailto:e.g.holodkova@yandex.ru" data-copy="e.g.holodkova@yandex.ru"><span class="contact__name">Почта</span><span class="contact__sup" data-sup>e.g.holodkova@yandex.ru</span></a></li>
+    <li><a class="contact" href="https://www.linkedin.com/in/elizkalm" target="_blank" rel="noopener"><span class="contact__name">LinkedIn</span><span class="contact__sup">elizkalm</span></a></li>
+    <li><a class="contact" href="https://hh.ru/resume/a50ff88eff115c52e40039ed1f6d673369516e" target="_blank" rel="noopener"><span class="contact__name">hh.ru</span><span class="contact__sup">резюме</span></a></li>
+    <li><a class="contact" href="https://www.behance.net/elkamstudio" target="_blank" rel="noopener"><span class="contact__name">Behance</span><span class="contact__sup">elkamstudio</span></a></li>
+  </ul>
+  <p class="foot__text" data-float>Ищу роль лида или арт-директора, где смогу вести комплексные проекты — задавать визуальное направление, работать с командой и отвечать за то, как бренд и продукт выглядят и работают вместе. Буду рада пообщаться на интервью!</p>
+  <p class="foot__status" data-rise><i class="foot__dot" aria-hidden="true"></i>Открыта к предложениям</p>
+</footer>
+</div>
+
+<a class="cta" href="https://disk.yandex.ru/i/ZXY9bWQLJoEFKQ" target="_blank" rel="noopener" data-intro><span class="cta__t" data-roll>Резюме</span></a>
+<!-- в конце кейса «Резюме» превращается в «Дальше →» (Лиза 15.12). Адрес и подпись case.js берёт у кнопки «Следующий кейс» (.cs-pn) -->
+<a class="cta-next" href="../case-pinnacle/"><span class="cta-next__t" data-roll>Дальше →</span></a>
+
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/SplitText.min.js"></script>
+<script src="../vendor/CustomEase.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
+     (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
+<script src="../case.js?v=12"></script>
+<script src="../mockup.js?v=52"></script>
+<script src="../hlcard.js?v=1"></script>
+</body>
+</html>

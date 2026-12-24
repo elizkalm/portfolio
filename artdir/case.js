@@ -243,8 +243,22 @@ function caseNav() {
 function caseCta() {
   const cta = document.querySelector('.cta'), next = document.querySelector('.cta-next'), btn = document.querySelector('.cs-pn__btn--next');
   if (!cta || !next || !btn) return;
-  next.href = btn.getAttribute('href');
-  next.setAttribute('aria-label', 'Следующий кейс — ' + btn.querySelector('.cs-pn__name .roll__in, .cs-pn__name').textContent.trim());
+  const adjacent = document.querySelector('[data-compact-case]');
+  const wideHref = adjacent?.getAttribute('href');
+  const sync = () => {
+    if (adjacent) {
+      const small = compact.matches, fallback = adjacent.dataset.compactCase;
+      adjacent.href = small ? wideHref.replace('case-hlcard', 'case-' + fallback.toLowerCase()) : wideHref;
+      adjacent.querySelector('.cs-pn__k span:last-child').textContent = (small ? adjacent.dataset.compactNum : '04') + ' / 06';
+      const title = small ? fallback : 'HLCard';
+      adjacent.querySelector('.roll__in').textContent = title;
+      adjacent.querySelector('.roll__copy').dataset.text = title;
+    }
+    next.href = btn.getAttribute('href');
+    next.setAttribute('aria-label', 'Следующий кейс — ' + btn.querySelector('.cs-pn__name .roll__in, .cs-pn__name').textContent.trim());
+  };
+  sync();
+  if (adjacent) compact.addEventListener('change', sync);
   const block = document.querySelector('.cs-pn');
   const upd = () => {
     const on = block.getBoundingClientRect().top <= innerHeight * .6;   // та же граница, на которой прячется навигация по кейсу
