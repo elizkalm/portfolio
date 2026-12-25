@@ -39,6 +39,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
     });
   });
 
+  const textEntry = onceNear(0, block => {
+    if (block.getBoundingClientRect().top > innerHeight * .4) block.classList.add('hl-text-in');
+  });
+  article.querySelectorAll('.hl-brief, .hl-section, .hl-copy').forEach(block => textEntry.observe(block));
+
   article.querySelectorAll('img').forEach(img => {
     preload.observe(img);
     decode.observe(img);

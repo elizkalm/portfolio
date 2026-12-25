@@ -163,7 +163,7 @@ async function openCase(url, link, mode = 'open') {
   // Сохраняем ширину главной. У кейса будет собственная полоса прокрутки.
   if (!prev) root.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
   const source = new URL(url, location.href);
-  source.searchParams.set('v', '15');
+  source.searchParams.set('v', '16');
   layer.src = source.href;
   document.body.append(layer);
   lenis?.stop();
@@ -196,6 +196,15 @@ async function openCase(url, link, mode = 'open') {
   if (state.closeRequested) returnFromLayer();
 }
 
+function revealResume() {
+  if (reduce) return;
+  const cta = document.querySelector('.cta');
+  gsap.set(cta, { transition: 'none' });
+  gsap.fromTo(cta, { yPercent: 102 }, {
+    yPercent: 0, duration: 1, ease: 'osmo', overwrite: 'auto', clearProps: 'transform,transition'
+  });
+}
+
 function returnFromLayer() {
   const state = currentCase;
   if (!state || state.closing) return;
@@ -204,6 +213,7 @@ function returnFromLayer() {
   state.busy = true;
   positionWork(state.link);
   const finish = () => {
+    revealResume();
     state.layer.remove();
     root.style.paddingRight = '';
     document.title = homeTitle;
@@ -394,7 +404,7 @@ function works() {
     setActive(Math.round(f));
   };
 
-  // Пока у HLCard готова только широкая версия, на узкой обложка остаётся закрытой.
+  // Пока у hlcard готова только широкая версия, на узкой обложка остаётся закрытой.
   shots.forEach((shot, i) => {
     const link = shot.querySelector('[data-desktop-case]');
     if (!link) return;
@@ -683,6 +693,7 @@ function returnToWorks() {
   const index = [...sec.querySelectorAll('.work')].findIndex(item => item.dataset.case === returnCover.dataset.case);
   const frame = sec.querySelectorAll('.shot__img')[index];
   const finish = () => {
+    revealResume();
     window.__intro.end = performance.now();
     window.__heroBf = true;
     dispatchEvent(new Event('hero-bf'));

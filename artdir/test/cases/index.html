@@ -112,14 +112,14 @@ main.dark { background:var(--dark); color:white; padding-block:var(--pad) }
 <div class="bar">
   <span id="label" aria-live="polite"></span>
   <div class="group" id="covers" role="group" aria-label="Обложка" hidden>
-    <button data-cover="2">Smart Home</button><button data-cover="3">HLCard</button><button data-cover="5">Web3 projects</button>
+    <button data-cover="2">Smart Home</button><button data-cover="3">hlcard</button><button data-cover="5">Web3 projects</button>
   </div>
 </div>
 <main></main>
 <script>
 const main = document.querySelector('main');
 const labels = { nav:['Две обложки','Следующий кейс','Только типографика'], lock:['Только замок','Жёлтый замок и подпись','Замок и «Скоро» в строку'] };
-const titles = ['BRAX','DevInbox','Smart Home','HLCard','Pinnacle','Web3 projects'];
+const titles = ['BRAX','DevInbox','Smart Home','hlcard','Pinnacle','Web3 projects'];
 const ids = ['brax','devinbox','smart-home','hlcard','pinnacle','web3'];
 const descriptions = {2:'Брендинг для устройств умного дома',3:'Айдентика, приложение и лендинг криптокарты · за 1 месяц',5:'Подборка сайтов для криптопроектов'};
 const icon = '<svg class="lock" role="img" aria-label="Кейс пока недоступен" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/><path class="key" d="M12 14v3"/></svg>';

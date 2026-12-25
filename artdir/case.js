@@ -19,10 +19,6 @@ addEventListener('page-init', async () => {
 
 function caseReturn() {
   const back = document.querySelector('.ch__back');
-  // Прямая ссылка: сохраняем в браузере последний кадр при смене документов.
-  if (!host && !reduce) {
-    addEventListener('pageswap', event => { if (!exit) event.viewTransition?.skipTransition(); });
-  }
   if (!back) return;
   const floating = document.createElement('div');
   floating.className = 'nav nav--float case-back';
@@ -259,7 +255,7 @@ function caseCta() {
       const small = compact.matches, fallback = adjacent.dataset.compactCase;
       adjacent.href = small ? wideHref.replace('case-hlcard', 'case-' + fallback.toLowerCase()) : wideHref;
       adjacent.querySelector('.cs-pn__k span:last-child').textContent = (small ? adjacent.dataset.compactNum : '04') + ' / 06';
-      const title = small ? fallback : 'HLCard';
+      const title = small ? fallback : 'hlcard';
       adjacent.querySelector('.roll__in').textContent = title;
       adjacent.querySelector('.roll__copy').dataset.text = title;
     }
