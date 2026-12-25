@@ -17,24 +17,24 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
         observer.unobserve(entry.target);
         callback(entry.target);
       }
-    }, { rootMargin: margin + 'px 0px' });
+    }, { root: document, rootMargin: margin + 'px 0px' });
     return observer;
   }
 
   const preload = onceNear(innerHeight * 3, img => { img.loading = 'eager'; });
-  const decode = onceNear(innerHeight, prepare);
-  const reveal = onceNear(-Math.round(innerHeight * .08), async block => {
+  const decode = onceNear(innerHeight * 1.5, prepare);
+  const reveal = onceNear(0, async block => {
     const images = block.matches('img') ? [block] : [...block.querySelectorAll('img')];
     const pieces = block.hasAttribute('data-sequence') ? images : [block];
     // У маленькой публикации фон может загружаться дольше неё самой.
     const photo = block.classList.contains('hl__post') && block.parentElement.firstElementChild;
     await Promise.all((photo ? [photo, block] : images).map(prepare));
     const rect = block.getBoundingClientRect();
-    const visible = rect.bottom > 0 && rect.top < innerHeight;
+    const visible = rect.bottom > 0 && rect.top >= innerHeight * .55 && rect.top <= innerHeight;
     pieces.forEach((piece, i) => {
       piece.classList.remove('hl__waiting');
       if (!visible) return;
-      if (i || photo) piece.style.setProperty('--delay', photo ? '.14s' : i * .14 + 's');
+      if (i || photo) piece.style.setProperty('--delay', photo ? '.08s' : i * .08 + 's');
       piece.classList.add('hl__enter');
     });
   });
@@ -49,7 +49,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
 
   // Освобождаем слои после завершения самой длинной анимации.
   article.addEventListener('animationend', e => {
-    if (e.animationName === 'hl-rise' || e.animationName === 'hl-zoom') {
+    if (e.animationName === 'hl-rise' || e.animationName === 'hl-wipe') {
       e.target.closest('.hl__enter')?.classList.remove('hl__enter');
     }
   });

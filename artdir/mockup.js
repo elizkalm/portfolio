@@ -80,6 +80,8 @@ function floatNav() {
   for (const type of ['pointerdown', 'keydown']) {
     addEventListener(type, () => { wheelUntil = 0; });
   }
+  const cover = document.querySelector('.ch');
+  const phone = matchMedia('(max-width:767.98px)');
   let shown = false, want = false, run = 0, lastY = menuY();
   // и ещё защита: после показа или прятанья меню 0,4 с не меняет состояние — мигать «туда-сюда» не может ни при каком вводе (Лиза 14.12, второй раз)
   let wantShow = false, lockUntil = 0, timer = 0;
@@ -91,7 +93,7 @@ function floatNav() {
     shown = wantShow; lockUntil = now + 400;
     navFloat.classList.toggle('is-shown', shown);
   };
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => {
+  const updateNav = () => {
     const u = unit(), sy = menuY(), dy = sy - lastY;
     lastY = sy;
     if (dy && !(dy * wheelDir < 0 && Math.abs(dy) < 40 * u && performance.now() < wheelUntil)) {
@@ -100,14 +102,30 @@ function floatNav() {
     }
     if (run < -40 * u) want = true; else if (run > 12 * u) want = false;
     const y = parseFloat(getComputedStyle(navFloat).top) + navFloat.offsetHeight / 2;   // середина плашки (на узком экране она выше)
-    const show = heroNav.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && want;   // меню подвала ещё не видно
+    // На обложке и в статье работает одна панель.
+    const inCover = cover && cover.getBoundingClientRect().bottom > 0;
+    navFloat.classList.toggle('on-cover', !!inCover);
+    if (inCover) {
+      clearTimeout(timer);
+      timer = 0;
+      lockUntil = 0;
+      shown = wantShow = false;
+      navFloat.classList.remove('is-shown');
+      navFloat.classList.toggle('at-top', !phone.matches && scrollY <= 12 * u);
+      return;
+    }
+    navFloat.classList.remove('at-top');
+    const pastMenu = cover || (phone.matches && heroNav.closest('.hero') ? scrollY > 60 * u : heroNav.getBoundingClientRect().bottom < 0);
+    const show = pastMenu && foot.getBoundingClientRect().top > innerHeight - foot.offsetHeight + 100 * u && want;   // меню подвала ещё не видно
     wantShow = show; if (!timer) apply();
     // тёмный — только если тёмный блок под самим меню: на странице кейса тёмная плитка мозаики узкая и стоит слева
     const nb = navFloat.getBoundingClientRect(), x = nb.left + nb.width / 2;
     navFloat.classList.toggle('is-dark', darks.some((d) => { const w = d.getBoundingClientRect(); return w.top <= y && w.bottom >= y && w.left <= x && w.right >= x; }));
     let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= innerHeight * .4) cur = i; });
     links.forEach((a, i) => a.classList.toggle('is-current', i === cur));
-  } });
+  };
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: updateNav, onRefresh: updateNav });
+  updateNav();
 }
 
 /* Пока открыт кейс, главная и её изображения остаются в памяти.
@@ -145,7 +163,7 @@ async function openCase(url, link, mode = 'open') {
   // Сохраняем ширину главной. У кейса будет собственная полоса прокрутки.
   if (!prev) root.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
   const source = new URL(url, location.href);
-  source.searchParams.set('v', '14');
+  source.searchParams.set('v', '15');
   layer.src = source.href;
   document.body.append(layer);
   lenis?.stop();

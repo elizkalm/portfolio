@@ -476,3 +476,7 @@ html.wait-cover::view-transition-old(root) { animation: hold-cover 5s linear; mi
 html:has(iframe.case-layer) { overflow-y: hidden; }
 
 .work.is-active:not([data-case]) { cursor: default; }
+
+/* Скрываем кнопку главной до смены ширины окна при открытии кейса. */
+body:has(> .case-layer, > .case-open) > .cta { visibility:hidden; }
+@media (max-width:767.98px) { .hero .nav:not(.nav--float) { display:none; } }

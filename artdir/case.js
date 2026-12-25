@@ -108,7 +108,7 @@ function caseIntro() {
   requestAnimationFrame(() => requestAnimationFrame(() => tl.play()));
   tl.eventCallback('onComplete', () => dispatchEvent(new Event('intro-done')));
   if (!from) tl.from('.ch__box img', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'osmo' }, 0).from('.ch__box img', { scale: 1.12, duration: 1.6, ease: 'osmo' }, 0);
-  tl.from('.ch__plate', { yPercent: 100, duration: 1, ease: 'osmo' }, .5 + t)
+  tl.from('.ch__plate', { yPercent: 102, duration: 1, ease: 'osmo' }, .5 + t)
     .from('.logo__copy', { x: (i) => -i * 6.8 * unit(), duration: .9, ease: 'osmo', stagger: .06 }, .6 + t)
     .from('.logo', { autoAlpha: 0, duration: .5, ease: 'power2.out' }, .6 + t);
   document.querySelectorAll('[data-ch-word]').forEach((w) => {
@@ -270,12 +270,9 @@ function caseCta() {
   if (adjacent) compact.addEventListener('change', sync);
   const block = document.querySelector('.cs-pn');
   const cover = document.querySelector('.ch');
-  const floating = document.querySelector('.case-back');
   const upd = () => {
     const bottom = cover.getBoundingClientRect().bottom;
     document.body.classList.toggle('has-content', bottom <= innerHeight - cta.offsetHeight);
-    floating?.classList.toggle('is-available', bottom <= 0);
-    navFloat.classList.toggle('has-back', bottom <= 0);
     const on = block.getBoundingClientRect().top <= innerHeight * .6;   // та же граница, на которой прячется навигация по кейсу
     root.classList.toggle('is-next', on);
     cta.tabIndex = on ? -1 : 0;

@@ -21,19 +21,18 @@
 @media (prefers-reduced-motion: no-preference) {
   .hl__waiting { opacity: 0; }
   .hl [data-piece].hl__enter {
-    animation: hl-fade .65s var(--ease) backwards, hl-rise 1s var(--ease) backwards;
+    animation: hl-rise .8s var(--ease) backwards;
     animation-delay: var(--delay, 0s);
   }
-  @keyframes hl-fade { from { opacity: 0; } }
-  @keyframes hl-rise { from { transform: translateY(calc(24 * var(--u))); } }
-
-  /* Белая шторка и фото движутся отдельно, без пересчёта маски в каждом кадре. */
+  @keyframes hl-rise {
+    from { opacity:0; transform:translate3d(0,calc(24 * var(--u)),0); }
+    to { opacity:1; transform:translate3d(0,0,0); }
+  }
+  /* Шторка движется отдельно, изображение остаётся в исходном масштабе. */
   .hl [data-hl-reveal] { position: relative; overflow: hidden; }
   .hl [data-hl-reveal].hl__enter::after {
     content: ""; position: absolute; inset: 0; background: white; pointer-events: none;
-    animation: hl-wipe 1s var(--ease) forwards;
+    animation: hl-wipe .85s var(--ease) forwards;
   }
-  .hl [data-hl-reveal].hl__enter img { animation: hl-zoom 1.35s var(--ease); }
-  @keyframes hl-wipe { to { transform: translateY(100%); } }
-  @keyframes hl-zoom { from { transform: scale(1.055); } }
+  @keyframes hl-wipe { to { transform:translate3d(0,100%,0); } }
 }
