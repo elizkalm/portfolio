@@ -14,8 +14,8 @@
 <script>window.__bfReady = true</script>
 <!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
 <script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
-<link rel="stylesheet" href="../mockup.css?v=43">
-<link rel="stylesheet" href="../case.css?v=11">
+<link rel="stylesheet" href="../mockup.css?v=44">
+<link rel="stylesheet" href="../case.css?v=12">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
@@ -31,7 +31,6 @@
       <p class="ch__num" data-ch-up>Кейс 01 / 06</p>
       <h1 class="ch__title"><span data-ch-word>BRAX</span></h1>
       <p class="ch__what" data-ch-float>Сайт и 3D для смартфона<br>2025</p>
-      <a class="btn ch__external" href="https://www.behance.net/gallery/232890727/Interactive-3D-Tech-Product-Website-Webflow" target="_blank" rel="noopener" data-ch-up><span class="btn__label" data-roll>Смотреть на Behance</span><span class="btn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span></a>
     </div>
   </div>
 
@@ -40,14 +39,16 @@
     <span class="logo__copy" style="--i: 1"><img src="../assets/concept/logo-el-2.svg" alt=""><img src="../assets/concept/logo-kam-2.svg" alt=""></span>
     <span class="logo__copy" style="--i: 2"><img src="../assets/concept/logo-el-3.svg" alt=""><img src="../assets/concept/logo-kam-3.svg" alt=""></span>
   </a>
-  <!-- меню на шторке не показываем (Лиза 14.12: серое на жёлтом — «ужасно», «я бы здесь убрала»); в разметке оно нужно —
-       с него снимается меню при прокрутке (mockup.js) -->
   <nav class="nav" aria-label="Разделы" data-intro>
     <a href="../#works" data-roll>Работы</a><a href="../#about" data-roll>Обо мне</a><a href="../#experience" data-roll>Опыт</a><a href="../#skills" data-roll>Навыки</a><a href="#contacts" data-roll>Контакты</a>
   </nav>
 </header>
 
 <main class="cs">
+  <div class="cs-behance">
+    <p>Здесь скоро появится полный кейс.<br>А пока посмотрите работу на Behance.</p>
+    <a class="btn" href="https://www.behance.net/gallery/232890727/Interactive-3D-Tech-Product-Website-Webflow" target="_blank" rel="noopener"><span class="btn__label" data-roll>Смотреть на Behance</span><span class="btn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span></a>
+  </div>
 
   <section class="cs-pn" aria-label="Соседние кейсы">
     <a class="cs-pn__btn cs-pn__btn--prev" href="../case-pinnacle/"><span class="cs-pn__arrow"><img src="../assets/mockup/arrow.svg" alt=""><img src="../assets/mockup/arrow.svg" alt=""></span><span class="cs-pn__k"><span>Предыдущий кейс</span><span>05 / 06</span></span><span class="cs-pn__name" data-roll>Pinnacle</span></a>
@@ -83,7 +84,7 @@
 <script src="../vendor/lenis.min.js"></script>
 <!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
      (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
-<script src="../case.js?v=13"></script>
-<script src="../mockup.js?v=52"></script>
+<script src="../case.js?v=14"></script>
+<script src="../mockup.js?v=53"></script>
 </body>
 </html>

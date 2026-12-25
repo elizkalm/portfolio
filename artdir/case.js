@@ -126,9 +126,10 @@ function caseCover() {
   const head = document.querySelector('.ch'), stage = head.querySelector('.ch__stage'), box = head.querySelector('.ch__box'), img = box.querySelector('img');
   const plate = head.querySelector('.ch__plate'), setX = gsap.quickSetter(plate, 'x', 'px'), setY = gsap.quickSetter(plate, 'y', 'px');
   const L = (a, b, p) => a + (b - a) * p, LR = (a, b, p) => ({ x: L(a.x, b.x, p), y: L(a.y, b.y, p), w: L(a.w, b.w, p), h: L(a.h, b.h, p) });
-  let W, H, u, ratio, BW, A, B;
-  const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
+  let W, H, u, ratio, BW, A, B, focus;
+  const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) * focus, w, h }; };
   const measure = () => {
+    focus = coverFocus(img);
     W = stage.clientWidth; H = stage.clientHeight; u = unit(); ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
     A = { x: 0, y: 0, w: W, h: H };
     // на узком экране поля 20, сверху 72 — под уменьшенным логотипом

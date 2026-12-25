@@ -172,6 +172,11 @@ img { display: block; }
 .shot { position: absolute; inset: 0; margin: 0; transform-origin: 50% 0; will-change: transform; }
 @media (min-width: 1100px) { .shot[inert] { visibility: hidden; } }
 .shot__img { position: absolute; inset: 0; overflow: hidden; border-radius: calc(30 * var(--u)) 0 0 0; background: var(--plate); }
+/* У BRAX на широком экране показываем больше верхней части телефона. */
+@media (min-width: 1100px) {
+  img[src$="/work-brax.webp"] { --cover-y: 26%; }
+  .ch__box img, #return-cover { object-position: 50% var(--cover-y, 50%); }
+}
 .shot__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* открытие кейса: картинка работы растёт на весь экран (mockup.js, openCase) — поверх всего, включая «Резюме» и меню */
 .case-open { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }

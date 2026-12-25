@@ -144,7 +144,9 @@ async function openCase(url, link, mode = 'open') {
   }, 10000);
   // Сохраняем ширину главной. У кейса будет собственная полоса прокрутки.
   if (!prev) root.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
-  layer.src = url;
+  const source = new URL(url, location.href);
+  source.searchParams.set('v', '14');
+  layer.src = source.href;
   document.body.append(layer);
   lenis?.stop();
   const grow = mode === 'open' && !reduce
@@ -218,6 +220,7 @@ addEventListener('case-link', e => {
 });
 
 // Одна геометрия кадра в обе стороны.
+const coverFocus = img => parseFloat(getComputedStyle(img).getPropertyValue('--cover-y') || '50') / 100;
 async function animateCover(from, reverse, done, onPaint) {
   const img = from.querySelector('img'), a0 = from.getBoundingClientRect(), u = unit();
   const W = document.body.clientWidth, H = innerHeight, ratio = img.naturalWidth / img.naturalHeight || 1400 / 1131;
@@ -227,7 +230,8 @@ async function animateCover(from, reverse, done, onPaint) {
   ov.innerHTML = '<div class="case-open__box"><img alt=""></div>';
   const box = ov.firstChild, pic = box.firstChild;
   pic.src = img.currentSrc || img.src;
-  const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
+  const focus = coverFocus(img);
+  const cover = (r) => { let w = r.w, h = w / ratio; if (h < r.h) { h = r.h; w = h * ratio; } return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) * (r === B ? focus : .5), w, h }; };
   const L = (a, b, p) => a + (b - a) * p, LR = (a, b, p) => ({ x: L(a.x, b.x, p), y: L(a.y, b.y, p), w: L(a.w, b.w, p), h: L(a.h, b.h, p) });
   const A = { x: a0.left, y: a0.top, w: a0.width, h: a0.height }, B = { x: 0, y: 0, w: W, h: H }, BW = cover(B).w;
   box.style.width = BW + 'px'; box.style.height = BW / ratio + 'px';

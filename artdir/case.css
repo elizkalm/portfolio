@@ -247,7 +247,9 @@
 }
 
 /* Ссылка на полный кейс и галерея брендбука */
-.ch__external { top: calc(30 * var(--u)); right: calc(40 * var(--u)); }
+.cs-behance { display:flex; flex-direction:column; align-items:center; gap:calc(24 * var(--u)); padding:calc(84 * var(--u)) calc(20 * var(--u)) 0; text-align:center; }
+.cs-behance p { font-size:calc(36 * var(--u)); line-height:calc(40 * var(--u)); font-weight:400; letter-spacing:-.02em; }
+.cs-behance .btn { position:relative; }
 .ch__what { left: calc(464 * var(--u)); width: calc(272 * var(--u)); }
 .brand { padding: 0; margin-top: calc(100 * var(--u)); }
 .brand .cs-row__label { position: static; margin: 0 calc(40 * var(--u)) calc(20 * var(--u)); font-weight: 500; }
@@ -256,11 +258,12 @@
 .brand .cs-img:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .brand__pair { grid-column: span 6; aspect-ratio: 16 / 9; }
 @media (max-width: 1099.98px) {
-  .ch__plate { width: calc(284 * var(--u)); height: calc(278 * var(--u)); }
+  .ch__plate { width: calc(284 * var(--u)); height: calc(220 * var(--u)); }
   .ch__plate--brand { height: calc(220 * var(--u)); }
   .ch__title { top: calc(47 * var(--u)); bottom: auto; }
   .ch__what { left: calc(16 * var(--u)); top: calc(110 * var(--u)); bottom: auto; width: calc(252 * var(--u)); }
-  .ch__external { top: calc(180 * var(--u)); left: calc(16 * var(--u)); right: auto; }
+  .cs-behance { padding-top:calc(48 * var(--u)); }
+  .cs-behance p { font-size:calc(20 * var(--u)); line-height:calc(25 * var(--u)); }
   .brand { margin-top: calc(56 * var(--u)); }
   .brand .cs-row__label { margin: 0 calc(20 * var(--u)) calc(12 * var(--u)); }
 }
