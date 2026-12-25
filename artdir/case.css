@@ -27,7 +27,20 @@
 .ch__what { left: calc(440 * var(--u)); bottom: calc(40 * var(--u)); width: calc(300 * var(--u)); font-size: calc(20 * var(--u)); line-height: calc(25 * var(--u)); }
 .ch__years { position: absolute; left: calc(100% + 8 * var(--u)); top: calc(10 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(14 * var(--u)); letter-spacing: 0; }
 .ch .logo { z-index: 3; }
-.ch .nav { visibility: hidden; }   /* меню на первом экране не показываем (Лиза 14.12) — оно в разметке только для меню при прокрутке */
+.ch .nav { z-index: 3; background: rgba(240,237,237,.82); border-radius: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (min-width: 1100px) {
+  .ch .nav { right: calc(28 * var(--u)); top: calc(23 * var(--u)); }
+}
+.case .nav.case-back { left: calc(28 * var(--u)); right: auto; visibility: hidden; }
+.case .case-back a:nth-child(1) { width: auto; }
+.nav--float.is-shown + .case-back.is-available { visibility: visible; transform: none; }
+.nav .case-back-inline { display: none; }
+@media (max-width: 1099.98px) {
+  .case .nav.case-back, .nav--float.has-back a:first-child { display: none; }
+  .nav--float.has-back .case-back-inline { display: block; order: -1; white-space: nowrap; }
+}
+.case .cta { visibility: hidden; }
+.case.has-content .cta, .is-next .case .cta { visibility: visible; }
 
 /* ---- Содержимое ---- */
 .cs { position: relative; z-index: 1; background: var(--bg); }   /* снизу — блок следующего кейса, сразу за ним подвал */

@@ -24,6 +24,16 @@ function caseReturn() {
     addEventListener('pageswap', event => { if (!exit) event.viewTransition?.skipTransition(); });
   }
   if (!back) return;
+  const floating = document.createElement('div');
+  floating.className = 'nav nav--float case-back';
+  const link = document.createElement('a');
+  link.href = back.href;
+  link.append(back.firstElementChild.cloneNode(true));
+  floating.append(link);
+  navFloat.after(floating);
+  const mobileLink = link.cloneNode(true);
+  mobileLink.className = 'case-back-inline';
+  navFloat.append(mobileLink);
   let exit, leaving = false;
   const requestClose = () => {
     if (leaving || exit) return;
@@ -44,7 +54,7 @@ function caseReturn() {
     addEventListener('keydown', e => { if (e.key === 'Escape') requestClose(); });
     addEventListener('cover-hide', () => leave());
   }
-  back.addEventListener('click', (e) => {
+  for (const button of [back, link, mobileLink]) button.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (exit) return;
@@ -107,8 +117,6 @@ function caseIntro() {
   });
   tl.from('[data-ch-up]', { y: FLOAT.y, rotate: FLOAT.rot, autoAlpha: 0, duration: FLOAT.dur, ease: 'float', stagger: .05 }, .9 + t);
   document.querySelectorAll('[data-ch-float]').forEach((el, i) => tl.add(floatWords(el, false), 1 + t + i * .1));
-  gsap.set('.cta', { transition: 'none' });   // как на главной: плавный transform кнопки мешает её выезду
-  tl.from('.cta', { yPercent: 100, duration: 1, ease: 'osmo', clearProps: 'transform,transition' }, 1.1 + t);
 }
 
 /* ===== Кадр сжимается при прокрутке: от экрана до рамки с полями 40 (сверху 120 — под логотипом), угол 30 скругляется.
@@ -260,7 +268,13 @@ function caseCta() {
   sync();
   if (adjacent) compact.addEventListener('change', sync);
   const block = document.querySelector('.cs-pn');
+  const cover = document.querySelector('.ch');
+  const floating = document.querySelector('.case-back');
   const upd = () => {
+    const bottom = cover.getBoundingClientRect().bottom;
+    document.body.classList.toggle('has-content', bottom <= innerHeight - cta.offsetHeight);
+    floating?.classList.toggle('is-available', bottom <= 0);
+    navFloat.classList.toggle('has-back', bottom <= 0);
     const on = block.getBoundingClientRect().top <= innerHeight * .6;   // та же граница, на которой прячется навигация по кейсу
     root.classList.toggle('is-next', on);
     cta.tabIndex = on ? -1 : 0;

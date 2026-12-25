@@ -15,7 +15,7 @@
 <!-- открыли с главной нажатием на работу: картинка уже выросла на весь экран — показываем её сразу, без шторки (mockup.js, openCase) -->
 <script>try { if (sessionStorage.getItem("case-from-works")) { sessionStorage.removeItem("case-from-works"); document.documentElement.classList.add("from-works"); } } catch (e) {}</script>
 <link rel="stylesheet" href="../mockup.css?v=43">
-<link rel="stylesheet" href="../case.css?v=10">
+<link rel="stylesheet" href="../case.css?v=11">
 <script>(function (d, w) { d.style.setProperty("--u", (matchMedia("(max-width: 1099.98px)").matches ? (matchMedia("(max-width: 767.98px)").matches ? Math.min(Math.max(w / 390, .9), 1.15) : 1.25) : Math.min(w / 1440, Math.max(innerHeight, 600) / 798)) + "px"); })(document.documentElement, document.documentElement.clientWidth);</script>
 </head>
 <body class="case">
@@ -67,7 +67,7 @@
     <li><a class="contact" href="https://hh.ru/resume/a50ff88eff115c52e40039ed1f6d673369516e" target="_blank" rel="noopener"><span class="contact__name">hh.ru</span><span class="contact__sup">резюме</span></a></li>
     <li><a class="contact" href="https://www.behance.net/elkamstudio" target="_blank" rel="noopener"><span class="contact__name">Behance</span><span class="contact__sup">elkamstudio</span></a></li>
   </ul>
-  <p class="foot__text" data-float>Ищу роль лида или арт-директора, где смогу вести комплексные проекты — задавать визуальное направление, работать с командой и отвечать за то, как бренд и продукт выглядят и работают вместе. Буду рада пообщаться на интервью!</p>
+  <p class="foot__text" data-float>Ищу роль лида или арт-директора, где смогу вести комплексные проекты — задавать визуальное направление, работать с командой и отвечать за то, как бренд и продукт выглядят и работают вместе. Буду рада пообщаться!</p>
   <p class="foot__status" data-rise><i class="foot__dot" aria-hidden="true"></i>Открыта к предложениям</p>
 </footer>
 </div>
@@ -83,7 +83,7 @@
 <script src="../vendor/lenis.min.js"></script>
 <!-- case.js — раньше mockup.js: он только подписывается на page-init, а mockup.js шлёт его сразу, как готовы шрифты
      (если шрифты уже в кэше — ещё до того, как браузер дошёл бы до следующего скрипта) -->
-<script src="../case.js?v=12"></script>
+<script src="../case.js?v=13"></script>
 <script src="../mockup.js?v=52"></script>
 </body>
 </html>
