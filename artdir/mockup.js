@@ -163,7 +163,7 @@ async function openCase(url, link, mode = 'open') {
   // Сохраняем ширину главной. У кейса будет собственная полоса прокрутки.
   if (!prev) root.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
   const source = new URL(url, location.href);
-  source.searchParams.set('v', '16');
+  source.searchParams.set('v', '17');
   layer.src = source.href;
   document.body.append(layer);
   lenis?.stop();
